@@ -9,7 +9,7 @@ class AppModule(
 ) : AppModule {
     private val db by lazy {
         ArcheoNoteXDatabase(
-            driver = DatabaseDriverFactory(context).create()
+            driver = DriverFactory(context).create()
         )
     }
     override fun provideDataSource() = DataSource(db)
