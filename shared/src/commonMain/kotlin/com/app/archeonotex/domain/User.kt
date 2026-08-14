@@ -1,4 +1,4 @@
 package com.app.archeonotex.domain
 
-class User {
-}
+data class User (
+)

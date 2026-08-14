@@ -1,4 +1,4 @@
 package com.app.archeonotex.domain
 
-class Reminder {
-}
+data class Reminder (
+)

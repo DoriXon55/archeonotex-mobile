@@ -1,4 +1,5 @@
 package com.app.archeonotex.domain
 
-class Category {
-}
+data class Category (
+    
+)

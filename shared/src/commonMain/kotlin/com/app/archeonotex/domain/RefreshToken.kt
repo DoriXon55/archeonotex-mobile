@@ -1,4 +1,4 @@
 package com.app.archeonotex.domain
 
-class RefreshToken {
-}
+data class RefreshToken (
+)

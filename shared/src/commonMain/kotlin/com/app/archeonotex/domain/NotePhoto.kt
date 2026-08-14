@@ -1,4 +1,4 @@
 package com.app.archeonotex.domain
 
-class NotePhoto {
-}
+data class NotePhoto (
+)

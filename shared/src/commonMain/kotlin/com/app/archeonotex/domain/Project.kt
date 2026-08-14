@@ -21,4 +21,4 @@ data class Project (
     val updatedAt: LocalDateTime
 )
 
-enum class SyncStatus { SYNCED, PENDING, CONFLICT}
+enum class SyncStatus { SYNCED, PENDING, CONFLICT }
