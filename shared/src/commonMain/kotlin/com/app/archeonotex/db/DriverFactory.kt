@@ -8,6 +8,5 @@ expect class DriverFactory {
 }
 fun createDatabase(driverFactory: DriverFactory) : ArcheoNoteXDatabase {
     val driver = driverFactory.createDriver()
-    val database = ArcheoNoteXDatabase(driver)
-    return TODO("Provide the return value")
+    return ArcheoNoteXDatabase(driver)
 }

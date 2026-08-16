@@ -7,7 +7,7 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalUuidApi::class)
 data class FindPhoto (
     val id: Uuid,
-    val findId: Find,
+    val findId: Uuid,
     val localPath: String?,
     val driveFileId: String?,
     val fileName: String,

@@ -7,7 +7,7 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalUuidApi::class)
 data class NotePhoto (
     val id: Uuid,
-    val noteId: Note,
+    val noteId: Uuid,
     val localPath: String?,
     val driveFileId: String?,
     val fileName: String,
