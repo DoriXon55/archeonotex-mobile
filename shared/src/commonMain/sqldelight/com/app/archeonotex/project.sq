@@ -1,3 +1,28 @@
-CREATE TABLE  (
+import kotlin.Boolean;
+import kotlin.time.Instant;
+import kotlinx.datetime.LocalDate;
 
+CREATE TABLE ProjectEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES UserEntity (id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    description TEXT,
+    azp_number TEXT,
+    permit_number TEXT,
+    permit_issued_at TEXT AS LocalDate,
+    permit_expires_at TEXT AS LocalDate,
+    report_deadline_at TEXT AS LocalDate,
+    latitude REAL,
+    longitude REAL,
+    is_archived INTEGER AS Boolean NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'PENDING',
+    deleted_at INTEGER AS Instant,
+    created_at INTEGER AS Instant NOT NULL,
+    updated_at INTEGER AS Instant NOT NULL,
+
+    CONSTRAINT chk_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
 );
+
+CREATE INDEX idx_projects_user_id ON ProjectEntity(user_id);
+CREATE INDEX idx_projects_permit_expires_at ON ProjectEntity(permit_expires_at)
+WHERE permit_expires_at IS NOT NULL AND is_archived = 0;

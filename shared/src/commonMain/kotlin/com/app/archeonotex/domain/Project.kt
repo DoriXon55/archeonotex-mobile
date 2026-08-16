@@ -2,9 +2,13 @@ package com.app.archeonotex.domain
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 data class Project (
-    val id: String,
+    val id: Uuid,
+    val userId: Uuid,
     val name: String,
     val description: String?,
     val azpNumber: String?,
@@ -17,6 +21,7 @@ data class Project (
     val locationName: String?,
     val isArchived: Boolean,
     val syncStatus: SyncStatus,
+    val deletedAt: LocalDateTime?,
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime
 )

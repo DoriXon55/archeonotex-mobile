@@ -1,12 +1,19 @@
 import kotlin.time.Instant;
 
-CREATE TABLE users (
-    id TEXT PRIMARY KEY,
+CREATE TABLE UserEntity (
+    id TEXT NOT NULL PRIMARY KEY,
     email TEXT NOT NULL,
     full_name TEXT NOT NULL,
     provider TEXT NOT NULL,
-    provider_id TEXT NOT NULL,
+    provider_id TEXT,
     subscription TEXT NOT NULL,
     created_at INTEGER AS Instant NOT NULL,
-    updated_at INTEGER AS Instant NOT NULL
+    updated_at INTEGER AS Instant NOT NULL,
+
+    CONSTRAINT uq_user_email UNIQUE (email),
+    CONSTRAINT chk_users_provider CHECK (provider IN ('LOCAL', 'GOOGLE')),
+    CONSTRAINT chk_users_subscription CHECK (subscription IN ('FREE', 'PRO'))
 );
+
+CREATE INDEX idx_user_email ON UserEntity(email);
+CREATE INDEX idx_users_provider_id ON UserEntity (provider_id) WHERE provider_id IS NOT NULL;

@@ -1,3 +1,5 @@
-CREATE TABLE  (
-
+CREATE TABLE NoteCategoriesEntity (
+    note_id TEXT NOT NULL REFERENCES NotesEntity(id) ON DELETE CASCADE,
+    category_id TEXT NOT NULL REFERENCES CategoriesEntity(id) ON DELETE CASCADE,
+    PRIMARY KEY (note_id, category_id)
 );
