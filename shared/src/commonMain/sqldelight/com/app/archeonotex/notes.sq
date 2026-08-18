@@ -1,0 +1,22 @@
+import kotlin.time.Instant;
+
+CREATE TABLE NotesEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES ProjectEntity (id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES UserEntity (id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    content TEXT,
+    latitude REAL,
+    longitude REAL,
+    altitude REAL,
+    recorded_at INTEGER AS Instant NOT NULL,
+    sync_status TEXT NOT NULL DEFAULT 'PENDING',
+    deleted_at INTEGER AS Instant,
+    created_at INTEGER AS Instant NOT NULL,
+    updated_at INTEGER AS Instant NOT NULL,
+
+    CONSTRAINT chk_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
+);
+
+CREATE INDEX idx_notes_project_id ON NotesEntity(project_id);
+CREATE INDEX idx_notes_user_id ON NotesEntity(user_id);
