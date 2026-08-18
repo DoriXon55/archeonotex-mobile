@@ -1,0 +1,22 @@
+<resources>
+    <string name="onboarding_btn_next">Dalej</string>
+
+    <string name="onboarding_title_1">Terminy pod kontrolą</string>
+    <string name="onboarding_desc_1">Automatyczne przypomnienia o wygasających pozwoleniach, zbliżających się sprawozdaniach. Zero kar, zero stresu, zero problemów. Aplikacja pilnuje tego za Ciebie.</string>
+
+    <string name="onboarding_title_2">Działa tam gdzie nie ma zasięgu</string>
+    <string name="onboarding_desc_2">Wszystkie dane zapisują się lokalnie na urządzeniu. Synchronizacja z chmurą jest opcją, nie wymogiem. Twoja baza działa i bez sygnału, i bez chmury.</string>
+
+    <string name="onboarding_title_3">Szybkie zbieranie danych</string>
+    <string name="onboarding_desc_3">Kategorie, szablony, geolokalizacja GPS. Wprowadzanie jednym kliknięciem zamiast wielu stron. Dokumentowanie zabytku w parę sekund na wykopie.</string>
+
+    <string name="onboarding_title_4">Kilka uprawnień na start</string>
+    <string name="onboarding_perm_camera">Robienie zdjęć znalezisk i dokumentacja stanowiska bezpośrednio z aplikacji.</string>
+    <string name="onboarding_perm_location">Automatyczne pobieranie współrzędnych i wyznaczanie lokalizacji zabytku GPS na mapie podczas tworzenia nowej notatki.</string>
+    <string name="onboarding_perm_mic">Nagrywanie notatek głosowych w terenie, aby nie tracić w wykopie cennych sekund na pisanie.</string>
+
+    <string name="onboarding_title_5">Gotowy do pracy</string>
+    <string name="onboarding_desc_5">Możesz zacząć od razu — bez rejestracji. Konto utworzysz po powrocie z terenu, aby zsynchronizować dane między urządzeniami.</string>
+    <string name="onboarding_btn_start_project">Zacznij nowy projekt</string>
+    <string name="onboarding_btn_login_existing">Mam już konto – zaloguj się</string>
+</resources>
