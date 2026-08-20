@@ -56,12 +56,16 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
+
+        iosMain.dependencies {
+            implementation(libs.sqldelight.native.driver)
+        }
     }
 
     sqldelight{
         databases{
-            create("ArcheoNoteXDatabase"){
-                packageName = "com.app.archeonotex"
+            create("ArcheoNoteX"){
+                packageName = "com.app.archeonotex.db"
             }
         }
     }

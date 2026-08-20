@@ -1,7 +1,6 @@
 package com.app.archeonotex.db
 
 import android.content.Context
-import com.app.archeonotex.AppModule
 import kotlin.getValue
 
 class AppModule(
