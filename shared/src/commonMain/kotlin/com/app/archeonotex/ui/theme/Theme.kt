@@ -1,0 +1,76 @@
+package com.app.archeonotex.ui.theme
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+private val LightColorScheme = lightColorScheme(
+    primary = TerracottaPrimary,
+    onPrimary = Color.White,
+    primaryContainer = TerracottaContainer,
+    onPrimaryContainer = TerracottaDarkest,
+
+    secondary = ForestGreenSecondary,
+    onSecondary = Color.White,
+    secondaryContainer = ForestGreenContainer,
+    onSecondaryContainer = ForestGreenDarkest,
+
+    tertiary = ArtifactGoldTertiary,
+    onTertiary = ArtifactGoldText,
+    tertiaryContainer = ArtifactGoldPale,
+    onTertiaryContainer = ArtifactGoldText,
+
+    background = NeutralBackground,
+    onBackground = NeutralOnSurface,
+    surface = NeutralSurface,
+    onSurface = NeutralOnSurface,
+    surfaceVariant = NeutralVariant,
+    onSurfaceVariant = NeutralOnSurfaceVar,
+
+    outline = NeutralOutline,
+    outlineVariant = NeutralOutlineVar,
+
+    error = SemanticError,
+    onError = Color.White,
+    errorContainer = SemanticErrorLight,
+    onErrorContainer = SemanticError
+)
+
+val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(24.dp)
+)
+
+@Composable
+fun AppTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit
+) {
+    val spacing = Spacing()
+    val colorScheme = LightColorScheme
+
+    CompositionLocalProvider(
+        LocalSpacing provides spacing
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            shapes = AppShapes,
+            content = content
+        )
+    }
+}
+
+object AppTheme {
+    val spacing: Spacing
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalSpacing.current
+}
