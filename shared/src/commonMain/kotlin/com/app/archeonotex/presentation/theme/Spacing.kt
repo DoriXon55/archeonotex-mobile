@@ -1,4 +1,4 @@
-package com.app.archeonotex.ui.theme
+package com.app.archeonotex.presentation.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf

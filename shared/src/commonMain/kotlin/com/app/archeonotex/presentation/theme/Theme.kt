@@ -1,4 +1,4 @@
-package com.app.archeonotex.ui.theme
+package com.app.archeonotex.presentation.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,6 +63,7 @@ fun AppTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             shapes = AppShapes,
+            typography = getAppTypography(),
             content = content
         )
     }

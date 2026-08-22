@@ -1,4 +1,4 @@
-package com.app.archeonotex.ui.theme
+package com.app.archeonotex.presentation.theme
 
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color

@@ -1,11 +1,14 @@
-package com.app.archeonotex.ui.theme
+package com.app.archeonotex.presentation.components
 
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.app.archeonotex.presentation.theme.AppTheme
 
 @Composable
 fun AppPrimaryButton(
@@ -19,7 +22,7 @@ fun AppPrimaryButton(
         enabled = enabled,
         shape = MaterialTheme.shapes.large,
         modifier = modifier
-            .fillMaxWidth()
+            .width(100.dp)
             .height(AppTheme.spacing.buttonHeight)
     ) {
         Text(
