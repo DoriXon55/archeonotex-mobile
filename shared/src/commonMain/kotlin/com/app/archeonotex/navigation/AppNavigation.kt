@@ -7,33 +7,38 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navigation
+import com.app.archeonotex.data.AppPreferences
 import com.app.archeonotex.onboarding.OnboardingScreen
-object Route {
-    const val ONBOARDING = "onboarding"
-    const val HOME = "home"
-}
+
+
 
 @Composable
-fun AppNavigation(
-    navController: NavHostController = rememberNavController(),
-    startDestination: String = Route.ONBOARDING
-)
+fun AppNavigation()
 {
+    val preferences = AppPreferences()
+    val startDestination = if (preferences.isOnboardingCompleted) Route.HomeScreen else Route.OnboardingScreen
+
+
+    val navController = rememberNavController()
+
     NavHost (
         navController = navController,
-        startDestination = startDestination
+        startDestination = Route.OnboardingScreen
     ) {
-        composable(Route.ONBOARDING)
+
+        composable<Route.OnboardingScreen>
         {
             OnboardingScreen(
                 onFinish = {
-                    navController.navigate(Route.HOME){
-                        popUpTo(Route.ONBOARDING) {inclusive = true}
+                    preferences.isOnboardingCompleted = true
+                    navController.navigate(Route.HomeScreen){
+                        popUpTo(Route.OnboardingScreen) {inclusive = true}
                     }
                 }
             )
         }
-        composable(Route.HOME)
+        composable<Route.HomeScreen>
         {
             TODO()
         }

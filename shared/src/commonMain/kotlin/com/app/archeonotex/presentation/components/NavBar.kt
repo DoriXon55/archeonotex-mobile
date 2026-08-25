@@ -1,0 +1,16 @@
+package com.app.archeonotex.presentation.components
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+
+
+
+
+
+
+
+@Composable
+fun NavBar()
+{
+
+}
