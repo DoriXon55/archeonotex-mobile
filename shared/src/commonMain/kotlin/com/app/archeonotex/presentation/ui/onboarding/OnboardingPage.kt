@@ -1,4 +1,4 @@
-package com.app.archeonotex.onboarding
+package com.app.archeonotex.presentation.ui.onboarding
 
 import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.ic_deadlines

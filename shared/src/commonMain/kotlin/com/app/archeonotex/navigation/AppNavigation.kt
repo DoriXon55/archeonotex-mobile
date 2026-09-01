@@ -1,15 +1,14 @@
 package com.app.archeonotex.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.navigation.NavHostController
 
 
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navigation
 import com.app.archeonotex.data.AppPreferences
-import com.app.archeonotex.onboarding.OnboardingScreen
+import com.app.archeonotex.presentation.ui.dashboard.DashboardScreen
+import com.app.archeonotex.presentation.ui.onboarding.OnboardingScreen
 
 
 
@@ -17,7 +16,7 @@ import com.app.archeonotex.onboarding.OnboardingScreen
 fun AppNavigation()
 {
     val preferences = AppPreferences()
-    val startDestination = if (preferences.isOnboardingCompleted) Route.HomeScreen else Route.OnboardingScreen
+    val startDestination = if (preferences.isOnboardingCompleted) Route.DashboardScreen else Route.OnboardingScreen
 
 
     val navController = rememberNavController()
@@ -32,15 +31,21 @@ fun AppNavigation()
             OnboardingScreen(
                 onFinish = {
                     preferences.isOnboardingCompleted = true
-                    navController.navigate(Route.HomeScreen){
-                        popUpTo(Route.OnboardingScreen) {inclusive = true}
+                    navController.navigate(Route.OnboardingScreen){
+                        popUpTo(Route.DashboardScreen) {inclusive = true}
                     }
                 }
             )
         }
-        composable<Route.HomeScreen>
+        composable<Route.DashboardScreen>
         {
-            TODO()
+            DashboardScreen()
         }
+        composable<Route.NoteScreen> {  }
+        composable<Route.FindScreen> {  }
+        composable<Route.ReportScreen> {  }
+        composable<Route.ProjectScreen> {  }
+
+
     }
 }

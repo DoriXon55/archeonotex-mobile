@@ -1,4 +1,4 @@
-package com.app.archeonotex.onboarding
+package com.app.archeonotex.presentation.ui.onboarding
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -28,7 +27,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.onboarding_btn_next
-import archeonotex.shared.generated.resources.onboarding_btn_start_project
 import archeonotex.shared.generated.resources.onboarding_finish_button
 import com.app.archeonotex.presentation.components.AppPrimaryButton
 import com.app.archeonotex.presentation.theme.AppTheme

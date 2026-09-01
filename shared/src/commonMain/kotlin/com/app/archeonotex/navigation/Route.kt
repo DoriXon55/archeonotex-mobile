@@ -8,6 +8,18 @@ sealed interface Route{
     data object OnboardingScreen: Route
 
     @Serializable
-    data object HomeScreen: Route
+    data object DashboardScreen: Route
+
+    @Serializable
+    data object FindScreen: Route
+
+    @Serializable
+    data object ProjectScreen: Route
+
+    @Serializable
+    data object ReportScreen: Route
+
+    @Serializable
+    data object NoteScreen: Route
 
 }
