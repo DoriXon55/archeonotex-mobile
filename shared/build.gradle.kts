@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.sqlDelight)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -17,6 +18,10 @@ kotlin {
             baseName = "Shared"
             isStatic = true
         }
+    }
+
+    compilerOptions{
+        freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")
     }
 
     android {
@@ -39,6 +44,8 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.sqldelight.android)
+            implementation(libs.koin.android)
+
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -54,6 +61,10 @@ kotlin {
             implementation(libs.navigation.compose)
             implementation(libs.multiplatform.settings)
             implementation(libs.multiplatform.settings.no.arg)
+            implementation(libs.koin.core)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.material.icons.extended)
         }
 
         commonTest.dependencies {

@@ -22,4 +22,8 @@ sealed interface Route{
     @Serializable
     data object NoteScreen: Route
 
+    @Serializable
+    data object SettingsScreen: Route
+
+
 }

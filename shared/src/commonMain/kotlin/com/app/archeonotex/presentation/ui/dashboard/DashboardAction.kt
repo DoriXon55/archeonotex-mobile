@@ -1,7 +1,13 @@
 package com.app.archeonotex.presentation.ui.dashboard
 
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
 sealed interface DashboardAction {
-    sealed class OnProjectClick: DashboardAction
+
+    data class OnProjectClick(val projectId: Uuid): DashboardAction
     sealed class OnSettingsClick: DashboardAction
-    sealed class OnDashboardClick: DashboardAction // * Maybe refresh
+    sealed class OnReminderClick: DashboardAction
+    sealed class OnDismissReminder: DashboardAction
+    sealed class OnRefresh: DashboardAction
 }

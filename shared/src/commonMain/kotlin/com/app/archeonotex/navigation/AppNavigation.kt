@@ -1,12 +1,21 @@
 package com.app.archeonotex.navigation
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
 
 
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.app.archeonotex.data.AppPreferences
+import com.app.archeonotex.presentation.components.NavBar
+import com.app.archeonotex.presentation.ui.dashboard.DashboardRootScreen
 import com.app.archeonotex.presentation.ui.dashboard.DashboardScreen
 import com.app.archeonotex.presentation.ui.onboarding.OnboardingScreen
 
@@ -17,13 +26,40 @@ fun AppNavigation()
 {
     val preferences = AppPreferences()
     val startDestination = if (preferences.isOnboardingCompleted) Route.DashboardScreen else Route.OnboardingScreen
-
-
     val navController = rememberNavController()
 
-    NavHost (
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = navBackStackEntry?.destination
+
+
+    val currentTab = when
+    {
+        currentDestination?.hasRoute<Route.DashboardScreen>() == true -> Route.DashboardScreen
+        currentDestination?.hasRoute<Route.ProjectScreen>() == true -> Route.ProjectScreen
+        currentDestination?.hasRoute<Route.SettingsScreen>() == true -> Route.SettingsScreen
+        else -> null
+    }
+
+    Scaffold(
+        bottomBar = {
+            if (currentTab != null){
+                NavBar(
+                    currentRoute = currentTab,
+                    onNavigate = {route ->
+                        navController.navigate(route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
+            }
+        }
+    ) { innerPadding ->
+        NavHost (
         navController = navController,
-        startDestination = Route.OnboardingScreen
+        startDestination = startDestination,
+        modifier = Modifier.padding(innerPadding)
     ) {
 
         composable<Route.OnboardingScreen>
@@ -31,21 +67,30 @@ fun AppNavigation()
             OnboardingScreen(
                 onFinish = {
                     preferences.isOnboardingCompleted = true
-                    navController.navigate(Route.OnboardingScreen){
-                        popUpTo(Route.DashboardScreen) {inclusive = true}
+                    navController.navigate(Route.DashboardScreen) {
+                        popUpTo<Route.OnboardingScreen> { inclusive = true}
                     }
                 }
             )
         }
         composable<Route.DashboardScreen>
         {
-            DashboardScreen()
+            DashboardRootScreen(
+                onProjectClick = {projectId ->
+                    navController.navigate(Route.ProjectScreen)
+                }
+            )
         }
-        composable<Route.NoteScreen> {  }
-        composable<Route.FindScreen> {  }
-        composable<Route.ReportScreen> {  }
-        composable<Route.ProjectScreen> {  }
+        composable<Route.ProjectScreen> {
+            // TODO: Implement ProjectScreen
+        }
+        composable<Route.SettingsScreen> {
+            // TODO: Implement SettingsScreen
+        }
 
 
-    }
+
+    } }
+
+
 }

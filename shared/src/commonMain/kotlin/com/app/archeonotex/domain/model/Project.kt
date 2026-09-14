@@ -1,4 +1,4 @@
-package com.app.archeonotex.domain
+package com.app.archeonotex.domain.model
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime

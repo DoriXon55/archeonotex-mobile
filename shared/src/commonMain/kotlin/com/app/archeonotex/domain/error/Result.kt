@@ -1,8 +1,8 @@
-package com.app.archeonotex.domain
+package com.app.archeonotex.domain.error
 
 sealed interface Result<out D, out E: Error> {
     data class Success<out D>(val data: D): Result<D, Nothing>
-    data class Error<out E: com.app.archeonotex.domain.Error>(val error: E):
+    data class Error<out E: com.app.archeonotex.domain.error.Error>(val error: E):
         Result<Nothing, E>
 }
 

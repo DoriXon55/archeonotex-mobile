@@ -33,6 +33,7 @@ import com.app.archeonotex.presentation.theme.AppTheme
 import com.app.archeonotex.presentation.theme.NeutralBackground
 import com.app.archeonotex.presentation.theme.TerracottaPrimary
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -56,7 +57,7 @@ fun OnboardingScreen(
     val lastPage = pagerState.currentPage == onboardingPages.size - 1
 
     Scaffold (
-        containerColor = NeutralBackground,
+        containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         Column(
             modifier = Modifier.fillMaxSize()
