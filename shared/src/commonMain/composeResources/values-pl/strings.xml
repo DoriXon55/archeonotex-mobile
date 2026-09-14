@@ -1,4 +1,7 @@
 <resources>
+    <!-- ========================================== -->
+    <!-- ONBOARDING (Istniejące)                    -->
+    <!-- ========================================== -->
     <string name="onboarding_btn_next">Dalej</string>
 
     <string name="onboarding_title_1">Terminy pod kontrolą</string>
@@ -19,4 +22,25 @@
     <string name="onboarding_desc_5">Możesz zacząć od razu — bez rejestracji. Konto utworzysz po powrocie z terenu, aby zsynchronizować dane między urządzeniami.</string>
     <string name="onboarding_btn_start_project">Zacznij nowy projekt</string>
     <string name="onboarding_btn_login_existing">Mam już konto – zaloguj się</string>
+
+    <!-- ========================================== -->
+    <!-- DASHBOARD (Nowe)                           -->
+    <!-- ========================================== -->
+    <!-- Znak %1$s zostanie w kodzie podmieniony na imię, np: stringResource(Res.string.dashboard_greeting, state.userName) -->
+    <string name="dashboard_greeting">Dzień dobry, %1$s</string>
+    <string name="dashboard_subtitle">Gotowy na kolejne wyzwania?</string>
+
+    <string name="dashboard_recent_projects">Ostatnie projekty</string>
+    <string name="dashboard_reminders">Przypomnienia na dzisiaj</string>
+
+    <!-- Opisy dla czytników ekranowych (Accessibility) -->
+    <string name="desc_user_avatar">Zdjęcie profilowe użytkownika</string>
+
+    <!-- ========================================== -->
+    <!-- BOTTOM NAV BAR (Pasek Nawigacji)           -->
+    <!-- ========================================== -->
+    <string name="nav_dashboard">Pulpit</string>
+    <string name="nav_projects">Projekty</string>
+    <string name="nav_settings">Ustawienia</string>
+
 </resources>

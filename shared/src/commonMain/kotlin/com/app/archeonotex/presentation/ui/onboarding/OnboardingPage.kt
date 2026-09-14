@@ -8,7 +8,7 @@ import archeonotex.shared.generated.resources.img_ready
 import archeonotex.shared.generated.resources.onboarding_desc_1
 import archeonotex.shared.generated.resources.onboarding_desc_2
 import archeonotex.shared.generated.resources.onboarding_desc_3
-import archeonotex.shared.generated.resources.onboarding_desc_4
+import archeonotex.shared.generated.resources.onboarding_perm_camera
 import archeonotex.shared.generated.resources.onboarding_title_1
 import archeonotex.shared.generated.resources.onboarding_title_2
 import archeonotex.shared.generated.resources.onboarding_title_3
@@ -40,7 +40,7 @@ val onboardingPages = listOf(
     ),
     OnboardingPage(
         title = Res.string.onboarding_title_4,
-        description = Res.string.onboarding_desc_4,
+        description = Res.string.onboarding_perm_camera,
         image = Res.drawable.img_ready
     )
 )

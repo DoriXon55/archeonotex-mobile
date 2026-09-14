@@ -1,8 +1,9 @@
 <resources>
+    <!-- ========================================== -->
+    <!-- ONBOARDING                                 -->
+    <!-- ========================================== -->
     <string name="onboarding_btn_next">Next</string>
-    <string name="onboarding_btn_start_project">Start a new project</string>
     <string name="onboarding_finish_button">Start</string>
-    <string name="onboarding_btn_login_existing">Already have an account? Sign in</string>
 
     <string name="onboarding_title_1">Deadlines under control</string>
     <string name="onboarding_desc_1">Automated reminders for expiring permits and upcoming excavation reports. Zero penalties and zero stress — the app keeps track for you.</string>
@@ -13,6 +14,37 @@
     <string name="onboarding_title_3">Fast data collection</string>
     <string name="onboarding_desc_3">Categories, templates, and GPS coordinates. One-tap entry instead of paperwork — document artifacts in seconds on site.</string>
 
-    <string name="onboarding_title_4">Ready to work</string>
-    <string name="onboarding_desc_4">Start right away without registering. You can create an account at any time to sync data across devices.</string>
+    <!-- Uprawnienia (Wcześniej brakowało w EN) -->
+    <string name="onboarding_title_4">A few permissions to start</string>
+    <string name="onboarding_perm_camera">Taking photos of findings and documenting the site directly from the app.</string>
+    <string name="onboarding_perm_location">Automatically capturing GPS coordinates and pinning artifact locations on the map when creating a new note.</string>
+    <string name="onboarding_perm_mic">Recording voice notes in the field, so you don't waste precious seconds typing in the trench.</string>
+
+    <!-- Zmienione z 4 na 5, aby klucze pasowały do polskiej wersji -->
+    <string name="onboarding_title_5">Ready to work</string>
+    <string name="onboarding_desc_5">Start right away without registering. You can create an account at any time to sync data across devices.</string>
+
+    <string name="onboarding_btn_start_project">Start a new project</string>
+    <string name="onboarding_btn_login_existing">Already have an account? Sign in</string>
+
+    <!-- ========================================== -->
+    <!-- DASHBOARD                                  -->
+    <!-- ========================================== -->
+    <!-- %1$s zostanie podmienione na zmienną (np. imię) w kodzie -->
+    <string name="dashboard_greeting">Good morning, %1$s</string>
+    <string name="dashboard_subtitle">Ready for new challenges?</string>
+
+    <string name="dashboard_recent_projects">Recent projects</string>
+    <string name="dashboard_reminders">Today's reminders</string>
+
+    <!-- Accessibility / Czytniki ekranowe -->
+    <string name="desc_user_avatar">User profile picture</string>
+
+    <!-- ========================================== -->
+    <!-- BOTTOM NAV BAR                             -->
+    <!-- ========================================== -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_projects">Projects</string>
+    <string name="nav_settings">Settings</string>
+
 </resources>
