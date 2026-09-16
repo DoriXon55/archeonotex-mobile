@@ -28,8 +28,9 @@ fun ProjectList(
             project ->
             ProjectCard(
                 projectUiItem = project,
-                onClick = {onAction(DashboardAction.OnProjectClick(project.id))}
-            )
+                onClick = {onAction(DashboardAction.OnProjectClick(project.id))},
+                modifier = Modifier.fillParentMaxWidth(0.8f)
+                )
         }
     }
 }

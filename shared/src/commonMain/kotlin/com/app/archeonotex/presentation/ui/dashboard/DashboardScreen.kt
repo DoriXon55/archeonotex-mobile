@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -21,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import archeonotex.shared.generated.resources.Res
+import archeonotex.shared.generated.resources.dashboard_greeting
 import archeonotex.shared.generated.resources.dashboard_recent_projects
 import archeonotex.shared.generated.resources.dashboard_reminders
 import archeonotex.shared.generated.resources.dashboard_subtitle
@@ -48,6 +51,7 @@ fun DashboardScreen(
     modifier: Modifier = Modifier
 )
 {
+    val scrollState = rememberScrollState()
 
 
 
@@ -59,7 +63,8 @@ fun DashboardScreen(
 
 
         Column(modifier = Modifier.fillMaxSize()
-            .padding(innerPadding),
+            .padding(innerPadding)
+            .verticalScroll(scrollState),
             horizontalAlignment = Alignment.CenterHorizontally)
         {
             Row(modifier = Modifier.fillMaxWidth()
@@ -72,7 +77,7 @@ fun DashboardScreen(
                 Column(
                 ) {
                     Text(
-                        "Dzień dobry, ${state.username}",
+                        text = stringResource(Res.string.dashboard_greeting, state.username),
                         style = MaterialTheme.typography.headlineMedium
 
                     )

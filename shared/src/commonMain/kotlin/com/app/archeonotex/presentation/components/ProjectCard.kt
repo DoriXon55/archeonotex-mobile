@@ -27,7 +27,6 @@ fun ProjectCard(
     ElevatedCard(
         onClick = onClick,
         modifier = modifier
-            .width(260.dp)
             .wrapContentHeight(),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.elevatedCardColors(
