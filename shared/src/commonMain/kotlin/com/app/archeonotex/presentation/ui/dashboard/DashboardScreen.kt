@@ -130,7 +130,7 @@ fun DashboardScreen(
                     modifier = Modifier.padding(bottom = AppTheme.spacing.small)
                 )
                 ReminderList(
-                    reminders = state.reminders,
+                    reminders = state.activeReminders,
                     onAction = onAction
                 )
             }

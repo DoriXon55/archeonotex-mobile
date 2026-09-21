@@ -1,5 +1,4 @@
 import kotlin.time.Instant;
-
 CREATE TABLE FindsEntity (
     id              TEXT NOT NULL PRIMARY KEY,
     note_id         TEXT REFERENCES NotesEntity(id) ON DELETE SET NULL,

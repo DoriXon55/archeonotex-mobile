@@ -1,4 +1,4 @@
-package com.app.archeonotex.domain.repository
+package com.app.archeonotex.domain.repository.project
 
 import com.app.archeonotex.domain.model.Project
 import kotlinx.coroutines.flow.Flow

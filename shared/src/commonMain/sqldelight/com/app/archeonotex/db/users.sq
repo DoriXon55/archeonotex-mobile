@@ -1,19 +1,28 @@
 import kotlin.time.Instant;
-
 CREATE TABLE UserEntity (
     id TEXT NOT NULL PRIMARY KEY,
-    email TEXT NOT NULL,
-    full_name TEXT NOT NULL,
+    email TEXT,
+    full_name TEXT,
     provider TEXT NOT NULL,
     provider_id TEXT,
-    subscription TEXT NOT NULL,
+    subscription TEXT NOT NULL DEFAULT 'FREE',
     created_at INTEGER AS Instant NOT NULL,
     updated_at INTEGER AS Instant NOT NULL,
 
     CONSTRAINT uq_user_email UNIQUE (email),
-    CONSTRAINT chk_users_provider CHECK (provider IN ('LOCAL', 'GOOGLE')),
+    CONSTRAINT chk_users_provider CHECK (provider IN ('LOCAL', 'GOOGLE', 'GHOST')),
     CONSTRAINT chk_users_subscription CHECK (subscription IN ('FREE', 'PRO'))
 );
 
 CREATE INDEX idx_user_email ON UserEntity(email);
 CREATE INDEX idx_users_provider_id ON UserEntity (provider_id) WHERE provider_id IS NOT NULL;
+
+GetCount: SELECT COUNT(*) FROM UserEntity;
+
+insertUser:
+INSERT OR REPLACE INTO UserEntity (
+    id, email, full_name, provider, provider_id, subscription, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+getActiveUser:
+SELECT * FROM UserEntity LIMIT 1;

@@ -9,18 +9,18 @@ import kotlin.uuid.Uuid
 
 @Composable
 fun DashboardRootScreen(
+    onNavigateToProject: (String) -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
-    onProjectClick: (Uuid) -> Unit,
-    modifier: Modifier = Modifier
-){
+
+    ){
     val state by viewModel.state.collectAsStateWithLifecycle()
     DashboardScreen(
         state = state,
         onAction = { action ->
             when(action){
-                is DashboardAction.OnProjectClick -> onProjectClick(action.projectId)
+                is DashboardAction.OnProjectClick -> onNavigateToProject(action.projectId.toString())
+                else -> viewModel.onAction(action)
             }},
-        modifier = modifier
     )
 
 }

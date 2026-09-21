@@ -1,5 +1,4 @@
 import kotlin.time.Instant;
-
 CREATE TABLE sync_outbox (
     id  INTEGER PRIMARY KEY AUTOINCREMENT,
     entity_type TEXT NOT NULL, -- note, find, project etc.
@@ -29,3 +28,9 @@ InsertSyncOutbox:
 
 DeleteSyncOutbox:
     DELETE FROM sync_outbox WHERE id = ?;
+
+UpdateSyncOutboxError:
+UPDATE sync_outbox
+SET attempt_count = attempt_count + 1,
+last_error = :lastError
+WHERE id = :id;

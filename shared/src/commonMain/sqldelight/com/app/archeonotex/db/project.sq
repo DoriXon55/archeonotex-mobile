@@ -14,6 +14,7 @@ CREATE TABLE ProjectEntity (
     report_deadline_at TEXT AS LocalDate,
     latitude REAL,
     longitude REAL,
+    location_name TEXT,
     is_archived INTEGER AS Boolean NOT NULL DEFAULT 0,
     sync_status TEXT NOT NULL DEFAULT 'PENDING',
     deleted_at INTEGER AS Instant,
@@ -34,3 +35,10 @@ FROM ProjectEntity
 WHERE user_id = :userId AND deleted_at IS NULL
 ORDER BY updated_at DESC
 LIMIT 5;
+
+insertProject:
+INSERT OR REPLACE INTO ProjectEntity (
+    id, user_id, name, description, azp_number, permit_number,
+    permit_issued_at, permit_expires_at, report_deadline_at,
+    latitude, longitude, is_archived, sync_status, deleted_at, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);

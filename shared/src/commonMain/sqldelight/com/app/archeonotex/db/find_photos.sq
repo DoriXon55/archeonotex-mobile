@@ -1,5 +1,4 @@
 import kotlin.time.Instant;
-
 CREATE TABLE FindPhotosEntity (
     id TEXT NOT NULL PRIMARY KEY,
     find_id TEXT NOT NULL REFERENCES FindsEntity(id) ON DELETE CASCADE,

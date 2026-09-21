@@ -8,11 +8,10 @@ import com.app.archeonotex.presentation.ui.dashboard.model.ReminderUiItem
 import kotlin.uuid.ExperimentalUuidApi
 
 
-@ExperimentalUuidApi
 data class DashboardState(
-    val username: String = "",
-    val recentProjects: List<ProjectUiItem> = DashboardPreviewData.fakeProjects,
-    val reminders: List<ReminderUiItem>  = DashboardPreviewData.fakeReminders,
-    val isLoading: Boolean = false,
+    val username: String? = null,
+    val isLoading: Boolean = true,
+    val recentProjects: List<ProjectUiItem> = emptyList(),
+    val activeReminders: List<ReminderUiItem> = emptyList(),
     val errorMessage: String? = null
 )

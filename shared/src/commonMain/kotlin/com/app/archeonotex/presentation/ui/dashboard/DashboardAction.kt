@@ -5,9 +5,8 @@ import kotlin.uuid.Uuid
 
 sealed interface DashboardAction {
 
-    data class OnProjectClick(val projectId: Uuid): DashboardAction
-    sealed class OnSettingsClick: DashboardAction
-    sealed class OnReminderClick: DashboardAction
-    sealed class OnDismissReminder: DashboardAction
-    sealed class OnRefresh: DashboardAction
+    data class OnProjectClick(val projectId: Uuid) : DashboardAction
+    data class OnDismissReminderClick(val reminderId: Uuid) : DashboardAction
+    data object OnSyncClick : DashboardAction
+    data object OnCreateNewProjectClick : DashboardAction
 }

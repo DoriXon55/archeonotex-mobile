@@ -24,3 +24,24 @@ CREATE TABLE RemindersEntity (
 CREATE INDEX idx_reminder_remind_at ON RemindersEntity(remind_at) WHERE is_dismissed = 0;
 CREATE INDEX idx_reminders_project_id ON RemindersEntity(project_id);
 CREATE INDEX idx_reminders_user_id ON RemindersEntity(user_id);
+
+
+getActiveReminders:
+SELECT * FROM RemindersEntity
+WHERE user_id = :user_id
+AND is_dismissed = 0
+AND deleted_at IS NULL
+ORDER BY remind_at DESC;
+
+updateReminderStatus:
+UPDATE RemindersEntity
+SET is_dismissed = :is_dismissed,
+updated_at = :updated_at,
+sync_status = 'PENDING'
+WHERE id = :id;
+
+insertReminder:
+INSERT OR REPLACE INTO RemindersEntity (
+    id, project_id, user_id, title, description, type, remind_at,
+    days_before, is_dismissed, sync_status, deleted_at, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
