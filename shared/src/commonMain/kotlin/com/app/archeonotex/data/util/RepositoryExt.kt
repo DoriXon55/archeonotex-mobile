@@ -1,0 +1,28 @@
+package com.app.archeonotex.data.util
+
+import com.app.archeonotex.data.AppPreferences
+import com.app.archeonotex.domain.error.DataError
+import com.app.archeonotex.domain.error.Result
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+
+inline fun <T> AppPreferences.withUser(
+    action: (userId: String) -> Result<T, DataError.Local>
+) : Result<T, DataError.Local> {
+    val userId = this.activeUserId ?: return Result.Error(DataError.Local.NOT_FOUND)
+    return action(userId)
+}
+
+inline fun <T> AppPreferences.withUserFlowList(
+    action: (userId: String) -> Flow<List<T>>
+): Flow<List<T>> {
+    val userId = this.activeUserId ?: return flowOf(emptyList())
+    return action(userId)
+}
+
+inline fun <T> AppPreferences.withUserFlow(
+    action: (userId: String) -> Flow<T?>
+): Flow<T?> {
+    val userId = this.activeUserId ?: return flowOf(null)
+    return action(userId)
+}

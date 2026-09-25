@@ -14,13 +14,11 @@
     <string name="onboarding_title_3">Fast data collection</string>
     <string name="onboarding_desc_3">Categories, templates, and GPS coordinates. One-tap entry instead of paperwork — document artifacts in seconds on site.</string>
 
-    <!-- Uprawnienia (Wcześniej brakowało w EN) -->
     <string name="onboarding_title_4">A few permissions to start</string>
     <string name="onboarding_perm_camera">Taking photos of findings and documenting the site directly from the app.</string>
     <string name="onboarding_perm_location">Automatically capturing GPS coordinates and pinning artifact locations on the map when creating a new note.</string>
     <string name="onboarding_perm_mic">Recording voice notes in the field, so you don't waste precious seconds typing in the trench.</string>
 
-    <!-- Zmienione z 4 na 5, aby klucze pasowały do polskiej wersji -->
     <string name="onboarding_title_5">Ready to work</string>
     <string name="onboarding_desc_5">Start right away without registering. You can create an account at any time to sync data across devices.</string>
 
@@ -30,14 +28,12 @@
     <!-- ========================================== -->
     <!-- DASHBOARD                                  -->
     <!-- ========================================== -->
-    <!-- %1$s zostanie podmienione na zmienną (np. imię) w kodzie -->
     <string name="dashboard_greeting">Good morning, %1$s</string>
     <string name="dashboard_subtitle">Ready for new challenges?</string>
 
     <string name="dashboard_recent_projects">Recent projects</string>
-    <string name="dashboard_reminders">Today's reminders</string>
+    <string name="dashboard_reminders">Today\'s reminders</string>
 
-    <!-- Accessibility / Czytniki ekranowe -->
     <string name="desc_user_avatar">User profile picture</string>
 
     <!-- ========================================== -->
@@ -46,5 +42,15 @@
     <string name="nav_dashboard">Dashboard</string>
     <string name="nav_projects">Projects</string>
     <string name="nav_settings">Settings</string>
+
+    <!-- ========================================== -->
+    <!-- ERRORS (DataError)                         -->
+    <!-- ========================================== -->
+    <string name="error_disk_full">Not enough storage space on your device.</string>
+    <string name="error_not_found">Requested data could not be found.</string>
+    <string name="error_no_internet">No internet connection. Please check your network.</string>
+    <string name="error_server">Server error. Please try again later.</string>
+    <string name="error_timeout">Request timed out. Please try again.</string>
+    <string name="error_unknown">An unknown error occurred.</string>
 
 </resources>

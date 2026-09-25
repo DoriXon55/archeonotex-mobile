@@ -16,6 +16,7 @@ CREATE TABLE ProjectEntity (
     longitude REAL,
     location_name TEXT,
     is_archived INTEGER AS Boolean NOT NULL DEFAULT 0,
+    version INTEGER NOT NULL DEFAULT 0,
     sync_status TEXT NOT NULL DEFAULT 'PENDING',
     deleted_at INTEGER AS Instant,
     created_at INTEGER AS Instant NOT NULL,
@@ -36,9 +37,30 @@ WHERE user_id = :userId AND deleted_at IS NULL
 ORDER BY updated_at DESC
 LIMIT 5;
 
-insertProject:
+getProjectById:
+SELECT * FROM ProjectEntity
+WHERE user_id = :userId
+AND id = :id
+AND deleted_at IS NULL;
+
+
+updateProject:
+UPDATE ProjectEntity
+SET name = ?, description = ?, azp_number = ?, permit_number = ?,
+    permit_issued_at = ?, permit_expires_at = ?, report_deadline_at = ?,
+    latitude = ?, longitude = ?, location_name = ?, is_archived = ?,
+    sync_status = 'PENDING', updated_at = ?, version = ?
+WHERE id = ? AND user_id = ?;
+
+createProject:
 INSERT OR REPLACE INTO ProjectEntity (
     id, user_id, name, description, azp_number, permit_number,
     permit_issued_at, permit_expires_at, report_deadline_at,
-    latitude, longitude, is_archived, sync_status, deleted_at, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    latitude, longitude, location_name, is_archived, sync_status, deleted_at, created_at, updated_at, version
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'PENDING', NULL, ?, ?, ?);
+
+
+deleteProject:
+UPDATE ProjectEntity
+SET deleted_at = :deletedAt, sync_status = 'PENDING'
+WHERE id = :id AND user_id = :userId;
