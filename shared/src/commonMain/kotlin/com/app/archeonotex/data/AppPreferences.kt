@@ -1,11 +1,8 @@
 package com.app.archeonotex.data
 
-import com.app.archeonotex.domain.repository.user.UserRepository
 import com.russhwolf.settings.Settings
 
-class AppPreferences(
-    private val userRepository: UserRepository
-) {
+class AppPreferences{
     private val settings: Settings = Settings()
 
 

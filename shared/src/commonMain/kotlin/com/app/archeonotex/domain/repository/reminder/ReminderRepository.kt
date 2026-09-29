@@ -8,5 +8,5 @@ import kotlin.uuid.Uuid
 
 interface ReminderRepository {
     fun getActiveReminders() : Flow<List<Reminder>>
-    fun dismissReminder(id: Uuid) : EmptyResult<DataError.Local>
+    suspend fun dismissReminder(id: Uuid) : EmptyResult<DataError.Local>
 }

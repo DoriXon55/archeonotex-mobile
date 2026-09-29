@@ -11,7 +11,7 @@ class ArcheoApp : Application() {
 
         startKoin {
             androidContext(this@ArcheoApp)
-            modules(appModule)
+            modules(appModule, androidModule)
         }
     }
 }

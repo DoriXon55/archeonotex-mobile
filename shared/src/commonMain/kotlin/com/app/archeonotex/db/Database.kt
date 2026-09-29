@@ -1,6 +1,7 @@
 package com.app.archeonotex.db
 
 import app.cash.sqldelight.ColumnAdapter
+import com.app.archeonotex.data.AppPreferences
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
@@ -20,7 +21,8 @@ val localDateAdapter = object : ColumnAdapter<LocalDate, String> {
 }
 
 
-internal class Database(databaseDriverFactory: DatabaseDriverFactory) {
+internal class Database(databaseDriverFactory: DatabaseDriverFactory,
+    preferences: AppPreferences) {
      val database = ArcheoNoteX(
          databaseDriverFactory.createDriver(),
          sync_conflictsAdapter = Sync_conflicts.Adapter(
@@ -49,7 +51,7 @@ internal class Database(databaseDriverFactory: DatabaseDriverFactory) {
          )
      )
     init {
-        seedDatabaseIfNeeded(database)
+        seedDatabaseIfNeeded(database, preferences)
     }
 
 }

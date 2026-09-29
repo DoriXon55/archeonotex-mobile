@@ -1,7 +1,10 @@
 package com.app.archeonotex.domain.model
 
+import com.app.archeonotex.db.RemindersEntity
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.uuid.Uuid
 
 data class Reminder (
@@ -21,3 +24,21 @@ data class Reminder (
 
 
 )
+
+fun RemindersEntity.toDomain(): Reminder {
+    return Reminder(
+        id = Uuid.parse(this.id),
+        projectId = Uuid.parse(this.project_id),
+        userId = Uuid.parse(this.user_id),
+        title = this.title,
+        description = this.description,
+        type = this.type,
+        remindAt = this.remind_at,
+        daysBefore = this.days_before?.toInt(),
+        isDismissed = this.is_dismissed,
+        syncStatus = SyncStatus.valueOf(this.sync_status),
+        deletedAt = this.deleted_at?.toLocalDateTime(TimeZone.currentSystemDefault()),
+        createdAt = this.created_at.toLocalDateTime(TimeZone.currentSystemDefault()),
+        updatedAt = this.updated_at.toLocalDateTime(TimeZone.currentSystemDefault())
+    )
+}

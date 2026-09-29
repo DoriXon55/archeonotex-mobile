@@ -25,9 +25,9 @@ import kotlin.uuid.Uuid
 
 class ProjectRepositoryImpl(
     db: ArcheoNoteX,
+    private val preferences: AppPreferences,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val preferences: AppPreferences
-) : ProjectRepository {
+    ) : ProjectRepository {
 
     private val queries = db.projectQueries
 

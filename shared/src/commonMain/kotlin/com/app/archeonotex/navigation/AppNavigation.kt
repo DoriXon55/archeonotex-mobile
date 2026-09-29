@@ -67,7 +67,7 @@ fun AppNavigation() {
 
             composable<Route.DashboardScreen> {
                 DashboardRootScreen(
-                    onProjectClick = { projectId ->
+                    onNavigateToProject = { projectId ->
                         navController.navigate(Route.ProjectDetailsScreen(projectId = projectId.toString()))
                     }
                 )

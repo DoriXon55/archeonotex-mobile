@@ -30,7 +30,7 @@ fun ProjectList(
                 projectUiItem = project,
                 onClick = {onAction(DashboardAction.OnProjectClick(project.id))},
                 modifier = Modifier.fillParentMaxWidth(0.8f)
-                )
+            )
         }
     }
 }

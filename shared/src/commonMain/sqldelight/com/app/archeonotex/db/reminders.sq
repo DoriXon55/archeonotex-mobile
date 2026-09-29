@@ -44,4 +44,4 @@ insertReminder:
 INSERT OR REPLACE INTO RemindersEntity (
     id, project_id, user_id, title, description, type, remind_at,
     days_before, is_dismissed, sync_status, deleted_at, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'PENDING', NULL, ?, ?);

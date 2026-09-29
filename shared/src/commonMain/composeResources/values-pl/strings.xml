@@ -23,7 +23,7 @@
 
     <string name="onboarding_btn_start_project">Zacznij nowy projekt</string>
     <string name="onboarding_btn_login_existing">Mam już konto – zaloguj się</string>
-
+    <string name="onboarding_finish_button">Rozpocznij</string>
     <!-- ========================================== -->
     <!-- DASHBOARD                                  -->
     <!-- ========================================== -->

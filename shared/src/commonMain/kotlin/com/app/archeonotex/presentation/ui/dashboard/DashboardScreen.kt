@@ -56,6 +56,7 @@ fun DashboardScreen(
 
 
     Scaffold(
+        modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
 
@@ -64,8 +65,8 @@ fun DashboardScreen(
 
         Column(modifier = Modifier.fillMaxSize()
             .padding(innerPadding)
-            .verticalScroll(scrollState),
-            horizontalAlignment = Alignment.CenterHorizontally)
+            .verticalScroll(scrollState)
+        )
         {
             Row(modifier = Modifier.fillMaxWidth()
                 .padding(horizontal = AppTheme.spacing.screenHorizontal,
@@ -77,7 +78,7 @@ fun DashboardScreen(
                 Column(
                 ) {
                     Text(
-                        text = stringResource(Res.string.dashboard_greeting, state.username),
+                        text = stringResource(Res.string.dashboard_greeting, state.username.toString()),
                         style = MaterialTheme.typography.headlineMedium
 
                     )
@@ -95,7 +96,7 @@ fun DashboardScreen(
                     painter = painterResource(resource = Res.drawable.ic_fast_data),
                     contentDescription = "User profile picture",
                     contentScale = ContentScale.Crop,
-                    modifier = modifier
+                    modifier = Modifier
                         .size(AppTheme.spacing.giant)
                         .clip(CircleShape)
                 )
@@ -104,36 +105,37 @@ fun DashboardScreen(
 
             Spacer(modifier = Modifier.height(AppTheme.spacing.large))
 
-            Column {
-                Text(
-                    text = stringResource(Res.string.dashboard_recent_projects),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier
-                        .padding(horizontal = AppTheme.spacing.screenHorizontal)
-                        .padding(bottom = AppTheme.spacing.small)
-                )
-                ProjectList(
-                    projects = state.recentProjects,
-                    onAction = onAction
-                )
-            }
+            Text(
+                text = stringResource(Res.string.dashboard_recent_projects),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = AppTheme.spacing.screenHorizontal)
+                    .padding(bottom = AppTheme.spacing.small)
+            )
+
+            ProjectList(
+                projects = state.recentProjects,
+                onAction = onAction
+            )
 
             Spacer(modifier = Modifier.height(AppTheme.spacing.extraLarge))
 
 
-            Column(
+            Text(
+                text = stringResource(Res.string.dashboard_reminders),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = AppTheme.spacing.screenHorizontal)
+                    .padding(bottom = AppTheme.spacing.small)
+            )
+
+            ReminderList(
+                reminders = state.activeReminders,
+                onAction = onAction,
                 modifier = Modifier.padding(horizontal = AppTheme.spacing.screenHorizontal)
-            ) {
-                Text(
-                    text = stringResource(Res.string.dashboard_reminders),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(bottom = AppTheme.spacing.small)
-                )
-                ReminderList(
-                    reminders = state.activeReminders,
-                    onAction = onAction
-                )
-            }
+            )
 
 
 
