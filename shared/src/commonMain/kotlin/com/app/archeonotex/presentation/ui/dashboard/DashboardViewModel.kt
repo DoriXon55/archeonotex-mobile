@@ -8,7 +8,7 @@ import com.app.archeonotex.domain.repository.project.ProjectRepository
 import com.app.archeonotex.domain.repository.reminder.ReminderRepository
 import com.app.archeonotex.domain.repository.user.UserRepository
 import com.app.archeonotex.presentation.components.UiEvent
-import com.app.archeonotex.presentation.ui.dashboard.model.toUiItem
+import com.app.archeonotex.presentation.ui.items.toUiItem
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

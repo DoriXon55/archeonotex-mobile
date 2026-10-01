@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.app.archeonotex.presentation.theme.AppTheme
 import com.app.archeonotex.presentation.ui.dashboard.DashboardAction
-import com.app.archeonotex.presentation.ui.dashboard.model.ReminderUiItem
+import com.app.archeonotex.presentation.ui.items.ReminderUiItem
 
 
 @Composable

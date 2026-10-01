@@ -7,11 +7,10 @@ import com.app.archeonotex.presentation.components.UiEvent
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
-import com.app.archeonotex.presentation.ui.dashboard.model.toUiItem
-
+import com.app.archeonotex.presentation.ui.items.toUiItem
+import kotlinx.coroutines.flow.map
 
 
 class ProjectViewModel(
@@ -21,19 +20,18 @@ class ProjectViewModel(
     private val eventChannel = Channel<UiEvent>()
     val uiEvent = eventChannel.receiveAsFlow()
 
-    val state: StateFlow<ProjectState> = combine(
-        projectRepository.getRecentProjects() // TODO zmienic na w miare wszystkie projekty
-    ){
-        projects ->
-        ProjectState(
-            isLoading = false,
-            projects = projects.map { it.toUiItem() }
+    val state: StateFlow<ProjectState> = projectRepository.getRecentProjects()
+        .map { projects ->
+            ProjectState(
+                isLoading = false,
+                projects = projects.map { it.toUiItem() }
+            )
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = ProjectState(isLoading = true)
         )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = ProjectState(isLoading = true)
-    )
 
     fun onAction(action: ProjectAction)
     {

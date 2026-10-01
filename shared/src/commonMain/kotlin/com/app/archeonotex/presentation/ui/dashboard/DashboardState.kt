@@ -1,7 +1,7 @@
 package com.app.archeonotex.presentation.ui.dashboard
 
-import com.app.archeonotex.presentation.ui.dashboard.model.ProjectUiItem
-import com.app.archeonotex.presentation.ui.dashboard.model.ReminderUiItem
+import com.app.archeonotex.presentation.ui.items.ProjectUiItem
+import com.app.archeonotex.presentation.ui.items.ReminderUiItem
 
 
 data class DashboardState(

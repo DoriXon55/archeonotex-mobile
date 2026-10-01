@@ -1,4 +1,4 @@
-package com.app.archeonotex.presentation.ui.dashboard.model
+package com.app.archeonotex.presentation.ui.items
 
 import com.app.archeonotex.domain.model.Reminder
 import kotlin.uuid.Uuid

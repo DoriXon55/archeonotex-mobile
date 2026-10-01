@@ -52,6 +52,21 @@ class ProjectRepositoryImpl(
 
     }
 
+    override fun getAllProjects(): Flow<List<Project>> = preferences.withUserFlowList {
+        userId -> queries
+        .getAllProjects(userId)
+        .asFlow()
+        .mapToList(ioDispatcher)
+        .map { entities -> entities.map { it.toDomain() } }
+    }
+
+    override fun getArchivedProjects(): Flow<List<Project>> = preferences.withUserFlowList {
+            userId -> queries
+        .getArchivedProjects(userId)
+        .asFlow()
+        .mapToList(ioDispatcher)
+        .map { entities -> entities.map { it.toDomain() } }
+    }
 
 
     override suspend fun createProject(project: Project): EmptyResult<DataError.Local> = withContext(ioDispatcher) {

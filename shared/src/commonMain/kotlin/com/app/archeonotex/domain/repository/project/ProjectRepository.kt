@@ -9,6 +9,9 @@ import kotlin.uuid.Uuid
 interface ProjectRepository {
     fun getRecentProjects(): Flow<List<Project>>
     fun getProjectById(id: Uuid) : Flow<Project?>
+    fun getAllProjects(): Flow<List<Project>>
+
+    fun getArchivedProjects(): Flow<List<Project>>
 
 
     suspend fun createProject(project: Project) : EmptyResult<DataError.Local>

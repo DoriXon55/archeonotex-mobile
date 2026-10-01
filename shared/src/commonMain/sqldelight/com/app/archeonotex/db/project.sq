@@ -43,6 +43,17 @@ WHERE user_id = :userId
 AND id = :id
 AND deleted_at IS NULL;
 
+getAllProjects:
+SELECT * FROM ProjectEntity
+WHERE user_id = :userId
+AND deleted_at IS NULL
+AND is_archived IS NULL;
+
+getArchivedProjects:
+SELECT * FROM ProjectEntity
+WHERE user_id = :userId
+AND is_archived = 1;
+
 
 updateProject:
 UPDATE ProjectEntity

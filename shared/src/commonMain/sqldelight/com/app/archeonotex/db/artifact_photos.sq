@@ -1,7 +1,7 @@
 import kotlin.time.Instant;
-CREATE TABLE FindPhotosEntity (
+CREATE TABLE ArtifactPhotosEntity (
     id TEXT NOT NULL PRIMARY KEY,
-    find_id TEXT NOT NULL REFERENCES FindsEntity(id) ON DELETE CASCADE,
+    artifact_id TEXT NOT NULL REFERENCES ArtifactsEntity(id) ON DELETE CASCADE,
     local_path TEXT,
     drive_file_id TEXT,
     file_name TEXT NOT NULL,
@@ -15,4 +15,4 @@ CREATE TABLE FindPhotosEntity (
     CONSTRAINT chk_find_photos_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
 );
 
-CREATE INDEX idx_find_photos_find_id ON FindPhotosEntity(find_id);
+CREATE INDEX idx_find_photos_find_id ON ArtifactPhotosEntity(artifact_id);

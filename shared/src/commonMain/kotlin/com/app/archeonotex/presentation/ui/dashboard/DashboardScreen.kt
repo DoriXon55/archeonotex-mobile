@@ -31,7 +31,6 @@ import archeonotex.shared.generated.resources.ic_fast_data
 import com.app.archeonotex.presentation.components.ProjectList
 import com.app.archeonotex.presentation.components.ReminderList
 import com.app.archeonotex.presentation.theme.AppTheme
-import com.app.archeonotex.presentation.ui.dashboard.model.DashboardPreviewData
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -149,25 +148,3 @@ fun DashboardScreen(
 
 }
 
-
-@Preview(showBackground = true, name = "Pełny ekran - Sukces")
-@Composable
-private fun DashboardScreenPreview() {
-    AppTheme {
-        DashboardScreen(
-            state = DashboardPreviewData.successState,
-            onAction = {}
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "Ekran - Ładowanie")
-@Composable
-private fun DashboardScreenLoadingPreview() {
-    AppTheme {
-        DashboardScreen(
-            state = DashboardPreviewData.loadingState,
-            onAction = {}
-        )
-    }
-}

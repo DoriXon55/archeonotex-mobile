@@ -1,4 +1,4 @@
-package com.app.archeonotex.presentation.ui.dashboard.model
+package com.app.archeonotex.presentation.ui.items
 
 import com.app.archeonotex.domain.model.Project
 import kotlin.uuid.Uuid
@@ -16,6 +16,6 @@ fun Project.toUiItem(): ProjectUiItem {
         id = this.id,
         title = this.name,
         location = this.locationName ?: "Brak lokalizacji",
-        formattedDate = "${this.updatedAt.date.day}.${this.updatedAt.date.month}.${this.updatedAt.date.year}"
+        formattedDate = "${this.updatedAt.date.day} ${this.updatedAt.date.month} ${this.updatedAt.date.year}"
     )
 }

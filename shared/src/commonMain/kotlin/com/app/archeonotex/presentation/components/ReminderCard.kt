@@ -15,7 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.app.archeonotex.presentation.theme.AppTheme
-import com.app.archeonotex.presentation.ui.dashboard.model.ReminderUiItem
+import com.app.archeonotex.presentation.ui.items.ReminderUiItem
 
 
 @Composable
