@@ -16,3 +16,25 @@ CREATE TABLE NotePhotosEntity (
 );
 
 CREATE INDEX idx_note_photos_note_id ON NotePhotosEntity(note_id);
+
+getPhotosForNote:
+SELECT * FROM NotePhotosEntity
+WHERE note_id = :noteId AND deleted_at IS NULL
+ORDER BY sort_order ASC;
+
+insertNotePhoto:
+INSERT OR REPLACE INTO NotePhotosEntity (
+    id, note_id, local_path, drive_file_id, file_name, file_size, mime_type,
+    sort_order, sync_status, deleted_at, created_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', NULL, ?);
+
+-- Używane przez WorkManagera po wrzuceniu zdjęcia na Google Drive
+updateNotePhotoDriveId:
+UPDATE NotePhotosEntity
+SET drive_file_id = :driveFileId, sync_status = 'PENDING'
+WHERE id = :id;
+
+deleteNotePhoto:
+UPDATE NotePhotosEntity
+SET deleted_at = :deletedAt, sync_status = 'PENDING'
+WHERE id = :id;

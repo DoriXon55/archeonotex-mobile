@@ -16,3 +16,26 @@ CREATE TABLE ArtifactPhotosEntity (
 );
 
 CREATE INDEX idx_find_photos_find_id ON ArtifactPhotosEntity(artifact_id);
+
+
+getPhotosForArtifact:
+SELECT * FROM ArtifactPhotosEntity
+WHERE artifact_id = :artifactId AND deleted_at IS NULL
+ORDER BY sort_order ASC;
+
+insertArtifactPhoto:
+INSERT OR REPLACE INTO ArtifactPhotosEntity (
+    id, artifact_id, local_path, drive_file_id, file_name, file_size, mime_type,
+    sort_order, sync_status, deleted_at, created_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', NULL, ?);
+
+-- Używane przez WorkManagera, gdy w tle wyśle plik na Google Drive i odbierze klucz
+updateArtifactPhotoDriveId:
+UPDATE ArtifactPhotosEntity
+SET drive_file_id = :driveFileId, sync_status = 'PENDING'
+WHERE id = :id;
+
+deleteArtifactPhoto:
+UPDATE ArtifactPhotosEntity
+SET deleted_at = :deletedAt, sync_status = 'PENDING'
+WHERE id = :id;

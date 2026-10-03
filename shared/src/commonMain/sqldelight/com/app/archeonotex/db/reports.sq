@@ -15,3 +15,28 @@ CREATE TABLE ReportsEntity (
 
 CREATE INDEX idx_reports_project_id ON ReportsEntity(project_id);
 CREATE INDEX idx_reports_user_id ON ReportsEntity(user_id);
+
+getReportsForProject:
+SELECT * FROM ReportsEntity
+WHERE project_id = :projectId
+  AND user_id = :userId
+ORDER BY created_at DESC;
+
+getReportById:
+SELECT * FROM ReportsEntity
+WHERE id = :id
+  AND user_id = :userId;
+
+insertReport:
+INSERT OR REPLACE INTO ReportsEntity (
+    id, project_id, user_id, title, local_path, status, generated_at, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateReport:
+UPDATE ReportsEntity
+SET title = ?, local_path = ?, status = ?, generated_at = ?, updated_at = ?
+WHERE id = ? AND user_id = ?;
+
+deleteReport:
+DELETE FROM ReportsEntity
+WHERE id = :id AND user_id = :userId;

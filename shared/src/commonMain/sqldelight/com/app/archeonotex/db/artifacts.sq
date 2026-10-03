@@ -26,3 +26,35 @@ CREATE TABLE ArtifactsEntity (
 
 CREATE INDEX idx_finds_project_id ON ArtifactsEntity (project_id);
 CREATE INDEX idx_finds_note_id ON ArtifactsEntity (note_id) WHERE note_id IS NOT NULL;
+
+getArtifactsForProject:
+SELECT * FROM ArtifactsEntity
+WHERE project_id = :projectId
+  AND user_id = :userId
+  AND deleted_at IS NULL
+ORDER BY created_at DESC;
+
+getArtifactById:
+SELECT * FROM ArtifactsEntity
+WHERE id = :id
+  AND user_id = :userId
+  AND deleted_at IS NULL;
+
+insertArtifact:
+INSERT OR REPLACE INTO ArtifactsEntity (
+    id, note_id, project_id, user_id, artifact_number, name, material,
+    dimensions, weight, condition_state, context, depth, latitude, longitude,
+    recorded_at, created_at, updated_at, sync_status, deleted_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', NULL);
+
+updateArtifact:
+UPDATE ArtifactsEntity
+SET name = ?, material = ?, dimensions = ?, weight = ?, condition_state = ?,
+    context = ?, depth = ?, latitude = ?, longitude = ?, note_id = ?,
+    updated_at = ?, sync_status = 'PENDING'
+WHERE id = ? AND user_id = ?;
+
+deleteArtifact:
+UPDATE ArtifactsEntity
+SET deleted_at = :deletedAt, sync_status = 'PENDING'
+WHERE id = :id AND user_id = :userId;

@@ -19,3 +19,34 @@ CREATE TABLE NotesEntity (
 
 CREATE INDEX idx_notes_project_id ON NotesEntity(project_id);
 CREATE INDEX idx_notes_user_id ON NotesEntity(user_id);
+
+
+getNotesForProject:
+SELECT * FROM NotesEntity
+WHERE project_id = :projectId
+  AND user_id = :userId
+  AND deleted_at IS NULL
+ORDER BY recorded_at DESC;
+
+getNoteById:
+SELECT * FROM NotesEntity
+WHERE id = :id
+  AND user_id = :userId
+  AND deleted_at IS NULL;
+
+insertNote:
+INSERT OR REPLACE INTO NotesEntity (
+    id, project_id, user_id, title, content, latitude, longitude, altitude,
+    recorded_at, sync_status, deleted_at, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', NULL, ?, ?);
+
+updateNote:
+UPDATE NotesEntity
+SET title = ?, content = ?, latitude = ?, longitude = ?, altitude = ?,
+    recorded_at = ?, updated_at = ?, sync_status = 'PENDING'
+WHERE id = ? AND user_id = ?;
+
+deleteNote:
+UPDATE NotesEntity
+SET deleted_at = :deletedAt, sync_status = 'PENDING'
+WHERE id = :id AND user_id = :userId;

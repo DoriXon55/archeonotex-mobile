@@ -13,4 +13,5 @@ sealed interface Route {
     @Serializable data object ProjectScreen : Route
 
     @Serializable data class ProjectDetailsScreen(val projectId: String) : Route
+    @Serializable data object CreateProjectScreen : Route
 }

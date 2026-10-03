@@ -11,10 +11,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.app.archeonotex.data.AppPreferences
 import com.app.archeonotex.presentation.components.NavBar
 import com.app.archeonotex.presentation.ui.dashboard.DashboardRootScreen
 import com.app.archeonotex.presentation.ui.onboarding.OnboardingScreen
+import com.app.archeonotex.presentation.ui.project.ProjectRootScreen
+import com.app.archeonotex.presentation.ui.project.ProjectScreen
 
 @Composable
 fun AppNavigation() {
@@ -74,12 +77,20 @@ fun AppNavigation() {
             }
 
             composable<Route.ProjectScreen> {
-                // TODO
+                ProjectRootScreen(
+                    onNavigateToProjectDetailsScreen = {
+                        projectId -> navController.navigate(Route.ProjectDetailsScreen(projectId = projectId))
+                    },
+                    onNavigateToCreateProject = {navController.navigate(Route.CreateProjectScreen)}
+                )
             }
 
             composable<Route.ProjectDetailsScreen> { backStackEntry ->
-                // TODO
+                val routeData = backStackEntry.toRoute<Route.ProjectDetailsScreen>()
             }
+
+
+            composable<Route.CreateProjectScreen>{  }
 
             composable<Route.SettingsScreen> {
                 // TODO

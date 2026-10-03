@@ -3,7 +3,7 @@ package com.app.archeonotex.domain.model
 import kotlinx.datetime.LocalDateTime
 import kotlin.uuid.Uuid
 
-data class Find (
+data class Artifact (
     val id: Uuid,
     val noteId: Uuid?,
     val projectId: Uuid,
