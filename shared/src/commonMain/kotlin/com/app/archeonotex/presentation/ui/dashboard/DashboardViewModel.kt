@@ -50,7 +50,7 @@ class DashboardViewModel(
         {
             is DashboardAction.OnDismissReminderClick -> {
                 viewModelScope.launch {
-                    val result = reminderRepository.dismissReminder(action.reminderId)
+                    val result = reminderRepository.dismissReminder(action.reminderId, action.userId)
                     result.onError {
                         error -> eventChannel.send(UiEvent.ShowSnackbar(error.toUiText(), isError = true))
                     }

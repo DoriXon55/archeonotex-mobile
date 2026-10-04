@@ -5,6 +5,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 data class Project (
@@ -23,12 +24,12 @@ data class Project (
     val isArchived: Boolean,
     val version: Long,
     val syncStatus: SyncStatus,
-    val deletedAt: LocalDateTime?,
-    val createdAt: LocalDateTime,
-    val updatedAt: LocalDateTime
+    val deletedAt: Instant?,
+    val createdAt: Instant,
+    val updatedAt: Instant
 )
 
-enum class SyncStatus { SYNCED, PENDING, CONFLICT }
+
 
 fun ProjectEntity.toDomain(): Project {
     return Project(
@@ -44,12 +45,11 @@ fun ProjectEntity.toDomain(): Project {
         latitude = this.latitude,
         longitude = this.longitude,
         locationName = this.location_name,
-
         isArchived = this.is_archived,
         syncStatus = SyncStatus.valueOf(this.sync_status),
-        deletedAt = this.deleted_at?.toLocalDateTime(TimeZone.currentSystemDefault()),
-        createdAt = this.created_at.toLocalDateTime(TimeZone.currentSystemDefault()),
-        updatedAt = this.updated_at.toLocalDateTime(TimeZone.currentSystemDefault()),
+        deletedAt = this.deleted_at,
+        createdAt = this.created_at,
+        updatedAt = this.updated_at,
         version = this.version
     )
 }

@@ -42,10 +42,10 @@ class ProjectRepositoryImpl(
                 .map { entities -> entities.map { it.toDomain() } }
         }
 
-    override fun getProjectById(id: Uuid): Flow<Project?> = preferences.withUserFlow {
+    override fun getProjectById(id: String): Flow<Project?> = preferences.withUserFlow {
         userId ->
         queries
-            .getProjectById(userId = userId, id.toString())
+            .getProjectById(userId = userId, id)
             .asFlow()
             .mapToOneOrNull(ioDispatcher)
             .map { entity -> entity?.toDomain() }
@@ -86,8 +86,8 @@ class ProjectRepositoryImpl(
                     longitude = project.longitude,
                     location_name = project.locationName,
 
-                    created_at = project.createdAt.toInstant(TimeZone.currentSystemDefault()),
-                    updated_at = project.updatedAt.toInstant(TimeZone.currentSystemDefault()),
+                    created_at = project.createdAt,
+                    updated_at = project.updatedAt,
 
                     version = 1L
                 )
@@ -130,13 +130,13 @@ class ProjectRepositoryImpl(
     }
 
 
-    override suspend fun deleteProject(id: Uuid): EmptyResult<DataError.Local> = withContext(ioDispatcher) {
+    override suspend fun deleteProject(id: String): EmptyResult<DataError.Local> = withContext(ioDispatcher) {
         preferences.withUser { userId ->
             try {
                 queries.deleteProject(
                     deletedAt = Clock.System.now(),
                     userId = userId,
-                    id = id.toString()
+                    id = id
                 )
                 com.app.archeonotex.domain.error.Result.Success(Unit)
             } catch (_: Exception) {

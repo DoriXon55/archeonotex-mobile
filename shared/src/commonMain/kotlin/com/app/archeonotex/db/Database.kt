@@ -48,6 +48,31 @@ internal class Database(databaseDriverFactory: DatabaseDriverFactory,
              deleted_atAdapter = instantAdapter,
              created_atAdapter = instantAdapter,
              updated_atAdapter = instantAdapter
+         ),
+         ArtifactPhotosEntityAdapter = ArtifactPhotosEntity.Adapter(
+             deleted_atAdapter = instantAdapter,
+             created_atAdapter = instantAdapter
+         ),
+         ArtifactsEntityAdapter = ArtifactsEntity.Adapter(
+             recorded_atAdapter = instantAdapter,
+             created_atAdapter = instantAdapter,
+             updated_atAdapter = instantAdapter,
+             deleted_atAdapter = instantAdapter
+         ),
+         NotePhotosEntityAdapter = NotePhotosEntity.Adapter(
+             deleted_atAdapter = instantAdapter,
+             created_atAdapter = instantAdapter
+         ),
+         NotesEntityAdapter = NotesEntity.Adapter(
+             recorded_atAdapter = instantAdapter,
+             deleted_atAdapter = instantAdapter,
+             created_atAdapter = instantAdapter,
+             updated_atAdapter = instantAdapter
+         ),
+         ReportsEntityAdapter = ReportsEntity.Adapter(
+             generated_atAdapter = instantAdapter,
+             created_atAdapter = instantAdapter,
+             updated_atAdapter = instantAdapter
          )
      )
     init {

@@ -18,9 +18,11 @@ class UserRepositoryImpl(
     private val preferences: AppPreferences,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : UserRepository {
-    override fun getActiveUser(): Flow<User> {
-        val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
 
+    private val queries = db.usersQueries
+
+    // TODO make real user
+    override fun getActiveUser(): Flow<User> {
         return flowOf(
             User(
                 id = Uuid.random(),
@@ -29,8 +31,8 @@ class UserRepositoryImpl(
                 provider = "GHOST",
                 providerId = null,
                 subscription = "FREE",
-                createdAt = now,
-                updatedAt = now
+                createdAt = Clock.System.now(),
+                updatedAt = Clock.System.now()
             )
         )
     }

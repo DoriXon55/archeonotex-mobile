@@ -1,6 +1,8 @@
 package com.app.archeonotex.presentation.ui.items
 
 import com.app.archeonotex.domain.model.Project
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.uuid.Uuid
 
 data class ProjectUiItem(
@@ -16,6 +18,6 @@ fun Project.toUiItem(): ProjectUiItem {
         id = this.id,
         title = this.name,
         location = this.locationName ?: "Brak lokalizacji",
-        formattedDate = "${this.updatedAt.date.day} ${this.updatedAt.date.month} ${this.updatedAt.date.year}"
+        formattedDate = "${this.updatedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date} ${this.updatedAt.toLocalDateTime(TimeZone.currentSystemDefault()).month} ${this.updatedAt.toLocalDateTime(TimeZone.currentSystemDefault()).year}"
     )
 }
