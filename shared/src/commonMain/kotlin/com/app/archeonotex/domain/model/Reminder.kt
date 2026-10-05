@@ -5,7 +5,6 @@ import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-enum class ReminderType { PERMIT_EXPIRY, REPORT_DEADLINE, CUSTOM }
 
 data class Reminder (
     val id: Uuid,

@@ -45,8 +45,8 @@ AND user_id = :userId;
 insertReminder:
 INSERT OR REPLACE INTO RemindersEntity (
     id, project_id, user_id, title, description, type, remind_at,
-    days_before, is_dismissed, sync_status, deleted_at, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'PENDING', NULL, ?, ?);
+    days_before, is_dismissed, sync_status, deleted_at, created_at, updated_at, version
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'PENDING', NULL, ?, ?, ?);
 
 getRemindersForProject:
 SELECT * FROM RemindersEntity
@@ -64,7 +64,7 @@ WHERE id = :id
   updateReminder:
   UPDATE RemindersEntity
   SET title = ?, description = ?, type = ?, remind_at = ?, days_before = ?,
-      updated_at = ?, sync_status = 'PENDING'
+      updated_at = ?, sync_status = 'PENDING', version = ?
   WHERE id = ? AND user_id = ?;
 
   deleteReminder:

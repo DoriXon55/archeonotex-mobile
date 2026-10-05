@@ -45,14 +45,14 @@ insertArtifact:
 INSERT OR REPLACE INTO ArtifactsEntity (
     id, note_id, project_id, user_id, artifact_number, name, material,
     dimensions, weight, condition_state, context, depth, latitude, longitude,
-    recorded_at, created_at, updated_at, sync_status, deleted_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', NULL);
+    recorded_at, created_at, updated_at, sync_status, deleted_at, version
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', NULL, ?);
 
 updateArtifact:
 UPDATE ArtifactsEntity
 SET name = ?, material = ?, dimensions = ?, weight = ?, condition_state = ?,
     context = ?, depth = ?, latitude = ?, longitude = ?, note_id = ?,
-    updated_at = ?, sync_status = 'PENDING'
+    updated_at = ?, sync_status = 'PENDING', version = ?
 WHERE id = ? AND user_id = ?;
 
 deleteArtifact:

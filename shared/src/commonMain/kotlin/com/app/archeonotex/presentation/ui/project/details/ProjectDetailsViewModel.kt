@@ -34,8 +34,8 @@ class ProjectDetailsViewModel(
         ProjectDetailsState(
             isLoading = false,
             project = project,
-            notes = notes,
-            artifacts = artifacts,
+            //notes = notes,
+            //artifacts = artifacts, TODO need to add it.toUiItem() for notes and artifacts
             selectedTabIndex = tabIndex
         )
     }.stateIn(
@@ -47,7 +47,7 @@ class ProjectDetailsViewModel(
     fun onAction(action: ProjectDetailsAction)
     {
         when(action){
-            is ProjectDetailsViewModel.OnTabSelected -> _selectedTab.view = action.tabIndex
+            //is ProjectDetailsViewModel.OnTabSelected -> _selectedTab.view = action.tabIndex
         }
     }
 

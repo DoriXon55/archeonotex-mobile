@@ -18,10 +18,13 @@ import com.app.archeonotex.presentation.ui.dashboard.DashboardRootScreen
 import com.app.archeonotex.presentation.ui.onboarding.OnboardingScreen
 import com.app.archeonotex.presentation.ui.project.ProjectRootScreen
 import com.app.archeonotex.presentation.ui.project.ProjectScreen
+import org.koin.compose.koinInject
 
 @Composable
 fun AppNavigation() {
-    val preferences = AppPreferences()
+
+    val preferences = koinInject<AppPreferences>()
+
     val startDestination: Route = if (preferences.isOnboardingCompleted) Route.DashboardScreen else Route.OnboardingScreen
     val navController = rememberNavController()
 
