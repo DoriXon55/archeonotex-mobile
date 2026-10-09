@@ -8,6 +8,7 @@ import com.app.archeonotex.domain.repository.reminder.ReminderRepositoryImpl
 import com.app.archeonotex.domain.repository.user.UserRepository
 import com.app.archeonotex.domain.repository.user.UserRepositoryImpl
 import com.app.archeonotex.presentation.ui.dashboard.DashboardViewModel
+import com.app.archeonotex.presentation.ui.project.ProjectViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -35,6 +36,11 @@ val appModule = module {
         projectRepository = get(),
         userRepository = get(),
         reminderRepository = get()
+    ) }
+
+    viewModel { ProjectViewModel(
+        projectRepository = get(),
+        userRepository = get()
     ) }
 
 

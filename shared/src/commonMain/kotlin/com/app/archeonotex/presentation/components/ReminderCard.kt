@@ -54,7 +54,7 @@ fun ReminderCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = reminderUiItem.type,
+                    text = reminderUiItem.type.name,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

@@ -17,10 +17,10 @@ data class Reminder (
     val daysBefore: Int?,
     val isDismissed: Boolean,
     val syncStatus: SyncStatus,
-    val version: Long,
     val deletedAt: Instant?,
     val createdAt: Instant,
-    val updatedAt: Instant
+    val updatedAt: Instant,
+    val version: Long
 )
 
 fun RemindersEntity.toDomain(): Reminder {

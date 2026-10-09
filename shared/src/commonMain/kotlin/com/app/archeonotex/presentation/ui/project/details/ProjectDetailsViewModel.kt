@@ -7,6 +7,7 @@ import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
 import com.app.archeonotex.domain.repository.note.NoteRepository
 import com.app.archeonotex.domain.repository.project.ProjectRepository
 import com.app.archeonotex.domain.repository.reminder.ReminderRepository
+import com.app.archeonotex.presentation.ui.items.toUiItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -14,11 +15,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
 class ProjectDetailsViewModel(
-    private val savedStateHandle: SavedStateHandle,
-    private val artifactRepository: ArtifactRepository,
-    private val projectRepository: ProjectRepository,
+    savedStateHandle: SavedStateHandle,
+    artifactRepository: ArtifactRepository,
+    projectRepository: ProjectRepository,
     private val reminderRepository: ReminderRepository,
-    private val noteRepository: NoteRepository
+    noteRepository: NoteRepository
 ) : ViewModel() {
 
     private val projectId: String = checkNotNull(savedStateHandle["projectId"])
@@ -34,8 +35,8 @@ class ProjectDetailsViewModel(
         ProjectDetailsState(
             isLoading = false,
             project = project,
-            //notes = notes,
-            //artifacts = artifacts, TODO need to add it.toUiItem() for notes and artifacts
+            notes = notes.map { it.toUiItem() },
+            artifacts = artifacts.map { it.toUiItem() },
             selectedTabIndex = tabIndex
         )
     }.stateIn(

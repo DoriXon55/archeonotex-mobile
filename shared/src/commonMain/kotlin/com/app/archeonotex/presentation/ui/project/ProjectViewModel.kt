@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.map
 
 
 class ProjectViewModel(
-    private val projectRepository: ProjectRepository,
+    projectRepository: ProjectRepository,
     private val userRepository: UserRepository
 ) : ViewModel(){
     private val eventChannel = Channel<UiEvent>()
@@ -39,7 +39,6 @@ class ProjectViewModel(
         {
             is ProjectAction.AddProject -> {}
             is ProjectAction.OnProjectClick -> {}
-            else -> {}
         }
     }
 

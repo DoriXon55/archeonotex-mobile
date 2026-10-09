@@ -18,8 +18,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class DashboardViewModel(
-    private val projectRepository: ProjectRepository,
-    private val userRepository: UserRepository,
+    projectRepository: ProjectRepository,
+    userRepository: UserRepository,
     private val reminderRepository: ReminderRepository
 ): ViewModel(){
 
@@ -50,16 +50,14 @@ class DashboardViewModel(
         {
             is DashboardAction.OnDismissReminderClick -> {
                 viewModelScope.launch {
-                    val result = reminderRepository.dismissReminder(action.reminderId, action.userId)
+                    val result = reminderRepository.dismissReminder(action.reminderId)
                     result.onError {
                         error -> eventChannel.send(UiEvent.ShowSnackbar(error.toUiText(), isError = true))
                     }
 
                 }
             }
-            DashboardAction.OnSyncClick -> {}
-            else -> {}
-
+            is DashboardAction.OnProjectClick -> {}
         }
     }
 

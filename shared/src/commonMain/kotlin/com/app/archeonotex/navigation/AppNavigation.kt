@@ -17,7 +17,7 @@ import com.app.archeonotex.presentation.components.NavBar
 import com.app.archeonotex.presentation.ui.dashboard.DashboardRootScreen
 import com.app.archeonotex.presentation.ui.onboarding.OnboardingScreen
 import com.app.archeonotex.presentation.ui.project.ProjectRootScreen
-import com.app.archeonotex.presentation.ui.project.ProjectScreen
+import com.app.archeonotex.presentation.ui.project.details.ProjectDetailsScreen
 import org.koin.compose.koinInject
 
 @Composable
@@ -74,7 +74,7 @@ fun AppNavigation() {
             composable<Route.DashboardScreen> {
                 DashboardRootScreen(
                     onNavigateToProject = { projectId ->
-                        navController.navigate(Route.ProjectDetailsScreen(projectId = projectId.toString()))
+                        navController.navigate(Route.ProjectDetailsScreen(projectId = projectId))
                     }
                 )
             }
@@ -90,6 +90,7 @@ fun AppNavigation() {
 
             composable<Route.ProjectDetailsScreen> { backStackEntry ->
                 val routeData = backStackEntry.toRoute<Route.ProjectDetailsScreen>()
+                ProjectDetailsScreen()
             }
 
 
