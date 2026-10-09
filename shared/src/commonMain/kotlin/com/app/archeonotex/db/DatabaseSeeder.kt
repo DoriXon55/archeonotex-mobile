@@ -60,7 +60,8 @@ fun seedDatabaseIfNeeded(database: ArcheoNoteX, preferences: AppPreferences) {
             remind_at = fakeDate,
             days_before = 1,
             created_at = now,
-            updated_at = now
+            updated_at = now,
+            version = 1
         )
     } else if(preferences.activeUserId == null)
     {
