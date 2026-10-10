@@ -20,7 +20,7 @@ import com.app.archeonotex.presentation.ui.items.ProjectUiItem
 import kotlin.uuid.Uuid
 
 
-@Preview(showBackground = true, name = "Lista Projektów - Pełna")
+@Preview()
 @Composable
 private fun ProjectScreenPreview() {
     AppTheme {

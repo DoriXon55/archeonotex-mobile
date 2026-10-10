@@ -1,7 +1,10 @@
 package com.app.archeonotex.navigation
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -14,9 +17,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.app.archeonotex.data.AppPreferences
 import com.app.archeonotex.presentation.components.NavBar
+import com.app.archeonotex.presentation.components.rememberAppSnackbarHostState
 import com.app.archeonotex.presentation.ui.dashboard.DashboardRootScreen
 import com.app.archeonotex.presentation.ui.onboarding.OnboardingScreen
 import com.app.archeonotex.presentation.ui.project.ProjectRootScreen
+import com.app.archeonotex.presentation.ui.project.create.CreateProjectRootScreen
 import com.app.archeonotex.presentation.ui.project.details.ProjectDetailsScreen
 import org.koin.compose.koinInject
 
@@ -27,7 +32,7 @@ fun AppNavigation() {
 
     val startDestination: Route = if (preferences.isOnboardingCompleted) Route.DashboardScreen else Route.OnboardingScreen
     val navController = rememberNavController()
-
+    val snackbarHostState = rememberAppSnackbarHostState(koinInject())
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
@@ -39,6 +44,8 @@ fun AppNavigation() {
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (currentTab != null) {
                 NavBar(
@@ -57,7 +64,7 @@ fun AppNavigation() {
         NavHost(
             navController = navController,
             startDestination = startDestination,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
         ) {
 
             composable<Route.OnboardingScreen> {
@@ -73,9 +80,8 @@ fun AppNavigation() {
 
             composable<Route.DashboardScreen> {
                 DashboardRootScreen(
-                    onNavigateToProject = { projectId ->
-                        navController.navigate(Route.ProjectDetailsScreen(projectId = projectId))
-                    }
+                    onNavigateToProject = { navController.navigate(Route.ProjectDetailsScreen(it)) },
+                    onNavigateToCreateProject = { navController.navigate(Route.CreateProjectScreen) }
                 )
             }
 
@@ -94,7 +100,9 @@ fun AppNavigation() {
             }
 
 
-            composable<Route.CreateProjectScreen>{  }
+            composable<Route.CreateProjectScreen> {
+                CreateProjectRootScreen(onNavigateBack = { navController.popBackStack() })
+            }
 
             composable<Route.SettingsScreen> {
                 // TODO

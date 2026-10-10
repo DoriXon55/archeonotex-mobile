@@ -28,11 +28,15 @@ CREATE INDEX idx_reminders_user_id ON RemindersEntity(user_id);
 
 
 getActiveReminders:
-SELECT * FROM RemindersEntity
-WHERE user_id = :user_id
-AND is_dismissed = 0
-AND deleted_at IS NULL
-ORDER BY remind_at ASC;
+SELECT r.* FROM RemindersEntity r
+JOIN ProjectEntity p ON p.id = r.project_id
+WHERE r.user_id = :user_id
+  AND r.is_dismissed = 0
+  AND r.deleted_at IS NULL
+  AND r.remind_at <= :today
+  AND p.deleted_at IS NULL
+  AND p.is_archived = 0
+ORDER BY r.remind_at ASC;
 
 updateReminderStatus:
 UPDATE RemindersEntity
@@ -61,13 +65,13 @@ WHERE id = :id
   AND user_id = :userId
   AND deleted_at IS NULL;
 
-  updateReminder:
+updateReminder:
   UPDATE RemindersEntity
   SET title = ?, description = ?, type = ?, remind_at = ?, days_before = ?,
       updated_at = ?, sync_status = 'PENDING', version = ?
   WHERE id = ? AND user_id = ?;
 
-  deleteReminder:
+deleteReminder:
   UPDATE RemindersEntity
-  SET deleted_at = :deletedAt, sync_status = 'PENDING'
+  SET deleted_at = :deletedAt, updated_at = :deletedAt, sync_status = 'PENDING'
   WHERE id = :id AND user_id = :userId;

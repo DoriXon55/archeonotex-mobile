@@ -49,6 +49,7 @@ class ProjectDetailsViewModel(
     {
         when(action){
             //is ProjectDetailsViewModel.OnTabSelected -> _selectedTab.view = action.tabIndex
+            else -> {}
         }
     }
 

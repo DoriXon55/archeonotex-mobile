@@ -12,7 +12,6 @@ import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.EmptyResult
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.model.Reminder
-import com.app.archeonotex.domain.model.ReminderType
 import com.app.archeonotex.domain.model.toDomain
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +19,8 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 
 class ReminderRepositoryImpl(
@@ -31,7 +32,10 @@ class ReminderRepositoryImpl(
 
     override fun getActiveReminders(): Flow<List<Reminder>> = preferences.withUserFlowList {
             userId ->
-        queries.getActiveReminders(userId)
+        queries.getActiveReminders(
+            userId,
+            today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        )
             .asFlow()
             .mapToList(ioDispatcher)
             .map { entities -> entities.map { it.toDomain() } }
@@ -78,7 +82,7 @@ class ReminderRepositoryImpl(
             }
         }
 
-
+// TODO: CHECK USER ID
     override suspend fun insertReminder(reminder: Reminder): EmptyResult<DataError.Local> =
         withContext(ioDispatcher) {
             preferences.withUser { userId ->

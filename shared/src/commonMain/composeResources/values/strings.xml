@@ -18,6 +18,7 @@
     <string name="onboarding_perm_camera">Taking photos of findings and documenting the site directly from the app.</string>
     <string name="onboarding_perm_location">Automatically capturing GPS coordinates and pinning artifact locations on the map when creating a new note.</string>
     <string name="onboarding_perm_mic">Recording voice notes in the field, so you don't waste precious seconds typing in the trench.</string>
+    <string name="onboarding_perm_hint">We'll only ask when you use a feature. You can change this anytime in your system settings.</string>
 
     <string name="onboarding_title_5">Ready to work</string>
     <string name="onboarding_desc_5">Start right away without registering. You can create an account at any time to sync data across devices.</string>
@@ -25,16 +26,54 @@
     <string name="onboarding_btn_start_project">Start a new project</string>
     <string name="onboarding_btn_login_existing">Already have an account? Sign in</string>
 
+    <string name="onboarding_btn_skip">Skip</string>
+    <string name="onboarding_page_indicator">Page %1$s of %2$s</string>
+
     <!-- ========================================== -->
     <!-- DASHBOARD                                  -->
     <!-- ========================================== -->
     <string name="dashboard_greeting">Good morning, %1$s</string>
+    <string name="dashboard_greeting_anonymous">Hi!</string>
     <string name="dashboard_subtitle">Ready for new challenges?</string>
 
     <string name="dashboard_recent_projects">Recent projects</string>
+    <string name="dashboard_new_project">New project</string>
     <string name="dashboard_reminders">Today's reminders</string>
 
+    <string name="dashboard_avatar_description">Profile picture</string>
     <string name="desc_user_avatar">User profile picture</string>
+
+    <!-- ========================================== -->
+    <!-- REMINDERS (ReminderType)                   -->
+    <!-- ========================================== -->
+    <string name="reminder_type_permit_expiry">Permit expires</string>
+    <string name="reminder_type_report_deadline">Report due</string>
+    <string name="reminder_type_custom">Reminder</string>
+
+    <!-- ========================================== -->
+    <!-- CREATE PROJECT                             -->
+    <!-- ========================================== -->
+    <string name="create_project_title">New project</string>
+    <string name="create_project_name">Project name</string>
+    <string name="create_project_name_required">Enter a project name</string>
+    <string name="create_project_location">Location</string>
+    <string name="create_project_azp">AZP number</string>
+    <string name="create_project_permit">Permit number</string>
+    <string name="create_project_description">Description (optional)</string>
+    <string name="create_project_section_dates">Dates and deadlines</string>
+    <string name="create_project_permit_issued">Permit issue date</string>
+    <string name="create_project_permit_expires">Permit expiry date</string>
+    <string name="create_project_report_deadline">Report deadline</string>
+    <string name="create_project_expires_before_issued">The expiry date can't be earlier than the issue date.</string>
+    <string name="create_project_save">Create project</string>
+
+    <!-- ========================================== -->
+    <!-- COMMON                                     -->
+    <!-- ========================================== -->
+    <string name="common_back">Back</string>
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_clear_date">Clear date</string>
 
     <!-- ========================================== -->
     <!-- BOTTOM NAV BAR                             -->

@@ -49,5 +49,5 @@ WHERE id = ? AND user_id = ?;
 
 deleteNote:
 UPDATE NotesEntity
-SET deleted_at = :deletedAt, sync_status = 'PENDING'
+SET deleted_at = :deletedAt, updated_at = :deletedAt, sync_status = 'PENDING'
 WHERE id = :id AND user_id = :userId;

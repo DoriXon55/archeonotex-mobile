@@ -7,28 +7,23 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.app.archeonotex.presentation.theme.AppTheme
-import com.app.archeonotex.presentation.ui.dashboard.DashboardAction
 import com.app.archeonotex.presentation.ui.items.ProjectUiItem
-
 
 @Composable
 fun ProjectList(
     projects: List<ProjectUiItem>,
-    onAction: (DashboardAction) -> Unit,
+    onProjectClick: (projectId: String) -> Unit,
     modifier: Modifier = Modifier
-    )
-{
+) {
     LazyRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium),
         contentPadding = PaddingValues(horizontal = AppTheme.spacing.screenHorizontal)
     ) {
-        items(projects)
-        {
-            project ->
+        items(items = projects, key = { it.id.toString() }) { project ->
             ProjectCard(
                 projectUiItem = project,
-                onClick = {onAction(DashboardAction.OnProjectClick(project.id.toString()))},
+                onClick = { onProjectClick(project.id.toString()) },
                 modifier = Modifier.fillParentMaxWidth(0.8f)
             )
         }

@@ -1,14 +1,15 @@
 package com.app.archeonotex.presentation.components
 
-
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.app.archeonotex.presentation.theme.AppTheme
+
 
 @Composable
 fun AppPrimaryButton(
@@ -21,9 +22,7 @@ fun AppPrimaryButton(
         onClick = onClick,
         enabled = enabled,
         shape = MaterialTheme.shapes.large,
-        modifier = modifier
-            .width(100.dp)
-            .height(AppTheme.spacing.buttonHeight)
+        modifier = modifier.heightIn(min = AppTheme.spacing.buttonHeight)
     ) {
         Text(
             text = text,
@@ -43,13 +42,7 @@ fun AppSecondaryButton(
         onClick = onClick,
         enabled = enabled,
         shape = MaterialTheme.shapes.large,
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .height(AppTheme.spacing.buttonHeight)
+        modifier = modifier.heightIn(min = AppTheme.spacing.buttonHeight)
     ) {
         Text(
             text = text,

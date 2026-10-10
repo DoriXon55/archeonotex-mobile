@@ -8,17 +8,16 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun DashboardRootScreen(
     onNavigateToProject: (String) -> Unit,
+    onNavigateToCreateProject: () -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
-
-    ){
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
     DashboardScreen(
         state = state,
-        onAction = { action ->
-            when(action){
-                is DashboardAction.OnProjectClick -> onNavigateToProject(action.projectId)
-                else -> viewModel.onAction(action)
-            }},
+        onAction = viewModel::onAction,
+        onProjectClick = onNavigateToProject,
+        onCreateProjectClick = onNavigateToCreateProject,
     )
 
 }

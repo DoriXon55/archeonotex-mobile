@@ -12,10 +12,10 @@ CREATE TABLE ArtifactPhotosEntity (
     deleted_at INTEGER AS Instant,
     created_at INTEGER AS Instant NOT NULL,
 
-    CONSTRAINT chk_find_photos_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
+    CONSTRAINT chk_artifact_photos_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
 );
 
-CREATE INDEX idx_find_photos_find_id ON ArtifactPhotosEntity(artifact_id);
+CREATE INDEX idx_artifact_photos_find_id ON ArtifactPhotosEntity(artifact_id);
 
 
 getPhotosForArtifact:

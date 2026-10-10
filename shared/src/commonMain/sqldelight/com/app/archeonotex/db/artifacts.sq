@@ -21,9 +21,13 @@ CREATE TABLE ArtifactsEntity (
     sync_status     TEXT NOT NULL DEFAULT 'PENDING',
     deleted_at      INTEGER AS Instant,
 
-    CONSTRAINT uq_artifact_number_per_project UNIQUE (project_id, artifact_number),
     CONSTRAINT chk_artifact_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
 );
+
+CREATE UNIQUE INDEX uq_artifact_number_per_project
+   ON ArtifactsEntity (project_id, artifact_number)
+   WHERE deleted_at IS NULL;
+
 
 CREATE INDEX idx_artifact_project_id ON ArtifactsEntity (project_id);
 CREATE INDEX idx_artifact_note_id ON ArtifactsEntity (note_id) WHERE note_id IS NOT NULL;
@@ -57,5 +61,5 @@ WHERE id = ? AND user_id = ?;
 
 deleteArtifact:
 UPDATE ArtifactsEntity
-SET deleted_at = :deletedAt, sync_status = 'PENDING'
+SET deleted_at = :deletedAt, updated_at = :deletedAt, sync_status = 'PENDING'
 WHERE id = :id AND user_id = :userId;

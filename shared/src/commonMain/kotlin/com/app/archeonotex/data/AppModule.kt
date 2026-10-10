@@ -7,9 +7,12 @@ import com.app.archeonotex.domain.repository.reminder.ReminderRepository
 import com.app.archeonotex.domain.repository.reminder.ReminderRepositoryImpl
 import com.app.archeonotex.domain.repository.user.UserRepository
 import com.app.archeonotex.domain.repository.user.UserRepositoryImpl
+import com.app.archeonotex.presentation.components.DefaultSnackbarController
+import com.app.archeonotex.presentation.components.SnackbarController
 import com.app.archeonotex.presentation.ui.dashboard.DashboardViewModel
 import com.app.archeonotex.presentation.ui.project.ProjectViewModel
-import org.koin.core.module.dsl.viewModel
+import com.app.archeonotex.presentation.ui.project.create.CreateProjectViewModel
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
@@ -18,6 +21,7 @@ val appModule = module {
     single { AppPreferences() }
     single { Database(databaseDriverFactory = get(), preferences = get()) }
     single {get<Database>().database}
+    single<SnackbarController> { DefaultSnackbarController() }
 
 
     single {
@@ -30,18 +34,9 @@ val appModule = module {
         ReminderRepositoryImpl(db = get(), preferences = get())
     } bind ReminderRepository::class
 
-
-
-    viewModel{ DashboardViewModel(
-        projectRepository = get(),
-        userRepository = get(),
-        reminderRepository = get()
-    ) }
-
-    viewModel { ProjectViewModel(
-        projectRepository = get(),
-        userRepository = get()
-    ) }
+    viewModelOf(::DashboardViewModel)
+    viewModelOf(::ProjectViewModel)
+    viewModelOf(::CreateProjectViewModel)
 
 
 }

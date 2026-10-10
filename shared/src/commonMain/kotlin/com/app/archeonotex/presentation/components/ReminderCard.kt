@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ElevatedCard
@@ -14,27 +13,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import archeonotex.shared.generated.resources.Res
+import archeonotex.shared.generated.resources.reminder_type_custom
+import archeonotex.shared.generated.resources.reminder_type_permit_expiry
+import archeonotex.shared.generated.resources.reminder_type_report_deadline
+import com.app.archeonotex.domain.model.ReminderType
 import com.app.archeonotex.presentation.theme.AppTheme
 import com.app.archeonotex.presentation.ui.items.ReminderUiItem
-
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ReminderCard(
     reminderUiItem: ReminderUiItem,
-    onClick: () -> Unit,
+    onDismiss: () -> Unit,
     modifier: Modifier = Modifier
-){
+) {
     ElevatedCard(
-        onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(AppTheme.spacing.medium),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.elevatedCardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
-        elevation = CardDefaults.elevatedCardElevation(
-            defaultElevation = 2.dp
-        )
-        ) {
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp)
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -43,7 +44,7 @@ fun ReminderCard(
         ) {
             Checkbox(
                 checked = false,
-                onCheckedChange = null
+                onCheckedChange = { onDismiss() }
             )
             Column(
                 modifier = Modifier.padding(start = AppTheme.spacing.small)
@@ -54,14 +55,20 @@ fun ReminderCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = reminderUiItem.type.name,
+                    text = reminderUiItem.type.displayName(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
-
-
     }
-
 }
+
+@Composable
+private fun ReminderType.displayName(): String = stringResource(
+    when (this) {
+        ReminderType.PERMIT_EXPIRY -> Res.string.reminder_type_permit_expiry
+        ReminderType.REPORT_DEADLINE -> Res.string.reminder_type_report_deadline
+        ReminderType.CUSTOM -> Res.string.reminder_type_custom
+    }
+)

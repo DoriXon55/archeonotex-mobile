@@ -1,5 +1,11 @@
 package com.app.archeonotex.presentation.ui.onboarding
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -10,161 +16,391 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import archeonotex.shared.generated.resources.Res
+import archeonotex.shared.generated.resources.onboarding_btn_login_existing
 import archeonotex.shared.generated.resources.onboarding_btn_next
+import archeonotex.shared.generated.resources.onboarding_btn_skip
 import archeonotex.shared.generated.resources.onboarding_finish_button
+import archeonotex.shared.generated.resources.onboarding_page_indicator
 import com.app.archeonotex.presentation.components.AppPrimaryButton
+import com.app.archeonotex.presentation.components.AppTextButton
 import com.app.archeonotex.presentation.theme.AppTheme
-import com.app.archeonotex.presentation.theme.NeutralBackground
-import com.app.archeonotex.presentation.theme.TerracottaPrimary
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.graphics.ColorFilter
+import kotlin.math.absoluteValue
 
-@Preview
-@Composable
-fun OnboardingScreenPreview(){
-    AppTheme { OnboardingScreen() }
+private val HeroSize = 208.dp
+private val HeroDiskSize = 128.dp
+private val HeroIconSize = 64.dp
 
-}
+private val ContentMaxWidth = 480.dp
 
-
-
+/**
+ * @param onFinish    onboarding end (switch to application - user ghost).
+ * @param onSignIn    login for existing account
+ */
 @Composable
 fun OnboardingScreen(
-    onFinish: () -> Unit = {}
+    onFinish: () -> Unit = {},
+    onSignIn: (() -> Unit)? = null
 ) {
-
-    val spacing = AppTheme.spacing
     val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState(pageCount = { onboardingPages.size })
-    val lastPage = pagerState.currentPage == onboardingPages.size - 1
+    val lastIndex = onboardingPages.lastIndex
+    val isLastPage = pagerState.currentPage == lastIndex
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-    ) { innerPadding ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
         Column(
-            modifier = Modifier.fillMaxSize()
-                .padding(innerPadding),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
         ) {
+            SkipRow(
+                visible = !isLastPage,
+                onSkip = { scope.launch { pagerState.animateScrollToPage(lastIndex) } }
+            )
 
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.weight(1f).fillMaxWidth()
-            ) { page ->
-                val currentPageData = onboardingPages[page]
-
-                Column(
-                    modifier = Modifier.fillMaxSize()
-                        .padding(horizontal = spacing.screenHorizontal),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    Box(
-                        modifier = Modifier
-                            .size(160.dp)
-                            .clip(CircleShape)
-                            .background(TerracottaPrimary.copy(alpha = 0.1f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Image(
-                            painter = painterResource(currentPageData.image),
-                            contentDescription = null,
-                            modifier = Modifier.size(80.dp),
-                            colorFilter = ColorFilter.tint(TerracottaPrimary)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(spacing.extraLarge))
-
-                    Text(
-                        text = stringResource(currentPageData.title),
-                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(spacing.medium))
-
-                    Text(
-                        text = stringResource(currentPageData.description),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = spacing.medium)
-                    )
-
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-            }
-            Column(
                 modifier = Modifier
+                    .weight(1f)
                     .fillMaxWidth()
-                    .padding(horizontal = spacing.screenHorizontal)
-                    .padding(bottom = spacing.large),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                AppPrimaryButton(
-                    text = if (lastPage) stringResource(Res.string.onboarding_finish_button) else stringResource(Res.string.onboarding_btn_next),
-                    onClick = {
-                        scope.launch {
-                            if(lastPage){
-                                onFinish()
-                            } else {
-                                pagerState.animateScrollToPage(pagerState.currentPage + 1)
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                    )
-
-                Spacer(modifier = Modifier.height(spacing.large))
-
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    onboardingPages.forEachIndexed { index, _ ->
-                        val isSelected = (pagerState.currentPage == index)
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 4.dp)
-                                .height(8.dp)
-                                .size(if (isSelected) 24.dp else 8.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    color = if (isSelected) TerracottaPrimary
-                                    else MaterialTheme.colorScheme.outlineVariant
-                                )
-                        )
-                    }
-
-
+            ) { index ->
+                OnboardingPageContent(
+                    page = onboardingPages[index],
+                    index = index,
+                    pagerState = pagerState
+                )
             }
+
+            OnboardingFooter(
+                pageCount = onboardingPages.size,
+                currentPage = pagerState.currentPage,
+                isLastPage = isLastPage,
+                onPrimaryClick = {
+                    if (isLastPage) {
+                        onFinish()
+                    } else {
+                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                    }
+                },
+                onSignIn = onSignIn
+            )
         }
-
-
-    } }
+    }
 }
 
+
+@Composable
+private fun SkipRow(
+    visible: Boolean,
+    onSkip: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .padding(horizontal = AppTheme.spacing.small),
+        contentAlignment = Alignment.CenterEnd
+    ) {
+        AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut()) {
+            AppTextButton(
+                text = stringResource(Res.string.onboarding_btn_skip),
+                onClick = onSkip
+            )
+        }
+    }
+}
+
+
+@Composable
+private fun OnboardingPageContent(
+    page: OnboardingPage,
+    index: Int,
+    pagerState: PagerState
+) {
+    val spacing = AppTheme.spacing
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = spacing.screenHorizontal, vertical = spacing.large)
+            .graphicsLayer { alpha = 1f - pagerState.offsetFor(index).coerceIn(0f, 1f) },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = ContentMaxWidth)
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            when (page) {
+                is OnboardingPage.Feature -> {
+                    IconHero(
+                        icon = page.icon,
+                        modifier = Modifier.heroScale(pagerState, index)
+                    )
+                    Spacer(modifier = Modifier.height(spacing.huge))
+                    PageTitle(page.title)
+                    Spacer(modifier = Modifier.height(spacing.medium))
+                    PageDescription(page.description)
+                }
+
+                is OnboardingPage.Permissions -> {
+                    PageTitle(page.title)
+                    Spacer(modifier = Modifier.height(spacing.xxl))
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
+                        page.items.forEach { item ->
+                            PermissionRow(icon = item.icon, description = item.description)
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(spacing.xxl))
+                    PageDescription(page.hint, small = true)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PageTitle(title: StringResource) {
+    Text(
+        text = stringResource(title),
+        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center
+    )
+}
+
+@Composable
+private fun PageDescription(
+    description: StringResource,
+    small: Boolean = false
+) {
+    Text(
+        text = stringResource(description),
+        style = if (small) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(horizontal = AppTheme.spacing.small)
+    )
+}
+
+
+@Composable
+private fun IconHero(
+    icon: DrawableResource,
+    modifier: Modifier = Modifier
+) {
+    val primary = MaterialTheme.colorScheme.primary
+
+    Box(
+        modifier = modifier
+            .size(HeroSize)
+            .drawBehind {
+                val outerRadius = size.minDimension / 2f
+                drawCircle(color = primary.copy(alpha = 0.05f), radius = outerRadius)
+                drawCircle(color = primary.copy(alpha = 0.08f), radius = outerRadius * 0.78f)
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(HeroDiskSize)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(HeroIconSize),
+                colorFilter = ColorFilter.tint(primary)
+            )
+        }
+    }
+}
+
+@Composable
+private fun PermissionRow(
+    icon: ImageVector,
+    description: StringResource
+) {
+    val spacing = AppTheme.spacing
+
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(spacing.large),
+            horizontalArrangement = Arrangement.spacedBy(spacing.large),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(spacing.iconMedium)
+                )
+            }
+            Text(
+                text = stringResource(description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+
+@Composable
+private fun OnboardingFooter(
+    pageCount: Int,
+    currentPage: Int,
+    isLastPage: Boolean,
+    onPrimaryClick: () -> Unit,
+    onSignIn: (() -> Unit)?
+) {
+    val spacing = AppTheme.spacing
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = spacing.screenHorizontal)
+            .padding(bottom = spacing.large),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        PageIndicator(pageCount = pageCount, currentPage = currentPage)
+
+        Spacer(modifier = Modifier.height(spacing.xxl))
+
+        AppPrimaryButton(
+            text = stringResource(
+                if (isLastPage) Res.string.onboarding_finish_button else Res.string.onboarding_btn_next
+            ),
+            onClick = onPrimaryClick,
+            modifier = Modifier
+                .widthIn(max = ContentMaxWidth)
+                .fillMaxWidth()
+        )
+
+        if (onSignIn != null) {
+            Spacer(modifier = Modifier.height(spacing.small))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                this@Column.AnimatedVisibility(visible = isLastPage, enter = fadeIn(), exit = fadeOut()) {
+                    AppTextButton(
+                        text = stringResource(Res.string.onboarding_btn_login_existing),
+                        onClick = onSignIn
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PageIndicator(
+    pageCount: Int,
+    currentPage: Int,
+    modifier: Modifier = Modifier
+) {
+    val description = stringResource(Res.string.onboarding_page_indicator, currentPage + 1, pageCount)
+
+    Row(
+        modifier = modifier.semantics(mergeDescendants = true) { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.small),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        repeat(pageCount) { index ->
+            val selected = index == currentPage
+            val width by animateDpAsState(
+                targetValue = if (selected) 28.dp else 8.dp,
+                label = "indicatorWidth"
+            )
+            val color by animateColorAsState(
+                targetValue = if (selected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant
+                },
+                label = "indicatorColor"
+            )
+            Box(
+                modifier = Modifier
+                    .height(8.dp)
+                    .width(width)
+                    .clip(CircleShape)
+                    .background(color)
+            )
+        }
+    }
+}
+
+
+private fun PagerState.offsetFor(page: Int): Float =
+    ((currentPage - page) + currentPageOffsetFraction).absoluteValue
+
+private fun Modifier.heroScale(pagerState: PagerState, page: Int): Modifier = graphicsLayer {
+    val scale = 0.85f + 0.15f * (1f - pagerState.offsetFor(page).coerceIn(0f, 1f))
+    scaleX = scale
+    scaleY = scale
+}
+
+@Preview
+@Composable
+private fun OnboardingScreenPreview() {
+    AppTheme { OnboardingScreen(onSignIn = {}) }
+}

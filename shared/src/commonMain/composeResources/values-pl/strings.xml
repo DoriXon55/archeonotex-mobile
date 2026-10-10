@@ -3,11 +3,12 @@
     <!-- ONBOARDING                                 -->
     <!-- ========================================== -->
     <string name="onboarding_btn_next">Dalej</string>
+    <string name="onboarding_finish_button">Rozpocznij</string>
 
     <string name="onboarding_title_1">Terminy pod kontrolą</string>
-    <string name="onboarding_desc_1">Automatyczne przypomnienia o wygasających pozwoleniach, zbliżających się sprawozdaniach. Zero kar, zero stresu, zero problemów. Aplikacja pilnuje tego za Ciebie.</string>
+    <string name="onboarding_desc_1">Automatyczne przypomnienia o wygasających pozwoleniach i zbliżających się terminach sprawozdań. Zero kar, zero stresu, zero problemów. Aplikacja pilnuje tego za Ciebie.</string>
 
-    <string name="onboarding_title_2">Działa tam gdzie nie ma zasięgu</string>
+    <string name="onboarding_title_2">Działa tam, gdzie nie ma zasięgu</string>
     <string name="onboarding_desc_2">Wszystkie dane zapisują się lokalnie na urządzeniu. Synchronizacja z chmurą jest opcją, nie wymogiem. Twoja baza działa i bez sygnału, i bez chmury.</string>
 
     <string name="onboarding_title_3">Szybkie zbieranie danych</string>
@@ -15,25 +16,64 @@
 
     <string name="onboarding_title_4">Kilka uprawnień na start</string>
     <string name="onboarding_perm_camera">Robienie zdjęć znalezisk i dokumentacja stanowiska bezpośrednio z aplikacji.</string>
-    <string name="onboarding_perm_location">Automatyczne pobieranie współrzędnych i wyznaczanie lokalizacji zabytku GPS na mapie podczas tworzenia nowej notatki.</string>
+    <string name="onboarding_perm_location">Automatyczne pobieranie współrzędnych GPS i oznaczanie lokalizacji zabytku na mapie podczas tworzenia nowej notatki.</string>
     <string name="onboarding_perm_mic">Nagrywanie notatek głosowych w terenie, aby nie tracić w wykopie cennych sekund na pisanie.</string>
+    <string name="onboarding_perm_hint">Zapytamy dopiero wtedy, gdy skorzystasz z danej funkcji. Zmienisz to w każdej chwili w ustawieniach systemu.</string>
 
     <string name="onboarding_title_5">Gotowy do pracy</string>
     <string name="onboarding_desc_5">Możesz zacząć od razu — bez rejestracji. Konto utworzysz po powrocie z terenu, aby zsynchronizować dane między urządzeniami.</string>
 
     <string name="onboarding_btn_start_project">Zacznij nowy projekt</string>
     <string name="onboarding_btn_login_existing">Mam już konto – zaloguj się</string>
-    <string name="onboarding_finish_button">Rozpocznij</string>
+
+    <string name="onboarding_btn_skip">Pomiń</string>
+    <string name="onboarding_page_indicator">Strona %1$s z %2$s</string>
+
     <!-- ========================================== -->
     <!-- DASHBOARD                                  -->
     <!-- ========================================== -->
     <string name="dashboard_greeting">Dzień dobry, %1$s</string>
+    <string name="dashboard_greeting_anonymous">Cześć!</string>
     <string name="dashboard_subtitle">Gotowy na kolejne wyzwania?</string>
 
     <string name="dashboard_recent_projects">Ostatnie projekty</string>
+    <string name="dashboard_new_project">Nowy projekt</string>
     <string name="dashboard_reminders">Przypomnienia na dzisiaj</string>
 
+    <string name="dashboard_avatar_description">Zdjęcie profilowe</string>
     <string name="desc_user_avatar">Zdjęcie profilowe użytkownika</string>
+
+    <!-- ========================================== -->
+    <!-- REMINDERS (ReminderType)                   -->
+    <!-- ========================================== -->
+    <string name="reminder_type_permit_expiry">Wygaśnięcie pozwolenia</string>
+    <string name="reminder_type_report_deadline">Termin sprawozdania</string>
+    <string name="reminder_type_custom">Przypomnienie</string>
+
+    <!-- ========================================== -->
+    <!-- CREATE PROJECT                             -->
+    <!-- ========================================== -->
+    <string name="create_project_title">Nowy projekt</string>
+    <string name="create_project_name">Nazwa projektu</string>
+    <string name="create_project_name_required">Podaj nazwę projektu</string>
+    <string name="create_project_location">Lokalizacja</string>
+    <string name="create_project_azp">Numer AZP</string>
+    <string name="create_project_permit">Numer pozwolenia</string>
+    <string name="create_project_description">Opis (opcjonalnie)</string>
+    <string name="create_project_section_dates">Daty i terminy</string>
+    <string name="create_project_permit_issued">Data wydania pozwolenia</string>
+    <string name="create_project_permit_expires">Data ważności pozwolenia</string>
+    <string name="create_project_report_deadline">Termin sprawozdania</string>
+    <string name="create_project_expires_before_issued">Data ważności nie może być wcześniejsza niż data wydania.</string>
+    <string name="create_project_save">Utwórz projekt</string>
+
+    <!-- ========================================== -->
+    <!-- COMMON                                     -->
+    <!-- ========================================== -->
+    <string name="common_back">Wróć</string>
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Anuluj</string>
+    <string name="common_clear_date">Wyczyść datę</string>
 
     <!-- ========================================== -->
     <!-- BOTTOM NAV BAR                             -->

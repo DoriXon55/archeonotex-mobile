@@ -74,5 +74,5 @@ INSERT OR REPLACE INTO ProjectEntity (
 
 deleteProject:
 UPDATE ProjectEntity
-SET deleted_at = :deletedAt, sync_status = 'PENDING'
+SET deleted_at = :deletedAt, updated_at = :deletedAt, sync_status = 'PENDING'
 WHERE id = :id AND user_id = :userId;
