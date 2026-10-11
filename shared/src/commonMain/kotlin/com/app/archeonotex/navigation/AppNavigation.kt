@@ -22,6 +22,7 @@ import com.app.archeonotex.presentation.ui.dashboard.DashboardRootScreen
 import com.app.archeonotex.presentation.ui.onboarding.OnboardingScreen
 import com.app.archeonotex.presentation.ui.project.ProjectRootScreen
 import com.app.archeonotex.presentation.ui.project.create.CreateProjectRootScreen
+import com.app.archeonotex.presentation.ui.project.details.ProjectDetailsRootScreen
 import com.app.archeonotex.presentation.ui.project.details.ProjectDetailsScreen
 import org.koin.compose.koinInject
 
@@ -81,7 +82,7 @@ fun AppNavigation() {
             composable<Route.DashboardScreen> {
                 DashboardRootScreen(
                     onNavigateToProject = { navController.navigate(Route.ProjectDetailsScreen(it)) },
-                    onNavigateToCreateProject = { navController.navigate(Route.CreateProjectScreen) }
+                    onNavigateToCreateProject = { navController.navigate(Route.CreateProjectScreen()) }
                 )
             }
 
@@ -90,13 +91,33 @@ fun AppNavigation() {
                     onNavigateToProjectDetailsScreen = {
                         projectId -> navController.navigate(Route.ProjectDetailsScreen(projectId = projectId))
                     },
-                    onNavigateToCreateProject = {navController.navigate(Route.CreateProjectScreen)}
+                    onNavigateToCreateProject = {navController.navigate(Route.CreateProjectScreen())}
                 )
             }
 
             composable<Route.ProjectDetailsScreen> { backStackEntry ->
-                val routeData = backStackEntry.toRoute<Route.ProjectDetailsScreen>()
-                ProjectDetailsScreen()
+                val projectId = backStackEntry.toRoute<Route.ProjectDetailsScreen>().projectId
+                ProjectDetailsRootScreen(
+                    onEditProject = { navController.navigate(Route.CreateProjectScreen(projectId)) },
+                    onNavigateToCreateArtifactScreen = {
+                        navController.navigate(
+                            Route.CreateArtifactScreen(
+                                projectId = projectId
+                            )
+                        )
+                    },
+                    onNavigateToCreateNoteScreen = {
+                        navController.navigate(
+                            Route.CreateNoteScreen(
+                                projectId = projectId
+                            )
+                        )
+                    },
+                    onNavigateToArtifactScreen = { artifactId -> /* TODO */ },
+                    onNavigateToNoteScreen = { noteId -> /* TODO */ },
+                    onNavigateToCreateReminderScreen = {navController.navigate(Route.CreateReminderScreen(projectId = projectId))},
+                    onEditReminder = { reminderId -> navController.navigate(Route.CreateReminderScreen(reminderId = reminderId, projectId = projectId)) },
+                )
             }
 
 
@@ -104,9 +125,18 @@ fun AppNavigation() {
                 CreateProjectRootScreen(onNavigateBack = { navController.popBackStack() })
             }
 
-            composable<Route.SettingsScreen> {
-                // TODO
-            }
+            composable<Route.CreateNoteScreen> {  }
+
+            composable<Route.CreateArtifactScreen> {  }
+
+            composable<Route.CreateReminderScreen> {  }
+
+            composable<Route.NoteScreen> {  }
+
+            composable<Route.ArtifactScreen> {  }
+
+
+            composable<Route.SettingsScreen> {  }
         }
     }
 }

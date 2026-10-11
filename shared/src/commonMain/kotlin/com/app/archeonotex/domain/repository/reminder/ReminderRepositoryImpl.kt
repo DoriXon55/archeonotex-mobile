@@ -50,6 +50,14 @@ class ReminderRepositoryImpl(
                 .map { entities -> entities.map { it.toDomain() } }
         }
 
+    override fun getActiveRemindersForProject(projectId: String): Flow<List<Reminder>> =
+        preferences.withUserFlowList { userId ->
+            queries.getActiveRemindersForProject(projectId, userId)
+                .asFlow()
+                .mapToList(ioDispatcher)
+                .map { entities -> entities.map { it.toDomain() } }
+        }
+
 
     override fun getReminderById(id: String): Flow<Reminder?> =
         preferences.withUserFlow { userId ->

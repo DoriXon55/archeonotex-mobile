@@ -10,6 +10,8 @@ interface ReminderRepository {
     fun getActiveReminders() : Flow<List<Reminder>>
     fun getRemindersForProject(projectId: String) : Flow<List<Reminder>>
 
+    fun getActiveRemindersForProject(projectId: String) : Flow<List<Reminder>>
+
     fun getReminderById(id: String) : Flow<Reminder?>
 
     suspend fun updateReminder(reminder: Reminder) : EmptyResult<DataError.Local>

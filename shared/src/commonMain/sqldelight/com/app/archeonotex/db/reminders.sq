@@ -59,6 +59,14 @@ WHERE project_id = :projectId
   AND deleted_at IS NULL
 ORDER BY remind_at ASC;
 
+getActiveRemindersForProject:
+SELECT * FROM RemindersEntity
+WHERE project_id = :projectId
+AND user_id = :userId
+AND deleted_at IS NULL
+AND is_dismissed = 0
+ORDER BY remind_at ASC;
+
 getReminderById:
 SELECT * FROM RemindersEntity
 WHERE id = :id

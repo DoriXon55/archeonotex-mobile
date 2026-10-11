@@ -1,6 +1,10 @@
 package com.app.archeonotex.data
 
 import com.app.archeonotex.db.Database
+import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
+import com.app.archeonotex.domain.repository.artifact.ArtifactRepositoryImpl
+import com.app.archeonotex.domain.repository.note.NoteRepository
+import com.app.archeonotex.domain.repository.note.NoteRepositoryImpl
 import com.app.archeonotex.domain.repository.project.ProjectRepository
 import com.app.archeonotex.domain.repository.project.ProjectRepositoryImpl
 import com.app.archeonotex.domain.repository.reminder.ReminderRepository
@@ -12,6 +16,8 @@ import com.app.archeonotex.presentation.components.SnackbarController
 import com.app.archeonotex.presentation.ui.dashboard.DashboardViewModel
 import com.app.archeonotex.presentation.ui.project.ProjectViewModel
 import com.app.archeonotex.presentation.ui.project.create.CreateProjectViewModel
+import com.app.archeonotex.presentation.ui.project.details.ProjectDetailsViewModel
+import com.app.archeonotex.presentation.ui.reminder.create.CreateReminderViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -27,16 +33,29 @@ val appModule = module {
     single {
         ProjectRepositoryImpl(db = get(), preferences = get())
     } bind ProjectRepository::class
+
     single<UserRepositoryImpl> {
         UserRepositoryImpl(db = get(), preferences = get())
     } bind UserRepository::class
+
     single<ReminderRepositoryImpl> {
         ReminderRepositoryImpl(db = get(), preferences = get())
     } bind ReminderRepository::class
 
+    single<ArtifactRepositoryImpl> {
+        ArtifactRepositoryImpl(db = get(), preferences = get())
+    } bind ArtifactRepository::class
+
+    single<NoteRepositoryImpl> {
+        NoteRepositoryImpl(db = get(), preferences = get())
+    } bind NoteRepository::class
+
+
+    viewModelOf(::CreateReminderViewModel)
     viewModelOf(::DashboardViewModel)
     viewModelOf(::ProjectViewModel)
     viewModelOf(::CreateProjectViewModel)
+    viewModelOf(::ProjectDetailsViewModel)
 
 
 }
