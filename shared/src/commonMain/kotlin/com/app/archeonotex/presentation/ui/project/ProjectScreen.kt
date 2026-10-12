@@ -14,7 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import com.app.archeonotex.presentation.components.ProjectColumn
+import com.app.archeonotex.presentation.components.projects.ProjectColumn
 import com.app.archeonotex.presentation.theme.AppTheme
 import com.app.archeonotex.presentation.ui.items.ProjectUiItem
 import kotlin.uuid.Uuid

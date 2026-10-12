@@ -1,4 +1,4 @@
-package com.app.archeonotex.presentation.components
+package com.app.archeonotex.presentation.components.forms
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column

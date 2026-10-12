@@ -1,4 +1,4 @@
-package com.app.archeonotex.presentation.components
+package com.app.archeonotex.presentation.components.projects
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

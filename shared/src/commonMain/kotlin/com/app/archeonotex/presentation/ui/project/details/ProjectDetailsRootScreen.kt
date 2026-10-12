@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
+
+
+
 
 
 @Composable
@@ -16,6 +18,7 @@ fun ProjectDetailsRootScreen(
     onNavigateToCreateReminderScreen: () -> Unit,
     onEditReminder: (String) -> Unit,
     onEditProject: () -> Unit,
+    onNavigateBack: () -> Unit,
     viewModel: ProjectDetailsViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -30,6 +33,7 @@ fun ProjectDetailsRootScreen(
         onAddNote = onNavigateToCreateNoteScreen,
         onAddReminder = onNavigateToCreateReminderScreen,
         onEditReminder = onEditReminder,
+        onNavigateBack = onNavigateBack,
     )
 
 

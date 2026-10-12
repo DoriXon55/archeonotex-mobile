@@ -23,7 +23,6 @@ import com.app.archeonotex.presentation.ui.onboarding.OnboardingScreen
 import com.app.archeonotex.presentation.ui.project.ProjectRootScreen
 import com.app.archeonotex.presentation.ui.project.create.CreateProjectRootScreen
 import com.app.archeonotex.presentation.ui.project.details.ProjectDetailsRootScreen
-import com.app.archeonotex.presentation.ui.project.details.ProjectDetailsScreen
 import org.koin.compose.koinInject
 
 @Composable
@@ -115,8 +114,22 @@ fun AppNavigation() {
                     },
                     onNavigateToArtifactScreen = { artifactId -> /* TODO */ },
                     onNavigateToNoteScreen = { noteId -> /* TODO */ },
-                    onNavigateToCreateReminderScreen = {navController.navigate(Route.CreateReminderScreen(projectId = projectId))},
-                    onEditReminder = { reminderId -> navController.navigate(Route.CreateReminderScreen(reminderId = reminderId, projectId = projectId)) },
+                    onNavigateToCreateReminderScreen = {
+                        navController.navigate(
+                            Route.CreateReminderScreen(
+                                projectId = projectId
+                            )
+                        )
+                    },
+                    onEditReminder = { reminderId ->
+                        navController.navigate(
+                            Route.CreateReminderScreen(
+                                reminderId = reminderId,
+                                projectId = projectId
+                            )
+                        )
+                    },
+                    onNavigateBack = {navController.popBackStack()},
                 )
             }
 

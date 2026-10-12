@@ -74,6 +74,7 @@
     <string name="common_ok">OK</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_clear_date">Clear date</string>
+    <string name="common_more_options">More options</string>
 
     <!-- ========================================== -->
     <!-- BOTTOM NAV BAR                             -->
@@ -91,5 +92,50 @@
     <string name="error_server">Server error. Please try again later.</string>
     <string name="error_timeout">Request timed out. Please try again.</string>
     <string name="error_unknown">An unknown error occurred.</string>
+
+    <!-- ========================================== -->
+    <!-- PROJECT DETAILS                            -->
+    <!-- ========================================== -->
+    <string name="project_details_not_found">Project not found</string>
+
+    <string name="project_details_tab_overview">Overview</string>
+    <string name="project_details_tab_artifacts">Artifacts</string>
+    <string name="project_details_tab_notes">Notes</string>
+    <string name="project_details_tab_reports">Reports</string>
+
+    <string name="project_details_menu_edit">Edit project</string>
+    <string name="project_details_menu_archive">Archive project</string>
+    <string name="project_details_menu_delete">Delete project</string>
+
+    <string name="project_details_delete_title">Delete project?</string>
+    <string name="project_details_delete_message">The project and its artifacts, notes and reminders will be deleted.</string>
+    <string name="project_details_delete_confirm">Delete</string>
+
+    <string name="project_details_permit_title">Permit</string>
+    <string name="project_details_permit_issued">Issue date</string>
+    <string name="project_details_permit_valid_until">Valid until</string>
+    <string name="project_details_report_deadline">Report deadline</string>
+
+    <string name="project_details_section_reminders">Reminders</string>
+    <string name="project_details_empty_reminders">No reminders</string>
+
+    <string name="project_details_empty_artifacts_title">No artifacts yet</string>
+    <string name="project_details_empty_artifacts_description">Add the first artifact with the + button.</string>
+    <string name="project_details_empty_notes_title">No notes yet</string>
+    <string name="project_details_empty_notes_description">Record your field observations with the + button.</string>
+    <string name="project_details_empty_reports_title">No reports yet</string>
+    <string name="project_details_empty_reports_description">Generated reports will appear here.</string>
+
+    <!-- ========================================== -->
+    <!-- CREATE / EDIT REMINDER                     -->
+    <!-- ========================================== -->
+    <string name="create_reminder_title">New reminder</string>
+    <string name="edit_reminder_title">Edit reminder</string>
+    <string name="create_reminder_field_title">Title</string>
+    <string name="create_reminder_description">Description (optional)</string>
+    <string name="create_reminder_date">Reminder date</string>
+    <string name="create_reminder_title_required">Enter a reminder title</string>
+    <string name="create_reminder_date_required">Pick a reminder date</string>
+    <string name="create_reminder_save">Save</string>
 
 </resources>

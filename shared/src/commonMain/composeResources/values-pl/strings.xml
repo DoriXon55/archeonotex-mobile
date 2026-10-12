@@ -74,6 +74,7 @@
     <string name="common_ok">OK</string>
     <string name="common_cancel">Anuluj</string>
     <string name="common_clear_date">Wyczyść datę</string>
+    <string name="common_more_options">Więcej opcji</string>
 
     <!-- ========================================== -->
     <!-- BOTTOM NAV BAR                             -->
@@ -91,5 +92,56 @@
     <string name="error_server">Błąd serwera. Spróbuj ponownie później.</string>
     <string name="error_timeout">Przekroczono czas oczekiwania na odpowiedź. Spróbuj ponownie.</string>
     <string name="error_unknown">Wystąpił nieznany błąd.</string>
+
+
+    <!-- ========================================== -->
+    <!-- PROJECT DETAILS                            -->
+    <!-- ========================================== -->
+    <string name="project_details_not_found">Nie znaleziono projektu</string>
+
+    <string name="project_details_tab_overview">Przegląd</string>
+    <string name="project_details_tab_artifacts">Artefakty</string>
+    <string name="project_details_tab_notes">Notatki</string>
+    <string name="project_details_tab_reports">Sprawozdania</string>
+
+    <string name="project_details_menu_edit">Edytuj projekt</string>
+    <string name="project_details_menu_archive">Archiwizuj projekt</string>
+    <string name="project_details_menu_delete">Usuń projekt</string>
+
+    <string name="project_details_delete_title">Usunąć projekt?</string>
+    <string name="project_details_delete_message">Projekt oraz jego artefakty, notatki i przypomnienia zostaną usunięte.</string>
+    <string name="project_details_delete_confirm">Usuń</string>
+
+    <string name="project_details_permit_title">Pozwolenie</string>
+    <string name="project_details_permit_issued">Data wydania</string>
+    <string name="project_details_permit_valid_until">Ważne do</string>
+    <string name="project_details_report_deadline">Termin sprawozdania</string>
+
+    <string name="project_details_section_reminders">Przypomnienia</string>
+    <string name="project_details_empty_reminders">Brak przypomnień</string>
+
+    <string name="project_details_empty_artifacts_title">Brak artefaktów</string>
+    <string name="project_details_empty_artifacts_description">Dodaj pierwszy artefakt przyciskiem +.</string>
+    <string name="project_details_empty_notes_title">Brak notatek</string>
+    <string name="project_details_empty_notes_description">Zapisz obserwacje z wykopu przyciskiem +.</string>
+    <string name="project_details_empty_reports_title">Brak sprawozdań</string>
+    <string name="project_details_empty_reports_description">Wygenerowane sprawozdania pojawią się tutaj.</string>
+
+    <!-- ========================================== -->
+    <!-- CREATE / EDIT REMINDER                     -->
+    <!-- ========================================== -->
+    <string name="create_reminder_title">Nowe przypomnienie</string>
+    <string name="edit_reminder_title">Edytuj przypomnienie</string>
+    <string name="create_reminder_field_title">Tytuł</string>
+    <string name="create_reminder_description">Opis (opcjonalnie)</string>
+    <string name="create_reminder_date">Data przypomnienia</string>
+    <string name="create_reminder_title_required">Podaj tytuł przypomnienia</string>
+    <string name="create_reminder_date_required">Wybierz datę przypomnienia</string>
+    <string name="create_reminder_save">Zapisz</string>
+
+
+
+
+
 
 </resources>

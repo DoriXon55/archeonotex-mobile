@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,9 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.dashboard_avatar_description
 import archeonotex.shared.generated.resources.dashboard_greeting
@@ -34,17 +35,13 @@ import archeonotex.shared.generated.resources.dashboard_recent_projects
 import archeonotex.shared.generated.resources.dashboard_reminders
 import archeonotex.shared.generated.resources.dashboard_subtitle
 import archeonotex.shared.generated.resources.ic_fast_data
-import com.app.archeonotex.presentation.components.ProjectList
-import com.app.archeonotex.presentation.components.ReminderList
+import com.app.archeonotex.presentation.components.projects.ProjectList
+import com.app.archeonotex.presentation.components.reminders.reminderItems
 import com.app.archeonotex.presentation.theme.AppTheme
+import com.app.archeonotex.presentation.theme.AppTheme.spacing
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-// Tło, snackbar i dolny pasek zapewnia główny Scaffold w AppNavigation - ekran jest tylko treścią.
-//
-// Dwa rodzaje "wyjść" ekranu:
-//  - onAction: rzeczy, którymi zajmuje się ViewModel (odrzucenie przypomnienia, synchronizacja),
-//  - onProjectClick / onCreateProjectClick: samo przejście do innego ekranu - ViewModel o tym nie wie.
 @Composable
 fun DashboardScreen(
     state: DashboardState,
@@ -79,34 +76,31 @@ private fun DashboardContent(
     onCreateProjectClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val scrollState = rememberScrollState()
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
+    val reminderModifier = Modifier.padding(
+        horizontal = spacing.screenHorizontal,
+        vertical = 4.dp
+    )
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = spacing.large)
     ) {
-        DashboardHeader(username = state.username)
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.large))
-
-        SectionHeader(
-            title = stringResource(Res.string.dashboard_recent_projects),
-            actionLabel = stringResource(Res.string.dashboard_new_project),
-            onActionClick = onCreateProjectClick
-        )
-        ProjectList(
-            projects = state.recentProjects,
-            onProjectClick = onProjectClick
-        )
-
-        Spacer(modifier = Modifier.height(AppTheme.spacing.extraLarge))
-
-        SectionHeader(title = stringResource(Res.string.dashboard_reminders))
-        ReminderList(
+        item { DashboardHeader(username = state.username) }
+        item { Spacer(Modifier.height(spacing.large)) }
+        item {
+            SectionHeader(
+                title = stringResource(Res.string.dashboard_recent_projects),
+                actionLabel = stringResource(Res.string.dashboard_new_project),
+                onActionClick = onCreateProjectClick
+            )
+        }
+        item { ProjectList(projects = state.recentProjects, onProjectClick = onProjectClick) }
+        item { Spacer(Modifier.height(spacing.extraLarge)) }
+        item { SectionHeader(title = stringResource(Res.string.dashboard_reminders)) }
+        reminderItems(
             reminders = state.activeReminders,
-            onDismiss = { reminderId -> onAction(DashboardAction.OnDismissReminderClick(reminderId)) },
-            modifier = Modifier.padding(horizontal = AppTheme.spacing.screenHorizontal)
+            onDismiss = { onAction(DashboardAction.OnDismissReminderClick(it)) },
+            itemModifier = reminderModifier
         )
     }
 }
@@ -120,8 +114,8 @@ private fun DashboardHeader(
         modifier = modifier
             .fillMaxWidth()
             .padding(
-                horizontal = AppTheme.spacing.screenHorizontal,
-                vertical = AppTheme.spacing.medium
+                horizontal = spacing.screenHorizontal,
+                vertical = spacing.medium
             ),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -146,7 +140,7 @@ private fun DashboardHeader(
             contentDescription = stringResource(Res.string.dashboard_avatar_description),
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .size(AppTheme.spacing.giant)
+                .size(spacing.giant)
                 .clip(CircleShape)
         )
     }
@@ -162,8 +156,8 @@ private fun SectionHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = AppTheme.spacing.screenHorizontal)
-            .padding(bottom = AppTheme.spacing.small),
+            .padding(horizontal = spacing.screenHorizontal)
+            .padding(bottom = spacing.small),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {

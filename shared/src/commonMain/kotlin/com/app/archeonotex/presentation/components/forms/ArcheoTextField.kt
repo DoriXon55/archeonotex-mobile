@@ -1,4 +1,4 @@
-package com.app.archeonotex.presentation.components
+package com.app.archeonotex.presentation.components.forms
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions

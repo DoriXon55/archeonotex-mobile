@@ -36,8 +36,8 @@ import archeonotex.shared.generated.resources.create_project_report_deadline
 import archeonotex.shared.generated.resources.create_project_save
 import archeonotex.shared.generated.resources.create_project_title
 import com.app.archeonotex.presentation.components.AppPrimaryButton
-import com.app.archeonotex.presentation.components.ArcheoDateField
-import com.app.archeonotex.presentation.components.ArcheoTextField
+import com.app.archeonotex.presentation.components.forms.ArcheoDateField
+import com.app.archeonotex.presentation.components.forms.ArcheoTextField
 import com.app.archeonotex.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 

@@ -10,7 +10,6 @@ import com.app.archeonotex.domain.repository.project.ProjectRepository
 import com.app.archeonotex.domain.repository.reminder.ReminderRepository
 import com.app.archeonotex.navigation.Route
 import com.app.archeonotex.presentation.ui.items.toUiItem
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -31,7 +30,7 @@ class ProjectDetailsViewModel(
         flow = projectRepository.getProjectById(projectId),
         flow2 = noteRepository.getNotesForProject(projectId),
         flow3 = artifactRepository.getArtifactsForProject(projectId),
-        flow4 = reminderRepository.getRemindersForProject(projectId)
+        flow4 = reminderRepository.getActiveRemindersForProject(projectId)
     ) { project, notes, artifacts, reminder ->
         ProjectDetailsState(
             isLoading = false,
