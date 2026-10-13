@@ -11,6 +11,7 @@ import com.app.archeonotex.db.ArcheoNoteX
 import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.EmptyResult
 import com.app.archeonotex.domain.error.Result
+import com.app.archeonotex.domain.model.NewNote
 import com.app.archeonotex.domain.model.Note
 import com.app.archeonotex.domain.model.toDomain
 import kotlinx.coroutines.CoroutineDispatcher
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 class NoteRepositoryImpl(
     db: ArcheoNoteX,
@@ -44,21 +46,24 @@ class NoteRepositoryImpl(
     ).asFlow().mapToOneOrNull(ioDispatcher).map { entity -> entity?.toDomain() }
     }
 
-    override suspend fun insertNote(note: Note): EmptyResult<DataError.Local> = withContext(ioDispatcher){
+    override suspend fun createNote(newNote: NewNote): EmptyResult<DataError.Local> = withContext(ioDispatcher){
         preferences.withUser {
-            userId -> try {
-                queries.insertNote(
-                    id = note.id.toString(),
-                    project_id = note.projectId.toString(),
-                    user_id = note.userId.toString(),
-                    title = note.title,
-                    content = note.content,
-                    latitude = note.latitude,
-                    longitude = note.longitude,
-                    altitude = note.altitude,
-                    recorded_at = note.recordedAt,
-                    created_at = note.createdAt,
-                    updated_at = note.updatedAt
+            userId ->
+            val now = Clock.System.now()
+            try {
+                queries.createNote(
+                    id = Uuid.random().toString(),
+                    project_id = Uuid.random().toString(),
+                    user_id = userId,
+                    title = newNote.title,
+                    content = newNote.content,
+                    latitude = newNote.latitude,
+                    longitude = newNote.longitude,
+                    altitude = newNote.altitude,
+                    recorded_at = now,
+                    created_at = now,
+                    updated_at = now,
+                    version = 0L
                 )
             Result.Success(Unit)
             } catch (_: Exception){

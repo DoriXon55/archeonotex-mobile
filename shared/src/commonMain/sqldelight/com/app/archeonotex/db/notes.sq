@@ -35,11 +35,11 @@ WHERE id = :id
   AND user_id = :userId
   AND deleted_at IS NULL;
 
-insertNote:
+createNote:
 INSERT OR REPLACE INTO NotesEntity (
     id, project_id, user_id, title, content, latitude, longitude, altitude,
-    recorded_at, sync_status, deleted_at, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', NULL, ?, ?);
+    recorded_at, sync_status, deleted_at, created_at, updated_at, version
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', NULL, ?, ?, ?);
 
 updateNote:
 UPDATE NotesEntity

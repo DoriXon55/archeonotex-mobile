@@ -90,7 +90,7 @@ fun AppNavigation() {
                     onNavigateToProjectDetailsScreen = {
                         projectId -> navController.navigate(Route.ProjectDetailsScreen(projectId = projectId))
                     },
-                    onNavigateToCreateProject = {navController.navigate(Route.CreateProjectScreen())}
+                    onNavigateToCreateProject = {navController.navigate(Route.CreateProjectScreen())},
                 )
             }
 

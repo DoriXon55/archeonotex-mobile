@@ -1,0 +1,93 @@
+package com.app.archeonotex.presentation.ui.note.create
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import archeonotex.shared.generated.resources.Res
+import archeonotex.shared.generated.resources.create_note_title_required
+import archeonotex.shared.generated.resources.create_project_expires_before_issued
+import archeonotex.shared.generated.resources.create_project_name_required
+import com.app.archeonotex.domain.error.Result
+import com.app.archeonotex.domain.error.onError
+import com.app.archeonotex.domain.model.hasExpiryBeforeIssue
+import com.app.archeonotex.domain.model.toNewNote
+import com.app.archeonotex.domain.model.toNewProject
+import com.app.archeonotex.domain.repository.note.NoteRepository
+import com.app.archeonotex.navigation.Route
+import com.app.archeonotex.presentation.components.SnackbarController
+import com.app.archeonotex.presentation.components.showError
+import com.app.archeonotex.presentation.ui.project.create.CreateProjectEvent
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlin.uuid.Uuid
+
+
+sealed interface CreateNoteEvent{
+    data object Saved : CreateNoteEvent
+}
+
+
+class CreateNoteViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val noteRepository: NoteRepository,
+    private val snackbar: SnackbarController
+) : ViewModel() {
+
+    private val projectId = savedStateHandle.toRoute<Route.CreateNoteScreen>().projectId
+    private val noteId = Uuid.random().toString()
+
+    private val _state = MutableStateFlow(CreateNoteState())
+    val state: StateFlow<CreateNoteState> = _state.asStateFlow()
+
+    private val _events = Channel<CreateNoteEvent>(Channel.BUFFERED)
+    val events: Flow<CreateNoteEvent> = _events.receiveAsFlow()
+
+
+    fun onAction(action: CreateNoteAction)
+    {
+        when(action)
+        {
+            is CreateNoteAction.OnAltitudeChange -> _state.update { it.copy(altitude = action.value) }
+            is CreateNoteAction.OnContentChange -> _state.update { it.copy(content = action.value) }
+            is CreateNoteAction.OnLatitudeChange -> _state.update { it.copy(latitude = action.value) }
+            is CreateNoteAction.OnLongitudeChange -> _state.update { it.copy(longitude = action.value) }
+            CreateNoteAction.OnSaveClick -> save()
+            is CreateNoteAction.OnTitleChange -> _state.update { it.copy(title = action.value, titleError = null) }
+        }
+    }
+
+
+    private fun save() {
+        val current = _state.value
+        if (current.isSaving) return
+
+        val titleError = Res.string.create_note_title_required
+            .takeIf { current.title.isBlank() }
+
+        if (titleError != null) {
+            _state.update { it.copy(titleError = titleError) }
+            return
+        }
+
+
+        _state.update { it.copy(isSaving = true) }
+        viewModelScope.launch {
+            val result = noteRepository.createNote(current.toNewNote())
+            _state.update { it.copy(isSaving = false) }
+            result.onError { error -> snackbar.showError(error) }
+            if (result is Result.Success) {
+                _events.send(CreateNoteEvent.Saved)
+            }
+        }
+    }
+
+
+
+}

@@ -67,6 +67,19 @@
     <string name="create_project_expires_before_issued">Data ważności nie może być wcześniejsza niż data wydania.</string>
     <string name="create_project_save">Utwórz projekt</string>
 
+
+
+    <!-- ========================================== -->
+    <!-- CREATE NOTE                                -->
+    <!-- ========================================== -->
+    <string name="create_note_title_required">Podaj tytuł notatki</string>
+    <string name="create_note_title">Nowa notatka</string>
+    <string name="create_note_field_title">Tytuł (opcjonalnie)</string>
+    <string name="create_note_field_content">Treść notatki</string>
+    <string name="create_note_default_title">Notatka z dnia %1$s</string>
+    <string name="create_note_empty">Dodaj tytuł lub treść notatki</string>
+    <string name="create_note_save">Zapisz notatkę</string>
+
     <!-- ========================================== -->
     <!-- COMMON                                     -->
     <!-- ========================================== -->

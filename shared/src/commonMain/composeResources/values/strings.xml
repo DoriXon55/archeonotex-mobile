@@ -67,6 +67,18 @@
     <string name="create_project_expires_before_issued">The expiry date can't be earlier than the issue date.</string>
     <string name="create_project_save">Create project</string>
 
+
+    <!-- ========================================== -->
+    <!-- CREATE NOTE                                -->
+    <!-- ========================================== -->
+    <string name="create_note_title_required">Enter a note title</string>
+    <string name="create_note_title">New note</string>
+    <string name="create_note_field_title">Title (optional)</string>
+    <string name="create_note_field_content">Note text</string>
+    <string name="create_note_default_title">Note from %1$s</string>
+    <string name="create_note_empty">Add a title or note text</string>
+    <string name="create_note_save">Save note</string>
+
     <!-- ========================================== -->
     <!-- COMMON                                     -->
     <!-- ========================================== -->
