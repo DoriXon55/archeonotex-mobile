@@ -53,14 +53,14 @@ class NoteRepositoryImpl(
             try {
                 queries.createNote(
                     id = Uuid.random().toString(),
-                    project_id = Uuid.random().toString(),
+                    project_id = newNote.projectId,
                     user_id = userId,
                     title = newNote.title,
                     content = newNote.content,
-                    latitude = newNote.latitude,
-                    longitude = newNote.longitude,
-                    altitude = newNote.altitude,
-                    recorded_at = now,
+                    latitude = newNote.location?.latitude,
+                    longitude = newNote.location?.longitude,
+                    altitude = newNote.location?.altitude,
+                    recorded_at = newNote.recordedAt,
                     created_at = now,
                     updated_at = now,
                     version = 0L

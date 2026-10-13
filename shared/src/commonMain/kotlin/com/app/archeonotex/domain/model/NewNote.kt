@@ -1,21 +1,20 @@
 package com.app.archeonotex.domain.model
 
 import com.app.archeonotex.presentation.ui.note.create.CreateNoteState
+import kotlin.time.Instant
 
 
 data class NewNote(
-
+    val projectId: String,
     val title: String,
     val content: String?,
-    val latitude: Double?,
-    val longitude: Double?,
-    val altitude: Double?,
+    val location: GeoPoint?,
+    val recordedAt: Instant
 )
 
-fun CreateNoteState.toNewNote() = NewNote(
-    title = title,
-    content = content,
-    latitude = latitude,
-    longitude = longitude,
-    altitude = altitude,
+fun CreateNoteState.toNewNote(projectId: String) = NewNote(
+    projectId = projectId, title = title,
+    content = content.ifBlank { null },
+    location = location,
+    recordedAt = recordedAt
 )

@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +33,9 @@ import androidx.compose.ui.unit.dp
 import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.common_back
 import archeonotex.shared.generated.resources.common_more_options
+import archeonotex.shared.generated.resources.project_details_fab_add_artifact
+import archeonotex.shared.generated.resources.project_details_fab_add_note
+import archeonotex.shared.generated.resources.project_details_fab_add_reminder
 import archeonotex.shared.generated.resources.project_details_menu_delete
 import archeonotex.shared.generated.resources.project_details_menu_edit
 import archeonotex.shared.generated.resources.project_details_tab_artifacts
@@ -152,6 +157,23 @@ fun ProjectDetailsScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        floatingActionButton = {
+            when(selectedTab){
+                ProjectTab.OVERVIEW -> AddFab(
+                    description = stringResource(Res.string.project_details_fab_add_reminder),
+                    onClick = onAddReminder
+                )
+                ProjectTab.ARTIFACTS -> AddFab(
+                    description = stringResource(Res.string.project_details_fab_add_artifact),
+                    onClick = onAddArtifact
+                )
+                ProjectTab.NOTES -> AddFab(
+                    description = stringResource(Res.string.project_details_fab_add_note),
+                    onClick = onAddNote
+                )
+                ProjectTab.REPORTS -> Unit
+            }
+        },
         topBar = {
             TopAppBar(
                 title = {  },
@@ -252,6 +274,10 @@ fun ProjectDetailsScreen(
 
 
     }
-
-
+}
+@Composable
+private fun AddFab(description: String, onClick: () -> Unit) {
+    FloatingActionButton(onClick = onClick) {
+        Icon(Icons.Default.Add, contentDescription = description)
+    }
 }

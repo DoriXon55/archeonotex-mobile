@@ -19,6 +19,7 @@ import com.app.archeonotex.data.AppPreferences
 import com.app.archeonotex.presentation.components.NavBar
 import com.app.archeonotex.presentation.components.rememberAppSnackbarHostState
 import com.app.archeonotex.presentation.ui.dashboard.DashboardRootScreen
+import com.app.archeonotex.presentation.ui.note.create.CreateNoteRootScreen
 import com.app.archeonotex.presentation.ui.onboarding.OnboardingScreen
 import com.app.archeonotex.presentation.ui.project.ProjectRootScreen
 import com.app.archeonotex.presentation.ui.project.create.CreateProjectRootScreen
@@ -138,7 +139,11 @@ fun AppNavigation() {
                 CreateProjectRootScreen(onNavigateBack = { navController.popBackStack() })
             }
 
-            composable<Route.CreateNoteScreen> {  }
+            composable<Route.CreateNoteScreen> {
+                CreateNoteRootScreen(
+                    onNavigateBack = {navController.popBackStack()}
+                )
+            }
 
             composable<Route.CreateArtifactScreen> {  }
 

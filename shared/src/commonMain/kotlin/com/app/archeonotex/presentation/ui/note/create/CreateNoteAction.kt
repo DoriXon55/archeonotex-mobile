@@ -1,10 +1,17 @@
 package com.app.archeonotex.presentation.ui.note.create
 
+import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
+
 sealed interface CreateNoteAction {
     data class OnTitleChange(val value: String) : CreateNoteAction
     data class OnContentChange(val value: String) : CreateNoteAction
-    data class OnLatitudeChange(val value: Double?) : CreateNoteAction
-    data class OnLongitudeChange(val value: Double?) : CreateNoteAction
-    data class OnAltitudeChange(val value: Double?) : CreateNoteAction
+
+    data object OnAddLocationClick : CreateNoteAction
+
+    data object OnRemoveLocationClick: CreateNoteAction
+
+    data class OnRecordedDateChange(val date: LocalDate) : CreateNoteAction
+
     data object OnSaveClick : CreateNoteAction
 }

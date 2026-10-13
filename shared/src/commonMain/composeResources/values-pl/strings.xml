@@ -12,16 +12,16 @@
     <string name="onboarding_desc_2">Wszystkie dane zapisują się lokalnie na urządzeniu. Synchronizacja z chmurą jest opcją, nie wymogiem. Twoja baza działa i bez sygnału, i bez chmury.</string>
 
     <string name="onboarding_title_3">Szybkie zbieranie danych</string>
-    <string name="onboarding_desc_3">Kategorie, szablony, geolokalizacja GPS. Wprowadzanie jednym kliknięciem zamiast wielu stron. Dokumentowanie zabytku w parę sekund na wykopie.</string>
+    <string name="onboarding_desc_3">Kategorie, szablony, geolokalizacja GPS. Wprowadzanie jednym kliknięciem zamiast wielu stron. Dokumentowanie artefaktu w parę sekund na wykopie.</string>
 
     <string name="onboarding_title_4">Kilka uprawnień na start</string>
     <string name="onboarding_perm_camera">Robienie zdjęć znalezisk i dokumentacja stanowiska bezpośrednio z aplikacji.</string>
-    <string name="onboarding_perm_location">Automatyczne pobieranie współrzędnych GPS i oznaczanie lokalizacji zabytku na mapie podczas tworzenia nowej notatki.</string>
-    <string name="onboarding_perm_mic">Nagrywanie notatek głosowych w terenie, aby nie tracić w wykopie cennych sekund na pisanie.</string>
+    <string name="onboarding_perm_location">Automatyczne pobieranie współrzędnych GPS i oznaczanie lokalizacji artefaktu na mapie podczas tworzenia nowej notatki.</string>
+    <string name="onboarding_perm_mic">Dyktowanie notatek głosem w terenie, aby nie tracić w wykopie cennych sekund na pisanie.</string>
     <string name="onboarding_perm_hint">Zapytamy dopiero wtedy, gdy skorzystasz z danej funkcji. Zmienisz to w każdej chwili w ustawieniach systemu.</string>
 
     <string name="onboarding_title_5">Gotowy do pracy</string>
-    <string name="onboarding_desc_5">Możesz zacząć od razu — bez rejestracji. Konto utworzysz po powrocie z terenu, aby zsynchronizować dane między urządzeniami.</string>
+    <string name="onboarding_desc_5">Możesz zacząć od razu, bez rejestracji. Konto utworzysz po powrocie z terenu, aby zsynchronizować dane między urządzeniami.</string>
 
     <string name="onboarding_btn_start_project">Zacznij nowy projekt</string>
     <string name="onboarding_btn_login_existing">Mam już konto – zaloguj się</string>
@@ -67,17 +67,16 @@
     <string name="create_project_expires_before_issued">Data ważności nie może być wcześniejsza niż data wydania.</string>
     <string name="create_project_save">Utwórz projekt</string>
 
-
-
     <!-- ========================================== -->
     <!-- CREATE NOTE                                -->
     <!-- ========================================== -->
-    <string name="create_note_title_required">Podaj tytuł notatki</string>
     <string name="create_note_title">Nowa notatka</string>
-    <string name="create_note_field_title">Tytuł (opcjonalnie)</string>
+    <string name="create_note_field_title">Tytuł</string>
     <string name="create_note_field_content">Treść notatki</string>
-    <string name="create_note_default_title">Notatka z dnia %1$s</string>
-    <string name="create_note_empty">Dodaj tytuł lub treść notatki</string>
+    <string name="create_note_title_required">Podaj tytuł notatki</string>
+    <string name="create_note_recorded_at">Data obserwacji</string>
+    <string name="create_note_add_location">Dodaj lokalizację</string>
+    <string name="create_note_remove_location">Usuń lokalizację</string>
     <string name="create_note_save">Zapisz notatkę</string>
 
     <!-- ========================================== -->
@@ -105,7 +104,6 @@
     <string name="error_server">Błąd serwera. Spróbuj ponownie później.</string>
     <string name="error_timeout">Przekroczono czas oczekiwania na odpowiedź. Spróbuj ponownie.</string>
     <string name="error_unknown">Wystąpił nieznany błąd.</string>
-
 
     <!-- ========================================== -->
     <!-- PROJECT DETAILS                            -->
@@ -140,6 +138,10 @@
     <string name="project_details_empty_reports_title">Brak sprawozdań</string>
     <string name="project_details_empty_reports_description">Wygenerowane sprawozdania pojawią się tutaj.</string>
 
+    <string name="project_details_fab_add_reminder">Dodaj przypomnienie</string>
+    <string name="project_details_fab_add_artifact">Dodaj artefakt</string>
+    <string name="project_details_fab_add_note">Dodaj notatkę</string>
+
     <!-- ========================================== -->
     <!-- CREATE / EDIT REMINDER                     -->
     <!-- ========================================== -->
@@ -151,10 +153,4 @@
     <string name="create_reminder_title_required">Podaj tytuł przypomnienia</string>
     <string name="create_reminder_date_required">Wybierz datę przypomnienia</string>
     <string name="create_reminder_save">Zapisz</string>
-
-
-
-
-
-
 </resources>

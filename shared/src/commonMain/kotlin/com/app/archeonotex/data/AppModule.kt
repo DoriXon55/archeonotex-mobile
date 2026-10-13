@@ -1,5 +1,7 @@
 package com.app.archeonotex.data
 
+import com.app.archeonotex.domain.location.FakeLocationProvider
+import com.app.archeonotex.domain.location.LocationProvider
 import com.app.archeonotex.db.Database
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepositoryImpl
@@ -14,6 +16,7 @@ import com.app.archeonotex.domain.repository.user.UserRepositoryImpl
 import com.app.archeonotex.presentation.components.DefaultSnackbarController
 import com.app.archeonotex.presentation.components.SnackbarController
 import com.app.archeonotex.presentation.ui.dashboard.DashboardViewModel
+import com.app.archeonotex.presentation.ui.note.create.CreateNoteViewModel
 import com.app.archeonotex.presentation.ui.project.ProjectViewModel
 import com.app.archeonotex.presentation.ui.project.create.CreateProjectViewModel
 import com.app.archeonotex.presentation.ui.project.details.ProjectDetailsViewModel
@@ -28,7 +31,7 @@ val appModule = module {
     single { Database(databaseDriverFactory = get(), preferences = get()) }
     single {get<Database>().database}
     single<SnackbarController> { DefaultSnackbarController() }
-
+    single<LocationProvider> { FakeLocationProvider() }
 
     single {
         ProjectRepositoryImpl(db = get(), preferences = get())
@@ -56,6 +59,7 @@ val appModule = module {
     viewModelOf(::ProjectViewModel)
     viewModelOf(::CreateProjectViewModel)
     viewModelOf(::ProjectDetailsViewModel)
+    viewModelOf(::CreateNoteViewModel)
 
 
 }

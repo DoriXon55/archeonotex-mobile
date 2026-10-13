@@ -1,4 +1,124 @@
 package com.app.archeonotex.presentation.ui.note.create
 
-class CreateNoteScreen {
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import archeonotex.shared.generated.resources.Res
+import archeonotex.shared.generated.resources.common_back
+import archeonotex.shared.generated.resources.create_note_field_content
+import archeonotex.shared.generated.resources.create_note_field_title
+import archeonotex.shared.generated.resources.create_note_recorded_at
+import archeonotex.shared.generated.resources.create_note_save
+import archeonotex.shared.generated.resources.create_note_title
+import com.app.archeonotex.presentation.components.forms.ArcheoDateField
+import com.app.archeonotex.presentation.components.forms.ArcheoTextField
+import com.app.archeonotex.presentation.components.forms.LocationField
+import com.app.archeonotex.presentation.theme.AppTheme
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
+
+
+@Composable
+fun CreateNoteScreen(
+    state: CreateNoteState,
+    onAction: (CreateNoteAction) -> Unit,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier
+){
+    val spacing = AppTheme.spacing
+    val tz = TimeZone.currentSystemDefault()
+
+    Scaffold(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                title = {Text(text = stringResource(Res.string.create_note_title))},
+                navigationIcon = { IconButton(onClick = onBackClick){
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(Res.string.common_back)
+                    )
+                } },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                )
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .padding(innerPadding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = spacing.screenHorizontal, vertical = spacing.screenVertical),
+            verticalArrangement = Arrangement.spacedBy(spacing.large)
+        ) {
+            ArcheoTextField(
+                value = state.title,
+                onValueChange = {onAction(CreateNoteAction.OnTitleChange(it))},
+                label = stringResource(Res.string.create_note_field_title),
+                isError = state.titleError != null,
+                errorMessage = state.titleError?.let { stringResource(it) },
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Next
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+            ArcheoTextField(
+                value = state.content,
+                onValueChange = {onAction(CreateNoteAction.OnContentChange(it))},
+                label = stringResource(Res.string.create_note_field_content),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Default
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            ArcheoDateField(
+                value = state.recordedAt.toLocalDateTime(tz).date,
+                onValueChange = { date -> if (date != null) onAction(CreateNoteAction.OnRecordedDateChange(date)) },
+                label = stringResource(Res.string.create_note_recorded_at),
+            )
+
+            LocationField(
+                location = state.location,
+                isLocating = state.isLocating,
+                onAddClick = { onAction(CreateNoteAction.OnAddLocationClick) },
+                onRemoveClick = { onAction(CreateNoteAction.OnRemoveLocationClick) }
+            )
+
+            Button(
+                onClick = { onAction(CreateNoteAction.OnSaveClick) },
+                enabled = !state.isSaving,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(stringResource(Res.string.create_note_save)) }
+
+        }
+    }
+
 }
+

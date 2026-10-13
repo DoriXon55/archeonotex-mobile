@@ -6,22 +6,22 @@
     <string name="onboarding_finish_button">Start</string>
 
     <string name="onboarding_title_1">Deadlines under control</string>
-    <string name="onboarding_desc_1">Automated reminders for expiring permits and upcoming excavation reports. Zero penalties and zero stress — the app keeps track for you.</string>
+    <string name="onboarding_desc_1">Automated reminders for expiring permits and upcoming excavation reports. Zero penalties, zero stress, zero hassle. The app keeps track for you.</string>
 
     <string name="onboarding_title_2">Works without network</string>
-    <string name="onboarding_desc_2">All data is stored locally on your device. Your database functions completely without cellular signal or cloud access.</string>
+    <string name="onboarding_desc_2">All data is stored locally on your device. Cloud sync is optional, not required. Your database works with no signal and no cloud.</string>
 
     <string name="onboarding_title_3">Fast data collection</string>
-    <string name="onboarding_desc_3">Categories, templates, and GPS coordinates. One-tap entry instead of paperwork — document artifacts in seconds on site.</string>
+    <string name="onboarding_desc_3">Categories, templates and GPS coordinates. One-tap entry instead of paperwork. Document an artifact in seconds, right in the trench.</string>
 
     <string name="onboarding_title_4">A few permissions to start</string>
     <string name="onboarding_perm_camera">Taking photos of findings and documenting the site directly from the app.</string>
     <string name="onboarding_perm_location">Automatically capturing GPS coordinates and pinning artifact locations on the map when creating a new note.</string>
-    <string name="onboarding_perm_mic">Recording voice notes in the field, so you don't waste precious seconds typing in the trench.</string>
+    <string name="onboarding_perm_mic">Dictating notes by voice in the field, so you don't waste precious seconds typing in the trench.</string>
     <string name="onboarding_perm_hint">We'll only ask when you use a feature. You can change this anytime in your system settings.</string>
 
     <string name="onboarding_title_5">Ready to work</string>
-    <string name="onboarding_desc_5">Start right away without registering. You can create an account at any time to sync data across devices.</string>
+    <string name="onboarding_desc_5">Start right away, no sign-up needed. Create an account when you're back from the field to sync your data across devices.</string>
 
     <string name="onboarding_btn_start_project">Start a new project</string>
     <string name="onboarding_btn_login_existing">Already have an account? Sign in</string>
@@ -67,16 +67,16 @@
     <string name="create_project_expires_before_issued">The expiry date can't be earlier than the issue date.</string>
     <string name="create_project_save">Create project</string>
 
-
     <!-- ========================================== -->
     <!-- CREATE NOTE                                -->
     <!-- ========================================== -->
-    <string name="create_note_title_required">Enter a note title</string>
     <string name="create_note_title">New note</string>
-    <string name="create_note_field_title">Title (optional)</string>
+    <string name="create_note_field_title">Title</string>
     <string name="create_note_field_content">Note text</string>
-    <string name="create_note_default_title">Note from %1$s</string>
-    <string name="create_note_empty">Add a title or note text</string>
+    <string name="create_note_title_required">Enter a note title</string>
+    <string name="create_note_recorded_at">Observation date</string>
+    <string name="create_note_add_location">Add location</string>
+    <string name="create_note_remove_location">Remove location</string>
     <string name="create_note_save">Save note</string>
 
     <!-- ========================================== -->
@@ -98,7 +98,7 @@
     <!-- ========================================== -->
     <!-- ERRORS (DataError)                         -->
     <!-- ========================================== -->
-    <string name="error_disk_full">Not enough storage space on your device.</string>
+    <string name="error_disk_full">Not enough storage space on your device. Free up space to save your data.</string>
     <string name="error_not_found">Requested data could not be found.</string>
     <string name="error_no_internet">No internet connection. Please check your network.</string>
     <string name="error_server">Server error. Please try again later.</string>
@@ -138,6 +138,10 @@
     <string name="project_details_empty_reports_title">No reports yet</string>
     <string name="project_details_empty_reports_description">Generated reports will appear here.</string>
 
+    <string name="project_details_fab_add_reminder">Add reminder</string>
+    <string name="project_details_fab_add_artifact">Add artifact</string>
+    <string name="project_details_fab_add_note">Add note</string>
+
     <!-- ========================================== -->
     <!-- CREATE / EDIT REMINDER                     -->
     <!-- ========================================== -->
@@ -149,5 +153,4 @@
     <string name="create_reminder_title_required">Enter a reminder title</string>
     <string name="create_reminder_date_required">Pick a reminder date</string>
     <string name="create_reminder_save">Save</string>
-
 </resources>

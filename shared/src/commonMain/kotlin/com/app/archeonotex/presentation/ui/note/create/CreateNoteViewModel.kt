@@ -6,18 +6,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.create_note_title_required
-import archeonotex.shared.generated.resources.create_project_expires_before_issued
-import archeonotex.shared.generated.resources.create_project_name_required
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.error.onError
-import com.app.archeonotex.domain.model.hasExpiryBeforeIssue
+import com.app.archeonotex.domain.location.LocationProvider
 import com.app.archeonotex.domain.model.toNewNote
-import com.app.archeonotex.domain.model.toNewProject
 import com.app.archeonotex.domain.repository.note.NoteRepository
 import com.app.archeonotex.navigation.Route
 import com.app.archeonotex.presentation.components.SnackbarController
 import com.app.archeonotex.presentation.components.showError
-import com.app.archeonotex.presentation.ui.project.create.CreateProjectEvent
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +22,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import kotlin.uuid.Uuid
 
 
@@ -36,12 +36,12 @@ sealed interface CreateNoteEvent{
 
 class CreateNoteViewModel(
     savedStateHandle: SavedStateHandle,
+    private val locationProvider: LocationProvider,
     private val noteRepository: NoteRepository,
     private val snackbar: SnackbarController
 ) : ViewModel() {
 
     private val projectId = savedStateHandle.toRoute<Route.CreateNoteScreen>().projectId
-    private val noteId = Uuid.random().toString()
 
     private val _state = MutableStateFlow(CreateNoteState())
     val state: StateFlow<CreateNoteState> = _state.asStateFlow()
@@ -54,12 +54,17 @@ class CreateNoteViewModel(
     {
         when(action)
         {
-            is CreateNoteAction.OnAltitudeChange -> _state.update { it.copy(altitude = action.value) }
             is CreateNoteAction.OnContentChange -> _state.update { it.copy(content = action.value) }
-            is CreateNoteAction.OnLatitudeChange -> _state.update { it.copy(latitude = action.value) }
-            is CreateNoteAction.OnLongitudeChange -> _state.update { it.copy(longitude = action.value) }
+
             CreateNoteAction.OnSaveClick -> save()
             is CreateNoteAction.OnTitleChange -> _state.update { it.copy(title = action.value, titleError = null) }
+            CreateNoteAction.OnAddLocationClick -> addLocation()
+            is CreateNoteAction.OnRecordedDateChange -> _state.update {
+                val tz = TimeZone.currentSystemDefault()
+                val time = it.recordedAt.toLocalDateTime(tz).time
+                it.copy(recordedAt = LocalDateTime(action.date, time).toInstant(tz))
+            }
+            CreateNoteAction.OnRemoveLocationClick -> _state.update { it.copy(location = null) }
         }
     }
 
@@ -79,7 +84,7 @@ class CreateNoteViewModel(
 
         _state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            val result = noteRepository.createNote(current.toNewNote())
+            val result = noteRepository.createNote(current.toNewNote( projectId))
             _state.update { it.copy(isSaving = false) }
             result.onError { error -> snackbar.showError(error) }
             if (result is Result.Success) {
@@ -88,6 +93,19 @@ class CreateNoteViewModel(
         }
     }
 
+    private fun addLocation(){
+        if (_state.value.isLocating) return
+        _state.update { it.copy(isLocating = true) }
+        viewModelScope.launch {
+            when (val result = locationProvider.getCurrentLocation()) {
+                is Result.Success -> _state.update { it.copy(location = result.data, isLocating = false) }
+                is Result.Error -> {
+                    _state.update { it.copy(isLocating = false) }
+                    snackbar.showError(result.error)
+                }
+            }
+            }
+        }
+    }
 
 
-}
