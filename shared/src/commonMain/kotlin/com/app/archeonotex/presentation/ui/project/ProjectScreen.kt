@@ -13,90 +13,60 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
-import com.app.archeonotex.presentation.components.projects.ProjectColumn
+import archeonotex.shared.generated.resources.Res
+import archeonotex.shared.generated.resources.dashboard_new_project
+import archeonotex.shared.generated.resources.nav_projects
+import com.app.archeonotex.presentation.components.ProjectColumn
 import com.app.archeonotex.presentation.theme.AppTheme
-import com.app.archeonotex.presentation.ui.items.ProjectUiItem
-import kotlin.uuid.Uuid
+import org.jetbrains.compose.resources.stringResource
 
 
-@Preview()
-@Composable
-private fun ProjectScreenPreview() {
-    AppTheme {
-        ProjectScreen(
-            state = ProjectState(
-                isLoading = false,
-                projects = listOf(
-                    ProjectUiItem(
-                        id = Uuid.random(),
-                        title = "Wykopaliska Biskupin - Sektor 3",
-                        location = "Biskupin",
-                        formattedDate = "29 SEPTEMBER 2026"
-                    ),
-                    ProjectUiItem(
-                        id = Uuid.random(),
-                        title = "Ostrów Lednicki - Podgrodzie",
-                        location = "Ostrów Lednicki",
-                        formattedDate = "01 OCTOBER 2026"
-                    ),
-                    ProjectUiItem(
-                        id = Uuid.random(),
-                        title = "Kraków - Rynek Główny (Sonda)",
-                        location = "Kraków",
-                        formattedDate = "15 OCTOBER 2026"
-                    )
-                )
-            ),
-            onAction = {}
-        )
-    }
-}
+
 
 @Composable
 fun ProjectScreen(
     state: ProjectState,
-    onAction: (ProjectAction) -> Unit,
-    modifier: Modifier = Modifier
+    onProjectClick: (String) -> Unit,
+    onAddProjectClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
             FloatingActionButton(
-                onClick = {},
+                onClick = onAddProjectClick,
                 containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ){
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Dodaj nowy projekt"
+                    contentDescription = stringResource(Res.string.dashboard_new_project),
                 )
             }
-        }
-    ) {
-        innerPadding ->
+        },
+    ) { innerPadding ->
         Column(
-            modifier = Modifier.fillMaxSize()
-                .padding(innerPadding)
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
         ) {
             Text(
-                text = "Twoje Projekty",
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Bold
-                ),
+                text = stringResource(Res.string.nav_projects),
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(horizontal = AppTheme.spacing.screenHorizontal)
-                    .padding(top = AppTheme.spacing.large, bottom = AppTheme.spacing.medium)
+                modifier = Modifier
+                    .padding(horizontal = AppTheme.spacing.screenHorizontal)
+                    .padding(top = AppTheme.spacing.large, bottom = AppTheme.spacing.medium),
             )
 
             ProjectColumn(
                 projects = state.projects,
-                onAction = onAction,
-                modifier = Modifier.fillMaxSize()
-                    .padding(horizontal = AppTheme.spacing.screenHorizontal)
+                onProjectClick = onProjectClick,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = AppTheme.spacing.screenHorizontal),
             )
         }
-
     }
 }

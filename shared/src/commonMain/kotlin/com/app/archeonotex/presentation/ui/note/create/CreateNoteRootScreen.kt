@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.app.archeonotex.presentation.util.AppPermission
+import com.app.archeonotex.presentation.util.rememberPermissionRequester
 import org.koin.compose.viewmodel.koinViewModel
 
 
@@ -14,6 +16,17 @@ fun CreateNoteRootScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    val requestLocationPermission = rememberPermissionRequester(AppPermission.FINE_LOCATION)
+    {
+        viewModel.onAction(CreateNoteAction.OnAddLocationClick)
+    }
+    val requestMicPermission = rememberPermissionRequester(AppPermission.RECORD_AUDIO)
+    {
+        viewModel.onAction(CreateNoteAction.OnMicClick)
+    }
+
+
+
     LaunchedEffect(Unit)
     {
         viewModel.events.collect {
@@ -23,6 +36,16 @@ fun CreateNoteRootScreen(
         }
     }
 
-    CreateNoteScreen(state = state, onAction = viewModel::onAction, onBackClick = onNavigateBack)
+    CreateNoteScreen(
+        state = state,
+        onAction = { action ->
+            when (action) {
+                CreateNoteAction.OnAddLocationClick -> requestLocationPermission()
+                CreateNoteAction.OnMicClick -> requestMicPermission()
+                else -> viewModel.onAction(action)
+            }
+        },
+        onBackClick = onNavigateBack,
+    )
 
 }

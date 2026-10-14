@@ -5,5 +5,5 @@ import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.model.GeoPoint
 
 interface LocationProvider {
-    suspend fun getCurrentLocation(): Result<GeoPoint, DataError.Local>
+    suspend fun getCurrentLocation(): Result<GeoPoint, DataError.Location>
 }

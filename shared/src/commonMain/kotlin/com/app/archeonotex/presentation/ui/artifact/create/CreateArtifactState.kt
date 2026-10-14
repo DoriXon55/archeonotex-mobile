@@ -1,0 +1,25 @@
+package com.app.archeonotex.presentation.ui.artifact.create
+
+import com.app.archeonotex.domain.model.GeoPoint
+import org.jetbrains.compose.resources.StringResource
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+data class CreateArtifactState(
+    val number: String = "",
+    val name: String = "",
+    val material: String = "",
+    val dimensions: String = "",
+    val weight: String = "",
+    val depth: String = "",
+    val condition: String = "",
+    val context: String = "",
+    val recordedAt: Instant = Clock.System.now(),
+    val location: GeoPoint? = null,
+    val isLocating: Boolean = false,
+    val numberError: StringResource? = null,
+    val nameError: StringResource? = null,
+    val weightError: StringResource? = null,
+    val depthError: StringResource? = null,
+    val isSaving: Boolean = false,
+)

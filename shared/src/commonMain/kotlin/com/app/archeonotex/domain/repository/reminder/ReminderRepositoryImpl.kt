@@ -98,7 +98,7 @@ class ReminderRepositoryImpl(
                     queries.insertReminder(
                         id = reminder.id.toString(),
                         project_id = reminder.projectId.toString(),
-                        user_id = reminder.userId.toString(),
+                        user_id = userId,
                         title = reminder.title,
                         description = reminder.description,
                         type = reminder.type.name,

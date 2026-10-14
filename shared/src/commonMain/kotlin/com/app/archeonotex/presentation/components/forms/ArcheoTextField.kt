@@ -13,6 +13,7 @@ fun ArcheoTextField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
+    minLines: Int? = 1,
     modifier: Modifier = Modifier,
     isError: Boolean = false,
     errorMessage: String? = null,
@@ -26,6 +27,7 @@ fun ArcheoTextField(
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         label = { Text(text = label) },
+        minLines = 4,
         isError = isError,
         supportingText = errorMessage?.takeIf { isError }?.let { message ->
             { Text(text = message) }

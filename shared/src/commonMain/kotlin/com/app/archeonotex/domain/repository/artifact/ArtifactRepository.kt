@@ -3,12 +3,13 @@ package com.app.archeonotex.domain.repository.artifact
 import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.EmptyResult
 import com.app.archeonotex.domain.model.Artifact
+import com.app.archeonotex.domain.model.NewArtifact
 import kotlinx.coroutines.flow.Flow
 
 interface ArtifactRepository {
     fun getArtifactsForProject(projectId: String) : Flow<List<Artifact>>
     fun getArtifactById(id: String) : Flow<Artifact?>
-    suspend fun insertArtifact(artifact: Artifact) : EmptyResult<DataError.Local>
+    suspend fun createArtifact(newArtifact: NewArtifact) : EmptyResult<DataError.Local>
     suspend fun updateArtifact(artifact: Artifact) : EmptyResult<DataError.Local>
     suspend fun deleteArtifact(id: String) : EmptyResult<DataError.Local>
 }

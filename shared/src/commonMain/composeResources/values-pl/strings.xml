@@ -80,6 +80,25 @@
     <string name="create_note_save">Zapisz notatkę</string>
 
     <!-- ========================================== -->
+    <!-- CREATE ARTIFACT                            -->
+    <!-- ========================================== -->
+    <string name="create_artifact_title">Nowy artefakt</string>
+    <string name="create_artifact_field_number">Numer artefaktu</string>
+    <string name="create_artifact_field_name">Nazwa</string>
+    <string name="create_artifact_field_context">Kontekst (warstwa, obiekt)</string>
+    <string name="create_artifact_field_depth">Głębokość (cm)</string>
+    <string name="create_artifact_field_weight">Waga (g)</string>
+    <string name="create_artifact_field_material">Materiał</string>
+    <string name="create_artifact_field_dimensions">Wymiary</string>
+    <string name="create_artifact_field_condition">Stan zachowania</string>
+    <string name="create_artifact_recorded_at">Data znalezienia</string>
+    <string name="create_artifact_number_required">Podaj numer artefaktu</string>
+    <string name="create_artifact_name_required">Podaj nazwę artefaktu</string>
+    <string name="create_artifact_weight_invalid">Podaj poprawną wagę</string>
+    <string name="create_artifact_depth_invalid">Podaj poprawną głębokość</string>
+    <string name="create_artifact_save">Zapisz artefakt</string>
+
+    <!-- ========================================== -->
     <!-- COMMON                                     -->
     <!-- ========================================== -->
     <string name="common_back">Wróć</string>
@@ -87,6 +106,8 @@
     <string name="common_cancel">Anuluj</string>
     <string name="common_clear_date">Wyczyść datę</string>
     <string name="common_more_options">Więcej opcji</string>
+    <string name="common_speech_start">Dyktuj</string>
+    <string name="common_speech_stop">Zatrzymaj dyktowanie</string>
 
     <!-- ========================================== -->
     <!-- BOTTOM NAV BAR                             -->
@@ -104,6 +125,16 @@
     <string name="error_server">Błąd serwera. Spróbuj ponownie później.</string>
     <string name="error_timeout">Przekroczono czas oczekiwania na odpowiedź. Spróbuj ponownie.</string>
     <string name="error_unknown">Wystąpił nieznany błąd.</string>
+    <string name="error_location_permission_denied">Brak dostępu do dokładnej lokalizacji. Zezwól na nią w ustawieniach aplikacji.</string>
+    <string name="error_location_gps_disabled">GPS jest wyłączony. Włącz lokalizację w ustawieniach telefonu.</string>
+    <string name="error_location_timeout">Nie udało się ustalić pozycji. Wyjdź na otwartą przestrzeń i spróbuj ponownie.</string>
+    <string name="error_location_unknown">Nie udało się pobrać lokalizacji.</string>
+    <string name="error_speech_not_available">Rozpoznawanie mowy offline nie jest dostępne na tym urządzeniu.</string>
+    <string name="error_speech_permission_denied">Brak dostępu do mikrofonu. Zezwól na niego w ustawieniach aplikacji.</string>
+    <string name="error_speech_language_unavailable">Pakiet językowy rozpoznawania mowy nie jest jeszcze zainstalowany. Spróbuj ponownie po jego pobraniu.</string>
+    <string name="error_speech_no_match">Nie rozpoznano mowy. Spróbuj ponownie.</string>
+    <string name="error_speech_busy">Rozpoznawanie mowy jest zajęte. Spróbuj za chwilę.</string>
+    <string name="error_speech_unknown">Rozpoznawanie mowy nie powiodło się.</string>
 
     <!-- ========================================== -->
     <!-- PROJECT DETAILS                            -->

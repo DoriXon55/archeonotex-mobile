@@ -23,7 +23,7 @@ class DefaultSnackbarController : SnackbarController{
     override suspend fun send(event: UiEvent.ShowSnackbar) = channel.send(event)
 }
 
-suspend fun SnackbarController.showError(error: DataError.Local) = send(
+suspend fun SnackbarController.showError(error: DataError) = send(
     UiEvent.ShowSnackbar(error.toUiText(), isError = true)
 )
 

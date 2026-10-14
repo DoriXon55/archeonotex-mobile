@@ -80,6 +80,25 @@
     <string name="create_note_save">Save note</string>
 
     <!-- ========================================== -->
+    <!-- CREATE ARTIFACT                            -->
+    <!-- ========================================== -->
+    <string name="create_artifact_title">New artifact</string>
+    <string name="create_artifact_field_number">Artifact number</string>
+    <string name="create_artifact_field_name">Name</string>
+    <string name="create_artifact_field_context">Context (layer, feature)</string>
+    <string name="create_artifact_field_depth">Depth (cm)</string>
+    <string name="create_artifact_field_weight">Weight (g)</string>
+    <string name="create_artifact_field_material">Material</string>
+    <string name="create_artifact_field_dimensions">Dimensions</string>
+    <string name="create_artifact_field_condition">Condition</string>
+    <string name="create_artifact_recorded_at">Date found</string>
+    <string name="create_artifact_number_required">Enter an artifact number</string>
+    <string name="create_artifact_name_required">Enter an artifact name</string>
+    <string name="create_artifact_weight_invalid">Enter a valid weight</string>
+    <string name="create_artifact_depth_invalid">Enter a valid depth</string>
+    <string name="create_artifact_save">Save artifact</string>
+
+    <!-- ========================================== -->
     <!-- COMMON                                     -->
     <!-- ========================================== -->
     <string name="common_back">Back</string>
@@ -87,6 +106,8 @@
     <string name="common_cancel">Cancel</string>
     <string name="common_clear_date">Clear date</string>
     <string name="common_more_options">More options</string>
+    <string name="common_speech_start">Dictate</string>
+    <string name="common_speech_stop">Stop dictation</string>
 
     <!-- ========================================== -->
     <!-- BOTTOM NAV BAR                             -->
@@ -104,6 +125,16 @@
     <string name="error_server">Server error. Please try again later.</string>
     <string name="error_timeout">Request timed out. Please try again.</string>
     <string name="error_unknown">An unknown error occurred.</string>
+    <string name="error_location_permission_denied">No access to precise location. Allow it in the app settings.</string>
+    <string name="error_location_gps_disabled">GPS is turned off. Turn on location in your phone settings.</string>
+    <string name="error_location_timeout">Couldn't get a GPS fix. Move to an open area and try again.</string>
+    <string name="error_location_unknown">Couldn't get your location.</string>
+    <string name="error_speech_not_available">Offline speech recognition isn't available on this device.</string>
+    <string name="error_speech_permission_denied">No microphone access. Allow it in the app settings.</string>
+    <string name="error_speech_language_unavailable">The speech recognition language pack isn't installed yet. Try again once it has downloaded.</string>
+    <string name="error_speech_no_match">Didn't catch that. Please try again.</string>
+    <string name="error_speech_busy">Speech recognition is busy. Try again in a moment.</string>
+    <string name="error_speech_unknown">Speech recognition failed.</string>
 
     <!-- ========================================== -->
     <!-- PROJECT DETAILS                            -->

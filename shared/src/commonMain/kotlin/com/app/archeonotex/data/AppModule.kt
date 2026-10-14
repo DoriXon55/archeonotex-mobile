@@ -1,7 +1,5 @@
 package com.app.archeonotex.data
 
-import com.app.archeonotex.domain.location.FakeLocationProvider
-import com.app.archeonotex.domain.location.LocationProvider
 import com.app.archeonotex.db.Database
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepositoryImpl
@@ -31,7 +29,6 @@ val appModule = module {
     single { Database(databaseDriverFactory = get(), preferences = get()) }
     single {get<Database>().database}
     single<SnackbarController> { DefaultSnackbarController() }
-    single<LocationProvider> { FakeLocationProvider() }
 
     single {
         ProjectRepositoryImpl(db = get(), preferences = get())

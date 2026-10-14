@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.tooling.preview.Preview
 import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.common_back
 import archeonotex.shared.generated.resources.create_note_field_content
@@ -30,6 +31,7 @@ import archeonotex.shared.generated.resources.create_note_field_title
 import archeonotex.shared.generated.resources.create_note_recorded_at
 import archeonotex.shared.generated.resources.create_note_save
 import archeonotex.shared.generated.resources.create_note_title
+import com.app.archeonotex.presentation.components.DictationButton
 import com.app.archeonotex.presentation.components.forms.ArcheoDateField
 import com.app.archeonotex.presentation.components.forms.ArcheoTextField
 import com.app.archeonotex.presentation.components.forms.LocationField
@@ -37,6 +39,24 @@ import com.app.archeonotex.presentation.theme.AppTheme
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
+
+
+@Preview
+@Composable
+private fun CreateNoteScreenPreview() {
+    AppTheme {
+        CreateNoteScreen(
+            state = CreateNoteState(
+                title = "Sonda 2, warstwa 3",
+                content = "Warstwa brązowa z fragmentami ceramiki",
+                isSpeechAvailable = true,
+                isListening = true,
+            ),
+            onAction = {},
+            onBackClick = {},
+        )
+    }
+}
 
 
 @Composable
@@ -89,14 +109,25 @@ fun CreateNoteScreen(
             )
             ArcheoTextField(
                 value = state.content,
-                onValueChange = {onAction(CreateNoteAction.OnContentChange(it))},
+                onValueChange = { onAction(CreateNoteAction.OnContentChange(it)) },
                 label = stringResource(Res.string.create_note_field_content),
+                singleLine = false,
+                minLines = 4,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Sentences,
-                    imeAction = ImeAction.Default
+                    imeAction = ImeAction.Default,
                 ),
-                modifier = Modifier.fillMaxWidth()
+                trailingIcon = if (state.isSpeechAvailable) {
+                    {
+                        DictationButton(
+                            isListening = state.isListening,
+                            onClick = { onAction(CreateNoteAction.OnMicClick) }
+                        )
+                    }
+                } else null,
+                modifier = Modifier.fillMaxWidth(),
             )
+
 
             ArcheoDateField(
                 value = state.recordedAt.toLocalDateTime(tz).date,

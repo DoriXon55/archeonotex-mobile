@@ -45,6 +45,8 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.sqldelight.android)
             implementation(libs.koin.android)
+            implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.activity.compose)
 
         }
         commonMain.dependencies {

@@ -15,14 +15,8 @@ fun ProjectRootScreen(
 
     ProjectScreen(
         state = state,
-        onAction = {action ->
-            when(action)
-            {
-                //is ProjectAction.AddProject -> onNavigateToCreateProjectScreen(action.project.id.toString())
-                is ProjectAction.OnProjectClick -> onNavigateToProjectDetailsScreen
-                else -> viewModel.onAction(action)
-            }
-        }
+        onProjectClick = onNavigateToProjectDetailsScreen,
+        onAddProjectClick = onNavigateToCreateProject
     )
 
 

@@ -47,7 +47,8 @@ getAllProjects:
 SELECT * FROM ProjectEntity
 WHERE user_id = :userId
 AND deleted_at IS NULL
-AND is_archived = 0;
+AND is_archived = 0
+ORDER BY updated_at DESC;
 
 getArchivedProjects:
 SELECT * FROM ProjectEntity

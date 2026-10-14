@@ -12,6 +12,7 @@ import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.EmptyResult
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.model.Artifact
+import com.app.archeonotex.domain.model.NewArtifact
 import com.app.archeonotex.domain.model.toDomain
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
+import kotlin.uuid.Uuid
 
 class ArtifactRepositoryImpl(
     db: ArcheoNoteX,
@@ -45,36 +47,34 @@ class ArtifactRepositoryImpl(
         .map { entity -> entity?.toDomain() }
     }
 
-    override suspend fun insertArtifact(artifact: Artifact): EmptyResult<DataError.Local> =
-        withContext(ioDispatcher){
+    override suspend fun createArtifact(newArtifact: NewArtifact): EmptyResult<DataError.Local> =
+        withContext(ioDispatcher) {
             preferences.withUser { userId ->
                 try {
-                    queries.insertArtifact(
-                        id = artifact.id.toString(),
-                        note_id = artifact.noteId.toString(),
-                        project_id = artifact.projectId.toString(),
-                        user_id = artifact.userId.toString(),
-                        artifact_number = artifact.artifactNumber,
-                        name = artifact.name,
-                        material = artifact.material,
-                        dimensions = artifact.dimensions,
-                        weight = artifact.weight,
-                        condition_state = artifact.conditionState,
-                        context = artifact.context,
-                        depth = artifact.depth,
-                        latitude = artifact.latitude,
-                        longitude = artifact.longitude,
-                        recorded_at = artifact.recordedAt,
-                        created_at = artifact.createdAt,
-                        updated_at = artifact.updatedAt,
-                        version = artifact.version
+                    val now = Clock.System.now()
+                    queries.createArtifact(
+                        id = Uuid.random().toString(),
+                        project_id = newArtifact.projectId,
+                        user_id = userId,
+                        artifact_number = newArtifact.artifactNumber,
+                        name = newArtifact.name,
+                        material = newArtifact.material,
+                        dimensions = newArtifact.dimensions,
+                        weight = newArtifact.weight,
+                        condition_state = newArtifact.conditionState,
+                        context = newArtifact.context,
+                        depth = newArtifact.depth,
+                        latitude = newArtifact.location?.latitude,
+                        longitude = newArtifact.location?.longitude,
+                        recorded_at = newArtifact.recordedAt,
+                        created_at = now,
+                        updated_at = now,
+                        version = 0L,
                     )
                     Result.Success(Unit)
-                } catch (_: Exception)
-                {
+                } catch (_: Exception) {
                     Result.Error(DataError.Local.UNKNOWN)
                 }
-
             }
         }
 
@@ -92,11 +92,10 @@ class ArtifactRepositoryImpl(
                     depth = artifact.depth,
                     latitude = artifact.latitude,
                     longitude = artifact.longitude,
-                    note_id = artifact.noteId.toString(),
                     updated_at = artifact.updatedAt,
                     version = artifact.version,
                     id = artifact.id.toString(),
-                    user_id = artifact.userId.toString()
+                    user_id = userId
                 )
             Result.Success(Unit)
             } catch (_: Exception){

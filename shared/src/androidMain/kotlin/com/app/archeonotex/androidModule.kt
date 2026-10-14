@@ -1,7 +1,11 @@
 package com.app.archeonotex
 
+import com.app.archeonotex.data.location.AndroidLocationProvider
+import com.app.archeonotex.data.speech.AndroidSpeechToText
 import com.app.archeonotex.db.AndroidDatabaseDriverFactory
 import com.app.archeonotex.db.DatabaseDriverFactory
+import com.app.archeonotex.domain.location.LocationProvider
+import com.app.archeonotex.domain.speech.SpeechToText
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -9,4 +13,6 @@ val androidModule = module {
     single<DatabaseDriverFactory> {
         AndroidDatabaseDriverFactory(context = androidContext())
     }
+    single<LocationProvider> { AndroidLocationProvider(androidContext()) }
+    single<SpeechToText> { AndroidSpeechToText(androidContext()) }
 }

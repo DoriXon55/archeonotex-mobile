@@ -6,7 +6,6 @@ import kotlin.uuid.Uuid
 
 data class Artifact (
     val id: Uuid,
-    val noteId: Uuid?,
     val projectId: Uuid,
     val userId: Uuid,
     val artifactNumber: String,
@@ -30,7 +29,6 @@ data class Artifact (
 fun ArtifactsEntity.toDomain(): Artifact {
     return Artifact(
         id = Uuid.parse(this.id),
-        noteId = this.note_id?.let { Uuid.parse(it) },
         projectId = Uuid.parse(this.project_id),
         userId = Uuid.parse(this.user_id),
         artifactNumber = this.artifact_number,
