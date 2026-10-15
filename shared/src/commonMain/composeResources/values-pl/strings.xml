@@ -42,6 +42,10 @@
 
     <string name="dashboard_avatar_description">Zdjęcie profilowe</string>
     <string name="desc_user_avatar">Zdjęcie profilowe użytkownika</string>
+    <string name="common_edit">Edytuj</string>
+    <string name="common_delete">Usuń</string>
+    <string name="edit_note_title">Edytuj notatkę</string>
+    <string name="edit_artifact_title">Edytuj artefakt</string>
 
     <!-- ========================================== -->
     <!-- REMINDERS (ReminderType)                   -->
@@ -135,6 +139,8 @@
     <string name="error_speech_no_match">Nie rozpoznano mowy. Spróbuj ponownie.</string>
     <string name="error_speech_busy">Rozpoznawanie mowy jest zajęte. Spróbuj za chwilę.</string>
     <string name="error_speech_unknown">Rozpoznawanie mowy nie powiodło się.</string>
+    <string name="error_duplicate">Ten numer jest już użyty w tym projekcie.</string>
+
 
     <!-- ========================================== -->
     <!-- PROJECT DETAILS                            -->
@@ -184,4 +190,37 @@
     <string name="create_reminder_title_required">Podaj tytuł przypomnienia</string>
     <string name="create_reminder_date_required">Wybierz datę przypomnienia</string>
     <string name="create_reminder_save">Zapisz</string>
+
+
+
+    <!-- ========================================== -->
+    <!-- NOTE SCREEN                                -->
+    <!-- ========================================== -->
+    <string name="note_details_not_found">Nie znaleziono notatki</string>
+    <string name="note_details_no_content">Brak treści</string>
+    <string name="note_details_location">Lokalizacja</string>
+    <string name="note_details_delete_title">Usunąć notatkę?</string>
+    <string name="note_details_delete_message">Notatka zostanie usunięta.</string>
+
+    <!-- ========================================== -->
+    <!-- ARTIFACT SCREEN                                -->
+    <!-- ========================================== -->
+    <string name="artifact_details_not_found">Nie znaleziono artefaktu</string>
+    <string name="artifact_details_location">Lokalizacja</string>
+    <string name="artifact_details_delete_title">Usunąć artefakt?</string>
+    <string name="artifact_details_delete_message">Artefakt zostanie usunięty.</string>
+
+
+    <!-- ========================================== -->
+    <!-- ARCHIVE AND LIST OF PROJECTS               -->
+    <!-- ========================================== -->
+    <string name="project_details_menu_unarchive">Przywróć z archiwum</string>
+    <string name="project_filter_active">Aktywne</string>
+    <string name="project_filter_archived">Archiwum</string>
+    <string name="project_empty_active">Brak projektów. Dodaj pierwszy przyciskiem +.</string>
+    <string name="project_empty_archived">Brak zarchiwizowanych projektów.</string>
+
+
+
+
 </resources>

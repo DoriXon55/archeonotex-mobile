@@ -2,7 +2,7 @@ package com.app.archeonotex.domain.repository.project
 
 import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.EmptyResult
-import com.app.archeonotex.domain.model.NewProject
+import com.app.archeonotex.domain.model.dtos.NewProject
 import com.app.archeonotex.domain.model.Project
 import kotlinx.coroutines.flow.Flow
 

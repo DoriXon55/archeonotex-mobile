@@ -4,14 +4,18 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.app.archeonotex.data.AppPreferences
-import com.app.archeonotex.data.util.withUser
+import com.app.archeonotex.data.sync.OutboxRecorder
+import com.app.archeonotex.data.sync.SyncEntityType
+import com.app.archeonotex.data.sync.SyncOperation
+import com.app.archeonotex.data.util.newEntityId
+import com.app.archeonotex.data.util.notFound
 import com.app.archeonotex.data.util.withUserFlow
 import com.app.archeonotex.data.util.withUserFlowList
+import com.app.archeonotex.data.util.writeAsUser
 import com.app.archeonotex.db.ArcheoNoteX
 import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.EmptyResult
-import com.app.archeonotex.domain.error.Result
-import com.app.archeonotex.domain.model.NewNote
+import com.app.archeonotex.domain.model.dtos.NewNote
 import com.app.archeonotex.domain.model.Note
 import com.app.archeonotex.domain.model.toDomain
 import kotlinx.coroutines.CoroutineDispatcher
@@ -19,95 +23,77 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 import kotlin.time.Clock
-import kotlin.time.Instant
-import kotlin.uuid.Uuid
 
 class NoteRepositoryImpl(
-    db: ArcheoNoteX,
+    private val db: ArcheoNoteX,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val preferences: AppPreferences
-) : NoteRepository {
+    private val preferences: AppPreferences,
+    private val clock: Clock = Clock.System,
+    private val outbox: OutboxRecorder = OutboxRecorder(db.sync_outboxQueries)
+    ) : NoteRepository {
 
     private val queries = db.notesQueries
 
-    override fun getNotesForProject(projectId: String): Flow<List<Note>> = preferences.withUserFlowList {
-        userId -> return queries.getNotesForProject(
-        projectId = projectId,
-        userId = userId
-    ).asFlow().mapToList(ioDispatcher).map { entities -> entities.map { it.toDomain() } }
-    }
-
-    override fun getNoteById(id: String): Flow<Note?> = preferences.withUserFlow {
-        userId -> return queries.getNoteById(
-        id = id,
-        userId = userId
-    ).asFlow().mapToOneOrNull(ioDispatcher).map { entity -> entity?.toDomain() }
-    }
-
-    override suspend fun createNote(newNote: NewNote): EmptyResult<DataError.Local> = withContext(ioDispatcher){
-        preferences.withUser {
-            userId ->
-            val now = Clock.System.now()
-            try {
-                queries.createNote(
-                    id = Uuid.random().toString(),
-                    project_id = newNote.projectId,
-                    user_id = userId,
-                    title = newNote.title,
-                    content = newNote.content,
-                    latitude = newNote.location?.latitude,
-                    longitude = newNote.location?.longitude,
-                    altitude = newNote.location?.altitude,
-                    recorded_at = newNote.recordedAt,
-                    created_at = now,
-                    updated_at = now,
-                    version = 0L
-                )
-            Result.Success(Unit)
-            } catch (_: Exception){
-                Result.Error(DataError.Local.UNKNOWN)
-            }
+    override fun getNotesForProject(projectId: String): Flow<List<Note>> =
+        preferences.withUserFlowList { userId ->
+            queries
+                .getNotesForProject(projectId = projectId, userId = userId)
+                .asFlow()
+                .mapToList(ioDispatcher)
+                .map { entities -> entities.map { it.toDomain() } }
         }
-    }
 
-    override suspend fun updateNote(note: Note): EmptyResult<DataError.Local> = withContext(ioDispatcher){
-        preferences.withUser {
-                userId -> try {
+    override fun getNoteById(id: String): Flow<Note?> =
+        preferences.withUserFlow { userId ->
+            queries
+                .getNoteById(id = id, userId = userId)
+                .asFlow()
+                .mapToOneOrNull(ioDispatcher)
+                .map { entity -> entity?.toDomain() }
+        }
+
+    override suspend fun createNote(newNote: NewNote): EmptyResult<DataError.Local> =
+        db.writeAsUser(preferences, ioDispatcher) { userId ->
+            val id = newEntityId()
+            queries.insertNote(
+                id = id,
+                projectId = newNote.projectId,
+                userId = userId,
+                title = newNote.title,
+                content = newNote.content,
+                latitude = newNote.location?.latitude,
+                longitude = newNote.location?.longitude,
+                altitude = newNote.location?.altitude,
+                recordedAt = newNote.recordedAt,
+                now = clock.now(),
+            )
+            outbox.record(SyncEntityType.NOTE, id, SyncOperation.CREATE)
+        }
+
+    override suspend fun updateNote(note: Note): EmptyResult<DataError.Local> =
+        db.writeAsUser(preferences, ioDispatcher) { userId ->
+            val id = note.id.toString()
+            queries.getNoteById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
             queries.updateNote(
+                id = id,
+                userId = userId,
                 title = note.title,
                 content = note.content,
                 latitude = note.latitude,
                 longitude = note.longitude,
                 altitude = note.altitude,
-                recorded_at = note.recordedAt,
-                updated_at = note.updatedAt,
-                id = note.id.toString(),
-                user_id = note.userId.toString()
+                recordedAt = note.recordedAt,
+                updatedAt = clock.now(),
             )
-            Result.Success(Unit)
-        } catch (_: Exception){
-            Result.Error(DataError.Local.UNKNOWN)
+            outbox.record(SyncEntityType.NOTE, id, SyncOperation.UPDATE)
         }
-        }
-    }
 
-    override suspend fun deleteNote(
-        deletedAt: Instant,
-        id: String
-    ): EmptyResult<DataError.Local> = withContext(ioDispatcher){
-        preferences.withUser {
-                userId -> try {
-            queries.deleteNote(
-                deletedAt = Clock.System.now(),
-                id = id,
-                userId = userId
-            )
-            Result.Success(Unit)
-        } catch (_: Exception){
-            Result.Error(DataError.Local.UNKNOWN)
+    override suspend fun deleteNote(id: String): EmptyResult<DataError.Local> =
+        db.writeAsUser(preferences, ioDispatcher) { userId ->
+            queries.getNoteById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
+            val now = clock.now()
+            queries.softDeleteNote(deletedAt = now, updatedAt = now, id = id, userId = userId)
+            outbox.record(SyncEntityType.NOTE, id, SyncOperation.DELETE)
         }
-        }
-    }
 }

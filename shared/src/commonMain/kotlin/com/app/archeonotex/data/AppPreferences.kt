@@ -1,6 +1,7 @@
 package com.app.archeonotex.data
 
 import com.russhwolf.settings.Settings
+import kotlin.uuid.Uuid
 
 class AppPreferences{
     private val settings: Settings = Settings()
@@ -22,6 +23,10 @@ class AppPreferences{
             if (value != null) settings.putString("active_user_id", value)
             else settings.remove("active_user_id")
         }
+
+    val deviceId: String
+        get() = settings.getStringOrNull("device_id")
+            ?: Uuid.random().toString().also { settings.putString("device_id", it) }
 
 
 }

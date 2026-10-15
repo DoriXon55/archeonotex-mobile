@@ -7,8 +7,8 @@ import archeonotex.shared.generated.resources.create_project_expires_before_issu
 import archeonotex.shared.generated.resources.create_project_name_required
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.error.onError
-import com.app.archeonotex.domain.model.hasExpiryBeforeIssue
-import com.app.archeonotex.domain.model.toNewProject
+import com.app.archeonotex.domain.model.dtos.hasExpiryBeforeIssue
+import com.app.archeonotex.domain.model.dtos.toNewProject
 import com.app.archeonotex.domain.repository.project.ProjectRepository
 import com.app.archeonotex.presentation.components.SnackbarController
 import com.app.archeonotex.presentation.components.showError

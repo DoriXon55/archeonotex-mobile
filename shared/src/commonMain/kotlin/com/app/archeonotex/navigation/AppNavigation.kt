@@ -18,7 +18,10 @@ import androidx.navigation.toRoute
 import com.app.archeonotex.data.AppPreferences
 import com.app.archeonotex.presentation.components.NavBar
 import com.app.archeonotex.presentation.components.rememberAppSnackbarHostState
+import com.app.archeonotex.presentation.ui.artifact.ArtifactRootScreen
+import com.app.archeonotex.presentation.ui.artifact.create.CreateArtifactRootScreen
 import com.app.archeonotex.presentation.ui.dashboard.DashboardRootScreen
+import com.app.archeonotex.presentation.ui.note.NoteRootScreen
 import com.app.archeonotex.presentation.ui.note.create.CreateNoteRootScreen
 import com.app.archeonotex.presentation.ui.onboarding.OnboardingScreen
 import com.app.archeonotex.presentation.ui.project.ProjectRootScreen
@@ -113,8 +116,12 @@ fun AppNavigation() {
                             )
                         )
                     },
-                    onNavigateToArtifactScreen = { artifactId -> /* TODO */ },
-                    onNavigateToNoteScreen = { noteId -> /* TODO */ },
+                    onNavigateToArtifactScreen = { artifactId ->
+                        navController.navigate(Route.ArtifactScreen(artifactId))
+                    },
+                    onNavigateToNoteScreen = { noteId ->
+                        navController.navigate(Route.NoteScreen(noteId))
+                    },
                     onNavigateToCreateReminderScreen = {
                         navController.navigate(
                             Route.CreateReminderScreen(
@@ -144,14 +151,33 @@ fun AppNavigation() {
                     onNavigateBack = {navController.popBackStack()}
                 )
             }
-
-            composable<Route.CreateArtifactScreen> {  }
+            composable<Route.CreateArtifactScreen> {
+                CreateArtifactRootScreen(
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
 
             composable<Route.CreateReminderScreen> {  }
 
-            composable<Route.NoteScreen> {  }
+            composable<Route.NoteScreen> {
+                NoteRootScreen(
+                    onEditNote = { noteId, projectId ->
+                        navController.navigate(Route.CreateNoteScreen(noteId = noteId, projectId = projectId))
+                    },
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
 
-            composable<Route.ArtifactScreen> {  }
+            composable<Route.ArtifactScreen> {
+                ArtifactRootScreen(
+                    onEditArtifact = { artifactId, projectId ->
+                        navController.navigate(
+                            Route.CreateArtifactScreen(artifactId = artifactId, projectId = projectId)
+                        )
+                    },
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
 
 
             composable<Route.SettingsScreen> {  }

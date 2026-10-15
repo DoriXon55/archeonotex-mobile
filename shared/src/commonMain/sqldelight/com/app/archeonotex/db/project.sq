@@ -4,7 +4,7 @@ import kotlinx.datetime.LocalDate;
 
 CREATE TABLE ProjectEntity (
     id TEXT NOT NULL PRIMARY KEY,
-    user_id TEXT NOT NULL REFERENCES UserEntity (id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES UserEntity (id),
     name TEXT NOT NULL,
     description TEXT,
     azp_number TEXT,
@@ -47,8 +47,7 @@ getAllProjects:
 SELECT * FROM ProjectEntity
 WHERE user_id = :userId
 AND deleted_at IS NULL
-AND is_archived = 0
-ORDER BY updated_at DESC;
+AND is_archived = 0;
 
 getArchivedProjects:
 SELECT * FROM ProjectEntity
@@ -56,24 +55,92 @@ WHERE user_id = :userId
 AND deleted_at IS NULL
 AND is_archived = 1;
 
-
-updateProject:
-UPDATE ProjectEntity
-SET name = ?, description = ?, azp_number = ?, permit_number = ?,
-    permit_issued_at = ?, permit_expires_at = ?, report_deadline_at = ?,
-    latitude = ?, longitude = ?, location_name = ?, is_archived = ?,
-    sync_status = 'PENDING', updated_at = ?, version = ?
-WHERE id = ? AND user_id = ?;
-
-createProject:
-INSERT OR REPLACE INTO ProjectEntity (
+insertProject:
+INSERT INTO ProjectEntity (
     id, user_id, name, description, azp_number, permit_number,
     permit_issued_at, permit_expires_at, report_deadline_at,
-    latitude, longitude, location_name, is_archived, sync_status, deleted_at, created_at, updated_at, version
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'PENDING', NULL, ?, ?, ?);
+    latitude, longitude, location_name, is_archived,
+    version, sync_status, deleted_at, created_at, updated_at
+) VALUES (
+    :id, :userId, :name, :description, :azpNumber, :permitNumber,
+    :permitIssuedAt, :permitExpiresAt, :reportDeadlineAt,
+    :latitude, :longitude, :locationName, 0,
+    0, 'PENDING', NULL, :now, :now
+);
 
-
-deleteProject:
+-- Brak "version = ?": wersję nadaje wyłącznie serwer.
+updateProject:
 UPDATE ProjectEntity
-SET deleted_at = :deletedAt, updated_at = :deletedAt, sync_status = 'PENDING'
+SET name = :name,
+    description = :description,
+    azp_number = :azpNumber,
+    permit_number = :permitNumber,
+    permit_issued_at = :permitIssuedAt,
+    permit_expires_at = :permitExpiresAt,
+    report_deadline_at = :reportDeadlineAt,
+    latitude = :latitude,
+    longitude = :longitude,
+    location_name = :locationName,
+    is_archived = :isArchived,
+    sync_status = 'PENDING',
+    updated_at = :updatedAt
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
+
+softDeleteProject:
+UPDATE ProjectEntity
+SET deleted_at = :deletedAt, updated_at = :updatedAt, sync_status = 'PENDING'
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
+
+
+------------------------------------------------------------------------------------------
+-- QUERIES FOR SYNC ENGINE
+------------------------------------------------------------------------------------------
+
+getProjectForSync:
+SELECT * FROM ProjectEntity WHERE id = :id AND user_id = :userId;
+
+markProjectSynced:
+UPDATE ProjectEntity
+SET version = :version, sync_status = 'SYNCED'
 WHERE id = :id AND user_id = :userId;
+
+setProjectServerVersion:
+UPDATE ProjectEntity
+SET version = :version
+WHERE id = :id AND user_id = :userId AND version < :version;
+
+applyRemoteProject:
+UPDATE ProjectEntity
+SET name = :name,
+    description = :description,
+    azp_number = :azpNumber,
+    permit_number = :permitNumber,
+    permit_issued_at = :permitIssuedAt,
+    permit_expires_at = :permitExpiresAt,
+    report_deadline_at = :reportDeadlineAt,
+    latitude = :latitude,
+    longitude = :longitude,
+    location_name = :locationName,
+    is_archived = :isArchived,
+    deleted_at = :deletedAt,
+    created_at = :createdAt,
+    updated_at = :updatedAt,
+    version = :version,
+    sync_status = 'SYNCED'
+WHERE id = :id
+  AND user_id = :userId
+  AND version < :version
+  AND sync_status != 'PENDING';
+
+insertRemoteProject:
+INSERT OR IGNORE INTO ProjectEntity (
+    id, user_id, name, description, azp_number, permit_number,
+    permit_issued_at, permit_expires_at, report_deadline_at,
+    latitude, longitude, location_name, is_archived,
+    version, sync_status, deleted_at, created_at, updated_at
+) VALUES (
+    :id, :userId, :name, :description, :azpNumber, :permitNumber,
+    :permitIssuedAt, :permitExpiresAt, :reportDeadlineAt,
+    :latitude, :longitude, :locationName, :isArchived,
+    :version, 'SYNCED', :deletedAt, :createdAt, :updatedAt
+);

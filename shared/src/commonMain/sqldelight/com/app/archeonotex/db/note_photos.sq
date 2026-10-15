@@ -1,40 +1,126 @@
 import kotlin.time.Instant;
 CREATE TABLE NotePhotosEntity (
     id TEXT NOT NULL PRIMARY KEY,
-    note_id TEXT NOT NULL REFERENCES NotesEntity (id) ON DELETE CASCADE,
+    note_id TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES UserEntity (id),
     local_path TEXT,
     drive_file_id TEXT,
     file_name TEXT NOT NULL,
     file_size INTEGER NOT NULL,
     mime_type TEXT NOT NULL,
     sort_order INTEGER NOT NULL DEFAULT 0,
+    upload_status TEXT NOT NULL DEFAULT 'QUEUED',
     sync_status TEXT NOT NULL DEFAULT 'PENDING',
+    version INTEGER NOT NULL DEFAULT 0,
     deleted_at INTEGER AS Instant,
+    drive_trashed_at INTEGER AS Instant,
     created_at INTEGER AS Instant NOT NULL,
+    updated_at INTEGER AS Instant NOT NULL,
 
-    CONSTRAINT chk_photos_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
+    CONSTRAINT chk_note_photos_upload_status CHECK (upload_status IN ('QUEUED', 'UPLOADING', 'UPLOADED', 'FAILED')),
+    CONSTRAINT chk_note_photos_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
 );
 
 CREATE INDEX idx_note_photos_note_id ON NotePhotosEntity(note_id);
-
+CREATE INDEX idx_note_photos_upload_queue ON NotePhotosEntity(upload_status) WHERE upload_status != 'UPLOADED' AND deleted_at IS NULL;
 getPhotosForNote:
 SELECT * FROM NotePhotosEntity
-WHERE note_id = :noteId AND deleted_at IS NULL
+WHERE note_id = :noteId AND user_id = :userId AND deleted_at IS NULL
 ORDER BY sort_order ASC;
 
+getNotePhotoById:
+SELECT * FROM NotePhotosEntity
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
+
 insertNotePhoto:
-INSERT OR REPLACE INTO NotePhotosEntity (
-    id, note_id, local_path, drive_file_id, file_name, file_size, mime_type,
-    sort_order, sync_status, deleted_at, created_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', NULL, ?);
+INSERT INTO NotePhotosEntity (
+    id, note_id, user_id, local_path, drive_file_id, file_name, file_size, mime_type,
+    sort_order, upload_status, sync_status, version, deleted_at, drive_trashed_at, created_at, updated_at
+) VALUES (
+    :id, :noteId, :userId, :localPath, NULL, :fileName, :fileSize, :mimeType,
+    :sortOrder, 'QUEUED', 'PENDING', 0, NULL, NULL, :now, :now
+);
 
--- Używane przez WorkManagera po wrzuceniu zdjęcia na Google Drive
-updateNotePhotoDriveId:
-UPDATE NotePhotosEntity
-SET drive_file_id = :driveFileId, sync_status = 'PENDING'
-WHERE id = :id;
+selectNotePhotosToUpload:
+SELECT * FROM NotePhotosEntity
+WHERE user_id = :userId
+  AND upload_status IN ('QUEUED', 'FAILED')
+  AND deleted_at IS NULL
+  AND local_path NOTNULL
+ORDER BY created_at ASC;
 
-deleteNotePhoto:
+setNotePhotoUploadStatus:
 UPDATE NotePhotosEntity
-SET deleted_at = :deletedAt, sync_status = 'PENDING'
-WHERE id = :id;
+SET upload_status = :uploadStatus, updated_at = :updatedAt
+WHERE id = :id AND user_id = :userId;
+
+completeNotePhotoUpload:
+UPDATE NotePhotosEntity
+SET drive_file_id = :driveFileId,
+    upload_status = 'UPLOADED',
+    sync_status = 'PENDING',
+    updated_at = :updatedAt
+WHERE id = :id AND user_id = :userId;
+
+softDeleteNotePhoto:
+UPDATE NotePhotosEntity
+SET deleted_at = :deletedAt, updated_at = :updatedAt, sync_status = 'PENDING'
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
+
+selectNotePhotosToTrash:
+SELECT * FROM NotePhotosEntity
+WHERE user_id = :userId
+  AND deleted_at NOTNULL
+  AND drive_file_id NOTNULL
+  AND drive_trashed_at IS NULL
+  AND sync_status = 'SYNCED'
+ORDER BY deleted_at ASC;
+
+markNotePhotoTrashed:
+UPDATE NotePhotosEntity
+SET drive_trashed_at = :trashedAt
+WHERE id = :id AND user_id = :userId;
+
+------------------------------------------------------------------------------------------
+-- QUERIES FOR SYNC ENGINE
+------------------------------------------------------------------------------------------
+
+getNotePhotoForSync:
+SELECT * FROM NotePhotosEntity WHERE id = :id AND user_id = :userId;
+
+markNotePhotoSynced:
+UPDATE NotePhotosEntity
+SET version = :version, sync_status = 'SYNCED'
+WHERE id = :id AND user_id = :userId;
+
+setNotePhotoServerVersion:
+UPDATE NotePhotosEntity
+SET version = :version
+WHERE id = :id AND user_id = :userId AND version < :version;
+
+applyRemoteNotePhoto:
+UPDATE NotePhotosEntity
+SET note_id = :noteId,
+    drive_file_id = :driveFileId,
+    file_name = :fileName,
+    file_size = :fileSize,
+    mime_type = :mimeType,
+    sort_order = :sortOrder,
+    deleted_at = :deletedAt,
+    created_at = :createdAt,
+    updated_at = :updatedAt,
+    version = :version,
+    sync_status = 'SYNCED'
+WHERE id = :id
+  AND user_id = :userId
+  AND version < :version
+  AND sync_status != 'PENDING';
+
+insertRemoteNotePhoto:
+INSERT OR IGNORE INTO NotePhotosEntity (
+    id, note_id, user_id, local_path, drive_file_id, file_name, file_size, mime_type,
+    sort_order, upload_status, sync_status, version, deleted_at, drive_trashed_at, created_at, updated_at
+) VALUES (
+    :id, :noteId, :userId, NULL, :driveFileId, :fileName, :fileSize, :mimeType,
+    :sortOrder, 'UPLOADED', 'SYNCED', :version, :deletedAt, NULL, :createdAt, :updatedAt
+);

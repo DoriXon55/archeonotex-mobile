@@ -28,14 +28,20 @@ WHERE id = :id
   AND user_id = :userId;
 
 insertReport:
-INSERT OR REPLACE INTO ReportsEntity (
+INSERT INTO ReportsEntity (
     id, project_id, user_id, title, local_path, status, generated_at, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+) VALUES (
+    :id, :projectId, :userId, :title, :localPath, :status, :generatedAt, :createdAt, :updatedAt
+);
 
 updateReport:
 UPDATE ReportsEntity
-SET title = ?, local_path = ?, status = ?, generated_at = ?, updated_at = ?
-WHERE id = ? AND user_id = ?;
+SET title = :title,
+    local_path = :localPath,
+    status = :status,
+    generated_at = :generatedAt,
+    updated_at = :updatedAt
+WHERE id = :id AND user_id = :userId;
 
 deleteReport:
 DELETE FROM ReportsEntity

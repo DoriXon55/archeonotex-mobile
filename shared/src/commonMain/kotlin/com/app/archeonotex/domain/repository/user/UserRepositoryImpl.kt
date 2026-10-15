@@ -1,5 +1,7 @@
 package com.app.archeonotex.domain.repository.user
 
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.app.archeonotex.data.AppPreferences
 import com.app.archeonotex.db.ArcheoNoteX
 import com.app.archeonotex.domain.model.User
@@ -7,10 +9,9 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlin.uuid.Uuid
 
 class UserRepositoryImpl(
@@ -21,19 +22,24 @@ class UserRepositoryImpl(
 
     private val queries = db.usersQueries
 
-    // TODO make real user
     override fun getActiveUser(): Flow<User> {
-        return flowOf(
-            User(
-                id = Uuid.random(),
-                fullName = "Archeologu",
-                email = null,
-                provider = "GHOST",
-                providerId = null,
-                subscription = "FREE",
-                createdAt = Clock.System.now(),
-                updatedAt = Clock.System.now()
-            )
-        )
+        val userId = preferences.activeUserId ?: return emptyFlow()
+        return queries
+            .getUserById(id = userId)
+            .asFlow()
+            .mapToOneOrNull(ioDispatcher)
+            .filterNotNull()
+            .map { entity ->
+                User(
+                    id = Uuid.parse(entity.id),
+                    fullName = entity.full_name ?: "Archeolog",
+                    email = entity.email,
+                    provider = entity.provider,
+                    providerId = entity.provider_id,
+                    subscription = entity.subscription,
+                    createdAt = entity.created_at,
+                    updatedAt = entity.updated_at
+                )
+            }
     }
 }

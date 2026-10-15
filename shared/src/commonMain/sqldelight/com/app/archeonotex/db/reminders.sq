@@ -4,8 +4,8 @@ import kotlinx.datetime.LocalDate;
 
 CREATE TABLE RemindersEntity (
     id TEXT NOT NULL PRIMARY KEY,
-    project_id TEXT NOT NULL REFERENCES ProjectEntity(id) ON DELETE CASCADE,
-    user_id TEXT NOT NULL REFERENCES UserEntity(id) ON DELETE CASCADE,
+    project_id TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES UserEntity (id),
     title TEXT NOT NULL,
     description TEXT,
     type TEXT NOT NULL DEFAULT 'PERMIT_EXPIRY',
@@ -30,27 +30,13 @@ CREATE INDEX idx_reminders_user_id ON RemindersEntity(user_id);
 getActiveReminders:
 SELECT r.* FROM RemindersEntity r
 JOIN ProjectEntity p ON p.id = r.project_id
-WHERE r.user_id = :user_id
+WHERE r.user_id = :userId
   AND r.is_dismissed = 0
   AND r.deleted_at IS NULL
   AND r.remind_at <= :today
   AND p.deleted_at IS NULL
   AND p.is_archived = 0
 ORDER BY r.remind_at ASC;
-
-updateReminderStatus:
-UPDATE RemindersEntity
-SET is_dismissed = :is_dismissed,
-updated_at = :updated_at,
-sync_status = 'PENDING'
-WHERE id = :id
-AND user_id = :userId;
-
-insertReminder:
-INSERT OR REPLACE INTO RemindersEntity (
-    id, project_id, user_id, title, description, type, remind_at,
-    days_before, is_dismissed, sync_status, deleted_at, created_at, updated_at, version
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'PENDING', NULL, ?, ?, ?);
 
 getRemindersForProject:
 SELECT * FROM RemindersEntity
@@ -73,13 +59,82 @@ WHERE id = :id
   AND user_id = :userId
   AND deleted_at IS NULL;
 
-updateReminder:
-  UPDATE RemindersEntity
-  SET title = ?, description = ?, type = ?, remind_at = ?, days_before = ?,
-      updated_at = ?, sync_status = 'PENDING', version = ?
-  WHERE id = ? AND user_id = ?;
 
-deleteReminder:
-  UPDATE RemindersEntity
-  SET deleted_at = :deletedAt, updated_at = :deletedAt, sync_status = 'PENDING'
-  WHERE id = :id AND user_id = :userId;
+insertReminder:
+INSERT INTO RemindersEntity (
+    id, project_id, user_id, title, description, type, remind_at,
+    days_before, is_dismissed, sync_status, version, deleted_at, created_at, updated_at
+) VALUES (
+    :id, :projectId, :userId, :title, :description, :type, :remindAt,
+    :daysBefore, 0, 'PENDING', 0, NULL, :now, :now
+);
+
+updateReminder:
+UPDATE RemindersEntity
+SET title = :title,
+    description = :description,
+    type = :type,
+    remind_at = :remindAt,
+    days_before = :daysBefore,
+    sync_status = 'PENDING',
+    updated_at = :updatedAt
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
+
+updateReminderStatus:
+UPDATE RemindersEntity
+SET is_dismissed = :isDismissed,
+    sync_status = 'PENDING',
+    updated_at = :updatedAt
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
+
+
+softDeleteReminder:
+UPDATE RemindersEntity
+SET deleted_at = :deletedAt, updated_at = :updatedAt, sync_status = 'PENDING'
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
+
+
+------------------------------------------------------------------------------------------
+-- QUERIES FOR SYNC ENGINE
+------------------------------------------------------------------------------------------
+
+getReminderForSync:
+SELECT * FROM RemindersEntity WHERE id = :id AND user_id = :userId;
+
+markReminderSynced:
+UPDATE RemindersEntity
+SET version = :version, sync_status = 'SYNCED'
+WHERE id = :id AND user_id = :userId;
+
+setReminderServerVersion:
+UPDATE RemindersEntity
+SET version = :version
+WHERE id = :id AND user_id = :userId AND version < :version;
+
+applyRemoteReminder:
+UPDATE RemindersEntity
+SET project_id = :projectId,
+    title = :title,
+    description = :description,
+    type = :type,
+    remind_at = :remindAt,
+    days_before = :daysBefore,
+    is_dismissed = :isDismissed,
+    deleted_at = :deletedAt,
+    created_at = :createdAt,
+    updated_at = :updatedAt,
+    version = :version,
+    sync_status = 'SYNCED'
+WHERE id = :id
+  AND user_id = :userId
+  AND version < :version
+  AND sync_status != 'PENDING';
+
+insertRemoteReminder:
+INSERT OR IGNORE INTO RemindersEntity (
+    id, project_id, user_id, title, description, type, remind_at,
+    days_before, is_dismissed, sync_status, version, deleted_at, created_at, updated_at
+) VALUES (
+    :id, :projectId, :userId, :title, :description, :type, :remindAt,
+    :daysBefore, :isDismissed, 'SYNCED', :version, :deletedAt, :createdAt, :updatedAt
+);

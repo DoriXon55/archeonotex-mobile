@@ -42,7 +42,10 @@
 
     <string name="dashboard_avatar_description">Profile picture</string>
     <string name="desc_user_avatar">User profile picture</string>
-
+    <string name="common_edit">Edit</string>
+    <string name="common_delete">Delete</string>
+    <string name="edit_note_title">Edit note</string>
+    <string name="edit_artifact_title">Edit artifact</string>
     <!-- ========================================== -->
     <!-- REMINDERS (ReminderType)                   -->
     <!-- ========================================== -->
@@ -135,6 +138,8 @@
     <string name="error_speech_no_match">Didn't catch that. Please try again.</string>
     <string name="error_speech_busy">Speech recognition is busy. Try again in a moment.</string>
     <string name="error_speech_unknown">Speech recognition failed.</string>
+    <string name="error_duplicate">This number is already used in this project.</string>
+
 
     <!-- ========================================== -->
     <!-- PROJECT DETAILS                            -->
@@ -184,4 +189,31 @@
     <string name="create_reminder_title_required">Enter a reminder title</string>
     <string name="create_reminder_date_required">Pick a reminder date</string>
     <string name="create_reminder_save">Save</string>
+
+    <!-- ========================================== -->
+    <!-- NOTE SCREEN                                -->
+    <!-- ========================================== -->
+    <string name="note_details_not_found">Note not found</string>
+    <string name="note_details_no_content">No text</string>
+    <string name="note_details_location">Location</string>
+    <string name="note_details_delete_title">Delete note?</string>
+    <string name="note_details_delete_message">The note will be deleted.</string>
+
+    <!-- ========================================== -->
+    <!-- ARTIFACT SCREEN                                -->
+    <!-- ========================================== -->
+    <string name="artifact_details_not_found">Artifact not found</string>
+    <string name="artifact_details_location">Location</string>
+    <string name="artifact_details_delete_title">Delete artifact?</string>
+    <string name="artifact_details_delete_message">The artifact will be deleted.</string>
+
+
+    <!-- ========================================== -->
+    <!-- ARCHIVE AND LIST OF PROJECTS               -->
+    <!-- ========================================== -->
+    <string name="project_details_menu_unarchive">Unarchive project</string>
+    <string name="project_filter_active">Active</string>
+    <string name="project_filter_archived">Archived</string>
+    <string name="project_empty_active">No projects yet. Add the first one with the + button.</string>
+    <string name="project_empty_archived">No archived projects.</string>
 </resources>

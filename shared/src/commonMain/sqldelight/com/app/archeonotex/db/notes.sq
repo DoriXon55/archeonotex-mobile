@@ -1,8 +1,8 @@
 import kotlin.time.Instant;
 CREATE TABLE NotesEntity (
     id TEXT NOT NULL PRIMARY KEY,
-    project_id TEXT NOT NULL REFERENCES ProjectEntity (id) ON DELETE CASCADE,
-    user_id TEXT NOT NULL REFERENCES UserEntity (id) ON DELETE CASCADE,
+    project_id TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES UserEntity (id),
     title TEXT NOT NULL,
     content TEXT,
     latitude REAL,
@@ -35,19 +35,74 @@ WHERE id = :id
   AND user_id = :userId
   AND deleted_at IS NULL;
 
-createNote:
-INSERT OR REPLACE INTO NotesEntity (
+insertNote:
+INSERT INTO NotesEntity (
     id, project_id, user_id, title, content, latitude, longitude, altitude,
-    recorded_at, sync_status, deleted_at, created_at, updated_at, version
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', NULL, ?, ?, ?);
+    recorded_at, sync_status, version, deleted_at, created_at, updated_at
+) VALUES (
+    :id, :projectId, :userId, :title, :content, :latitude, :longitude, :altitude,
+    :recordedAt, 'PENDING', 0, NULL, :now, :now
+);
 
 updateNote:
 UPDATE NotesEntity
-SET title = ?, content = ?, latitude = ?, longitude = ?, altitude = ?,
-    recorded_at = ?, updated_at = ?, sync_status = 'PENDING'
-WHERE id = ? AND user_id = ?;
+SET title = :title,
+    content = :content,
+    latitude = :latitude,
+    longitude = :longitude,
+    altitude = :altitude,
+    recorded_at = :recordedAt,
+    sync_status = 'PENDING',
+    updated_at = :updatedAt
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
 
-deleteNote:
+softDeleteNote:
 UPDATE NotesEntity
-SET deleted_at = :deletedAt, updated_at = :deletedAt, sync_status = 'PENDING'
+SET deleted_at = :deletedAt, updated_at = :updatedAt, sync_status = 'PENDING'
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
+
+
+------------------------------------------------------------------------------------------
+-- QUERIES FOR SYNC ENGINE
+------------------------------------------------------------------------------------------
+
+getNoteForSync:
+SELECT * FROM NotesEntity WHERE id = :id AND user_id = :userId;
+
+markNoteSynced:
+UPDATE NotesEntity
+SET version = :version, sync_status = 'SYNCED'
 WHERE id = :id AND user_id = :userId;
+
+setNoteServerVersion:
+UPDATE NotesEntity
+SET version = :version
+WHERE id = :id AND user_id = :userId AND version < :version;
+
+applyRemoteNote:
+UPDATE NotesEntity
+SET project_id = :projectId,
+    title = :title,
+    content = :content,
+    latitude = :latitude,
+    longitude = :longitude,
+    altitude = :altitude,
+    recorded_at = :recordedAt,
+    deleted_at = :deletedAt,
+    created_at = :createdAt,
+    updated_at = :updatedAt,
+    version = :version,
+    sync_status = 'SYNCED'
+WHERE id = :id
+  AND user_id = :userId
+  AND version < :version
+  AND sync_status != 'PENDING';
+
+insertRemoteNote:
+INSERT OR IGNORE INTO NotesEntity (
+    id, project_id, user_id, title, content, latitude, longitude, altitude,
+    recorded_at, sync_status, version, deleted_at, created_at, updated_at
+) VALUES (
+    :id, :projectId, :userId, :title, :content, :latitude, :longitude, :altitude,
+    :recordedAt, 'SYNCED', :version, :deletedAt, :createdAt, :updatedAt
+);

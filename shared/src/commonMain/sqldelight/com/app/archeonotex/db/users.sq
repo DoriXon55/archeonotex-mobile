@@ -17,12 +17,26 @@ CREATE TABLE UserEntity (
 CREATE INDEX idx_user_email ON UserEntity(email);
 CREATE INDEX idx_users_provider_id ON UserEntity (provider_id) WHERE provider_id IS NOT NULL;
 
-GetCount: SELECT COUNT(*) FROM UserEntity;
+countUsers:
+SELECT COUNT(*) FROM UserEntity;
 
 insertUser:
-INSERT OR REPLACE INTO UserEntity (
+INSERT INTO UserEntity (
     id, email, full_name, provider, provider_id, subscription, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+) VALUES (:id, :email, :fullName, :provider, :providerId, :subscription, :createdAt, :updatedAt);
 
-getActiveUser:
-SELECT * FROM UserEntity LIMIT 1;
+getUserById:
+SELECT * FROM UserEntity WHERE id = :id;
+
+getFirstUser:
+SELECT * FROM UserEntity ORDER BY created_at ASC LIMIT 1;
+
+
+upgradeUserToGoogle:
+UPDATE UserEntity
+SET email = :email,
+    full_name = :fullName,
+    provider = 'GOOGLE',
+    provider_id = :providerId,
+    updated_at = :updatedAt
+WHERE id = :id;

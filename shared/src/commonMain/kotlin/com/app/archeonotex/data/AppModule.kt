@@ -1,8 +1,12 @@
 package com.app.archeonotex.data
 
 import com.app.archeonotex.db.Database
+import com.app.archeonotex.domain.repository.artifact.ArtifactPhotoRepository
+import com.app.archeonotex.domain.repository.artifact.ArtifactPhotoRepositoryImpl
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepositoryImpl
+import com.app.archeonotex.domain.repository.note.NotePhotoRepository
+import com.app.archeonotex.domain.repository.note.NotePhotoRepositoryImpl
 import com.app.archeonotex.domain.repository.note.NoteRepository
 import com.app.archeonotex.domain.repository.note.NoteRepositoryImpl
 import com.app.archeonotex.domain.repository.project.ProjectRepository
@@ -13,7 +17,10 @@ import com.app.archeonotex.domain.repository.user.UserRepository
 import com.app.archeonotex.domain.repository.user.UserRepositoryImpl
 import com.app.archeonotex.presentation.components.DefaultSnackbarController
 import com.app.archeonotex.presentation.components.SnackbarController
+import com.app.archeonotex.presentation.ui.artifact.ArtifactViewModel
+import com.app.archeonotex.presentation.ui.artifact.create.CreateArtifactViewModel
 import com.app.archeonotex.presentation.ui.dashboard.DashboardViewModel
+import com.app.archeonotex.presentation.ui.note.NoteViewModel
 import com.app.archeonotex.presentation.ui.note.create.CreateNoteViewModel
 import com.app.archeonotex.presentation.ui.project.ProjectViewModel
 import com.app.archeonotex.presentation.ui.project.create.CreateProjectViewModel
@@ -29,6 +36,9 @@ val appModule = module {
     single { Database(databaseDriverFactory = get(), preferences = get()) }
     single {get<Database>().database}
     single<SnackbarController> { DefaultSnackbarController() }
+
+    single { ArtifactPhotoRepositoryImpl(db = get(), preferences = get()) } bind ArtifactPhotoRepository::class
+    single { NotePhotoRepositoryImpl(db = get(), preferences = get()) } bind NotePhotoRepository::class
 
     single {
         ProjectRepositoryImpl(db = get(), preferences = get())
@@ -57,6 +67,10 @@ val appModule = module {
     viewModelOf(::CreateProjectViewModel)
     viewModelOf(::ProjectDetailsViewModel)
     viewModelOf(::CreateNoteViewModel)
+    viewModelOf(::NoteViewModel)
+    viewModelOf(::ArtifactViewModel)
+    viewModelOf(::CreateNoteViewModel)
+    viewModelOf(::CreateArtifactViewModel)
 
 
 }

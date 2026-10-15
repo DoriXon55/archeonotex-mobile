@@ -1,41 +1,129 @@
 import kotlin.time.Instant;
 CREATE TABLE ArtifactPhotosEntity (
     id TEXT NOT NULL PRIMARY KEY,
-    artifact_id TEXT NOT NULL REFERENCES ArtifactsEntity(id) ON DELETE CASCADE,
+    artifact_id TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES UserEntity (id),
     local_path TEXT,
     drive_file_id TEXT,
     file_name TEXT NOT NULL,
     file_size INTEGER NOT NULL,
     mime_type TEXT NOT NULL,
     sort_order INTEGER NOT NULL DEFAULT 0,
+    upload_status TEXT NOT NULL DEFAULT 'QUEUED',
     sync_status TEXT NOT NULL DEFAULT 'PENDING',
+    version INTEGER NOT NULL DEFAULT 0,
     deleted_at INTEGER AS Instant,
+    drive_trashed_at INTEGER AS Instant,
     created_at INTEGER AS Instant NOT NULL,
+    updated_at INTEGER AS Instant NOT NULL,
 
+    CONSTRAINT chk_artifact_photos_upload_status CHECK (upload_status IN ('QUEUED', 'UPLOADING', 'UPLOADED', 'FAILED')),
     CONSTRAINT chk_artifact_photos_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
 );
 
-CREATE INDEX idx_artifact_photos_find_id ON ArtifactPhotosEntity(artifact_id);
+CREATE INDEX idx_artifact_photos_artifact_id ON ArtifactPhotosEntity(artifact_id);
+CREATE INDEX idx_artifact_photos_upload_queue ON ArtifactPhotosEntity(upload_status) WHERE upload_status != 'UPLOADED' AND deleted_at IS NULL;
+
+
 
 
 getPhotosForArtifact:
 SELECT * FROM ArtifactPhotosEntity
-WHERE artifact_id = :artifactId AND deleted_at IS NULL
+WHERE artifact_id = :artifactId AND user_id = :userId AND deleted_at IS NULL
 ORDER BY sort_order ASC;
 
+getArtifactPhotoById:
+SELECT * FROM ArtifactPhotosEntity
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
+
 insertArtifactPhoto:
-INSERT OR REPLACE INTO ArtifactPhotosEntity (
-    id, artifact_id, local_path, drive_file_id, file_name, file_size, mime_type,
-    sort_order, sync_status, deleted_at, created_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', NULL, ?);
+INSERT INTO ArtifactPhotosEntity (
+    id, artifact_id, user_id, local_path, drive_file_id, file_name, file_size, mime_type,
+    sort_order, upload_status, sync_status, version, deleted_at, drive_trashed_at, created_at, updated_at
+) VALUES (
+    :id, :artifactId, :userId, :localPath, NULL, :fileName, :fileSize, :mimeType,
+    :sortOrder, 'QUEUED', 'PENDING', 0, NULL, NULL, :now, :now
+);
 
--- Używane przez WorkManagera, gdy w tle wyśle plik na Google Drive i odbierze klucz
-updateArtifactPhotoDriveId:
-UPDATE ArtifactPhotosEntity
-SET drive_file_id = :driveFileId, sync_status = 'PENDING'
-WHERE id = :id;
+selectArtifactPhotosToUpload:
+SELECT * FROM ArtifactPhotosEntity
+WHERE user_id = :userId
+  AND upload_status IN ('QUEUED', 'FAILED')
+  AND deleted_at IS NULL
+  AND local_path NOTNULL
+ORDER BY created_at ASC;
 
-deleteArtifactPhoto:
+setArtifactPhotoUploadStatus:
 UPDATE ArtifactPhotosEntity
-SET deleted_at = :deletedAt, sync_status = 'PENDING'
-WHERE id = :id;
+SET upload_status = :uploadStatus, updated_at = :updatedAt
+WHERE id = :id AND user_id = :userId;
+
+completeArtifactPhotoUpload:
+UPDATE ArtifactPhotosEntity
+SET drive_file_id = :driveFileId,
+    upload_status = 'UPLOADED',
+    sync_status = 'PENDING',
+    updated_at = :updatedAt
+WHERE id = :id AND user_id = :userId;
+
+softDeleteArtifactPhoto:
+UPDATE ArtifactPhotosEntity
+SET deleted_at = :deletedAt, updated_at = :updatedAt, sync_status = 'PENDING'
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
+
+selectArtifactPhotosToTrash:
+SELECT * FROM ArtifactPhotosEntity
+WHERE user_id = :userId
+  AND deleted_at NOT NULL
+  AND drive_file_id NOT NULL
+  AND drive_trashed_at IS NULL
+  AND sync_status = 'SYNCED'
+ORDER BY deleted_at ASC;
+
+markArtifactPhotoTrashed:
+UPDATE ArtifactPhotosEntity
+SET drive_trashed_at = :trashedAt
+WHERE id = :id AND user_id = :userId;
+
+------------------------------------------------------------------------------------------
+-- QUERIES FOR SYNC QNGINE
+------------------------------------------------------------------------------------------
+getArtifactPhotoForSync:
+SELECT * FROM ArtifactPhotosEntity WHERE id = :id AND user_id = :userId;
+
+markArtifactPhotoSynced:
+UPDATE ArtifactPhotosEntity
+SET version = :version, sync_status = 'SYNCED'
+WHERE id = :id AND user_id = :userId;
+
+setArtifactPhotoServerVersion:
+UPDATE ArtifactPhotosEntity
+SET version = :version
+WHERE id = :id AND user_id = :userId AND version < :version;
+
+applyRemoteArtifactPhoto:
+UPDATE ArtifactPhotosEntity
+SET artifact_id = :artifactId,
+    drive_file_id = :driveFileId,
+    file_name = :fileName,
+    file_size = :fileSize,
+    mime_type = :mimeType,
+    sort_order = :sortOrder,
+    deleted_at = :deletedAt,
+    created_at = :createdAt,
+    updated_at = :updatedAt,
+    version = :version,
+    sync_status = 'SYNCED'
+WHERE id = :id
+  AND user_id = :userId
+  AND version < :version
+  AND sync_status != 'PENDING';
+
+insertRemoteArtifactPhoto:
+INSERT OR IGNORE INTO ArtifactPhotosEntity (
+    id, artifact_id, user_id, local_path, drive_file_id, file_name, file_size, mime_type,
+    sort_order, upload_status, sync_status, version, deleted_at, drive_trashed_at, created_at, updated_at
+) VALUES (
+    :id, :artifactId, :userId, NULL, :driveFileId, :fileName, :fileSize, :mimeType,
+    :sortOrder, 'UPLOADED', 'SYNCED', :version, :deletedAt, NULL, :createdAt, :updatedAt
+);

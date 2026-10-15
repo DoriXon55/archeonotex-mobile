@@ -1,9 +1,9 @@
 import kotlin.time.Instant;
 CREATE TABLE ArtifactsEntity (
     id              TEXT NOT NULL PRIMARY KEY,
-    project_id      TEXT NOT NULL REFERENCES ProjectEntity(id) ON DELETE CASCADE,
-    user_id         TEXT NOT NULL REFERENCES UserEntity(id) ON DELETE CASCADE,
-    artifact_number     TEXT NOT NULL,
+    project_id      TEXT NOT NULL,
+    user_id         TEXT NOT NULL REFERENCES UserEntity (id),
+    artifact_number TEXT NOT NULL,
     name            TEXT NOT NULL,
     material        TEXT,
     dimensions      TEXT,
@@ -13,7 +13,7 @@ CREATE TABLE ArtifactsEntity (
     depth           REAL,
     latitude        REAL,
     longitude       REAL,
-    version INTEGER NOT NULL DEFAULT 0,
+    version         INTEGER NOT NULL DEFAULT 0,
     recorded_at     INTEGER AS Instant NOT NULL,
     created_at      INTEGER AS Instant NOT NULL,
     updated_at      INTEGER AS Instant NOT NULL,
@@ -23,12 +23,11 @@ CREATE TABLE ArtifactsEntity (
     CONSTRAINT chk_artifact_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
 );
 
-CREATE UNIQUE INDEX uq_artifact_number_per_project
-   ON ArtifactsEntity (project_id, artifact_number)
-   WHERE deleted_at IS NULL;
-
+CREATE INDEX idx_artifact_project_number ON ArtifactsEntity (project_id, artifact_number)
+WHERE deleted_at IS NULL;
 
 CREATE INDEX idx_artifact_project_id ON ArtifactsEntity (project_id);
+
 
 getArtifactsForProject:
 SELECT * FROM ArtifactsEntity
@@ -43,21 +42,95 @@ WHERE id = :id
   AND user_id = :userId
   AND deleted_at IS NULL;
 
-createArtifact:
+countArtifactsWithNumber:
+SELECT COUNT(*) FROM ArtifactsEntity
+WHERE project_id = :projectId
+  AND user_id = :userId
+  AND artifact_number = :artifactNumber
+  AND id != :excludeId
+  AND deleted_at IS NULL;
+
+
+insertArtifact:
 INSERT INTO ArtifactsEntity (
-    id, project_id, user_id, artifact_number, name, material,
+    id,  project_id, user_id, artifact_number, name, material,
     dimensions, weight, condition_state, context, depth, latitude, longitude,
-    recorded_at, created_at, updated_at, sync_status, deleted_at, version
-) VALUES (?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', NULL, ?);
+    version, recorded_at, created_at, updated_at, sync_status, deleted_at
+) VALUES (
+    :id,  :projectId, :userId, :artifactNumber, :name, :material,
+    :dimensions, :weight, :conditionState, :context, :depth, :latitude, :longitude,
+    0, :recordedAt, :now, :now, 'PENDING', NULL
+);
 
 updateArtifact:
 UPDATE ArtifactsEntity
-SET name = ?, material = ?, dimensions = ?, weight = ?, condition_state = ?,
-    context = ?, depth = ?, latitude = ?, longitude = ?,
-    updated_at = ?, sync_status = 'PENDING', version = ?
-WHERE id = ? AND user_id = ?;
+SET artifact_number = :artifactNumber,
+    name = :name,
+    material = :material,
+    dimensions = :dimensions,
+    weight = :weight,
+    condition_state = :conditionState,
+    context = :context,
+    depth = :depth,
+    latitude = :latitude,
+    longitude = :longitude,
+    recorded_at = :recordedAt,
+    sync_status = 'PENDING',
+    updated_at = :updatedAt
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
 
-deleteArtifact:
+softDeleteArtifact:
 UPDATE ArtifactsEntity
-SET deleted_at = :deletedAt, updated_at = :deletedAt, sync_status = 'PENDING'
+SET deleted_at = :deletedAt, updated_at = :updatedAt, sync_status = 'PENDING'
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
+
+------------------------------------------------------------------------------------------
+-- QUERIES FOR SYNC ENGINE
+------------------------------------------------------------------------------------------
+getArtifactForSync:
+SELECT * FROM ArtifactsEntity WHERE id = :id AND user_id = :userId;
+
+markArtifactSynced:
+UPDATE ArtifactsEntity
+SET version = :version, sync_status = 'SYNCED'
 WHERE id = :id AND user_id = :userId;
+
+setArtifactServerVersion:
+UPDATE ArtifactsEntity
+SET version = :version
+WHERE id = :id AND user_id = :userId AND version < :version;
+
+applyRemoteArtifact:
+UPDATE ArtifactsEntity
+SET project_id = :projectId,
+    artifact_number = :artifactNumber,
+    name = :name,
+    material = :material,
+    dimensions = :dimensions,
+    weight = :weight,
+    condition_state = :conditionState,
+    context = :context,
+    depth = :depth,
+    latitude = :latitude,
+    longitude = :longitude,
+    recorded_at = :recordedAt,
+    deleted_at = :deletedAt,
+    created_at = :createdAt,
+    updated_at = :updatedAt,
+    version = :version,
+    sync_status = 'SYNCED'
+WHERE id = :id
+  AND user_id = :userId
+  AND version < :version
+  AND sync_status != 'PENDING';
+
+insertRemoteArtifact:
+INSERT OR IGNORE INTO ArtifactsEntity (
+    id, project_id, user_id, artifact_number, name, material,
+    dimensions, weight, condition_state, context, depth, latitude, longitude,
+    version, recorded_at, created_at, updated_at, sync_status, deleted_at
+) VALUES (
+    :id, :projectId, :userId, :artifactNumber, :name, :material,
+    :dimensions, :weight, :conditionState, :context, :depth, :latitude, :longitude,
+    :version, :recordedAt, :createdAt, :updatedAt, 'SYNCED', :deletedAt
+);

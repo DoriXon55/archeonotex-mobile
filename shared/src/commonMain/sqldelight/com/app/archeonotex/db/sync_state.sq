@@ -1,0 +1,17 @@
+CREATE TABLE sync_state (
+    state_key   TEXT NOT NULL PRIMARY KEY,
+    state_value TEXT NOT NULL
+);
+
+getStateValue:
+SELECT state_value FROM sync_state WHERE state_key = :key;
+
+
+setStateValue:
+INSERT OR REPLACE INTO sync_state (state_key, state_value) VALUES (:key, :value);
+
+deleteStateKey:
+DELETE FROM sync_state WHERE state_key = :key;
+
+deleteAllState:
+DELETE FROM sync_state;

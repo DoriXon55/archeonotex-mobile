@@ -4,13 +4,18 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.app.archeonotex.data.AppPreferences
+import com.app.archeonotex.data.sync.OutboxRecorder
+import com.app.archeonotex.data.sync.SyncEntityType
+import com.app.archeonotex.data.sync.SyncOperation
+import com.app.archeonotex.data.util.newEntityId
+import com.app.archeonotex.data.util.notFound
 import com.app.archeonotex.data.util.withUserFlow
 import com.app.archeonotex.data.util.withUserFlowList
 import com.app.archeonotex.data.util.writeAsUser
 import com.app.archeonotex.db.ArcheoNoteX
 import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.EmptyResult
-import com.app.archeonotex.domain.model.NewProject
+import com.app.archeonotex.domain.model.dtos.NewProject
 import com.app.archeonotex.domain.model.Project
 import com.app.archeonotex.domain.model.toDomain
 import kotlinx.coroutines.CoroutineDispatcher
@@ -19,12 +24,13 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
-import kotlin.uuid.Uuid
 
 class ProjectRepositoryImpl(
-    db: ArcheoNoteX,
+    private val db: ArcheoNoteX,
     private val preferences: AppPreferences,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val outbox: OutboxRecorder = OutboxRecorder(db.sync_outboxQueries),
+    private val clock: Clock = Clock.System,
     ) : ProjectRepository {
 
     private val queries = db.projectQueries
@@ -40,87 +46,85 @@ class ProjectRepositoryImpl(
                 .map { entities -> entities.map { it.toDomain() } }
         }
 
-    override fun getProjectById(id: String): Flow<Project?> = preferences.withUserFlow {
-        userId ->
-        queries
-            .getProjectById(userId = userId, id)
-            .asFlow()
-            .mapToOneOrNull(ioDispatcher)
-            .map { entity -> entity?.toDomain() }
+    override fun getProjectById(id: String): Flow<Project?> =
+        preferences.withUserFlow { userId ->
+            queries
+                .getProjectById(userId = userId, id = id)
+                .asFlow()
+                .mapToOneOrNull(ioDispatcher)
+                .map { entity -> entity?.toDomain() }
+        }
 
-    }
+    override fun getAllProjects(): Flow<List<Project>> =
+        preferences.withUserFlowList { userId ->
+            queries
+                .getAllProjects(userId = userId)
+                .asFlow()
+                .mapToList(ioDispatcher)
+                .map { entities -> entities.map { it.toDomain() } }
+        }
 
-    override fun getAllProjects(): Flow<List<Project>> = preferences.withUserFlowList {
-        userId -> queries
-        .getAllProjects(userId)
-        .asFlow()
-        .mapToList(ioDispatcher)
-        .map { entities -> entities.map { it.toDomain() } }
-    }
+    override fun getArchivedProjects(): Flow<List<Project>> =
+        preferences.withUserFlowList { userId ->
+            queries
+                .getArchivedProjects(userId = userId)
+                .asFlow()
+                .mapToList(ioDispatcher)
+                .map { entities -> entities.map { it.toDomain() } }
+        }
 
-    override fun getArchivedProjects(): Flow<List<Project>> = preferences.withUserFlowList {
-            userId -> queries
-        .getArchivedProjects(userId)
-        .asFlow()
-        .mapToList(ioDispatcher)
-        .map { entities -> entities.map { it.toDomain() } }
-    }
 
 
     override suspend fun createProject(newProject: NewProject): EmptyResult<DataError.Local> =
-        preferences.writeAsUser(ioDispatcher) { userId ->
-            val now = Clock.System.now()
-            queries.createProject(
-                id = Uuid.random().toString(),
-                user_id = userId,
+        db.writeAsUser(preferences, ioDispatcher) { userId ->
+            val id = newEntityId()
+            queries.insertProject(
+                id = id,
+                userId = userId,
                 name = newProject.name,
                 description = newProject.description,
-                azp_number = newProject.azpNumber,
-                permit_number = newProject.permitNumber,
-                permit_issued_at = newProject.permitIssuedAt,
-                permit_expires_at = newProject.permitExpiresAt,
-                report_deadline_at = newProject.reportDeadlineAt,
+                azpNumber = newProject.azpNumber,
+                permitNumber = newProject.permitNumber,
+                permitIssuedAt = newProject.permitIssuedAt,
+                permitExpiresAt = newProject.permitExpiresAt,
+                reportDeadlineAt = newProject.reportDeadlineAt,
                 latitude = newProject.latitude,
                 longitude = newProject.longitude,
-                location_name = newProject.locationName,
-                created_at = now,
-                updated_at = now,
-                version = 0L
+                locationName = newProject.locationName,
+                now = clock.now(),
             )
-            // TODO: w tej samej transakcji wpis do sync_outbox (encja + outbox = jedna operacja).
+            outbox.record(SyncEntityType.PROJECT, id, SyncOperation.CREATE)
         }
-
 
     override suspend fun updateProject(project: Project): EmptyResult<DataError.Local> =
-        preferences.writeAsUser(ioDispatcher) { userId ->
+        db.writeAsUser(preferences, ioDispatcher) { userId ->
+            val id = project.id.toString()
+            queries.getProjectById(userId = userId, id = id).executeAsOneOrNull() ?: notFound()
             queries.updateProject(
+                id = id,
+                userId = userId,
                 name = project.name,
                 description = project.description,
-                azp_number = project.azpNumber,
-                permit_number = project.permitNumber,
-                permit_issued_at = project.permitIssuedAt,
-                permit_expires_at = project.permitExpiresAt,
-                report_deadline_at = project.reportDeadlineAt,
+                azpNumber = project.azpNumber,
+                permitNumber = project.permitNumber,
+                permitIssuedAt = project.permitIssuedAt,
+                permitExpiresAt = project.permitExpiresAt,
+                reportDeadlineAt = project.reportDeadlineAt,
                 latitude = project.latitude,
                 longitude = project.longitude,
-                location_name = project.locationName,
-                is_archived = project.isArchived,
-                updated_at = Clock.System.now(),
-                version = project.version,
-                id = project.id.toString(),
-                user_id = userId
+                locationName = project.locationName,
+                isArchived = project.isArchived,
+                updatedAt = clock.now(),
             )
+            outbox.record(SyncEntityType.PROJECT, id, SyncOperation.UPDATE)
         }
 
-
-
     override suspend fun deleteProject(id: String): EmptyResult<DataError.Local> =
-        preferences.writeAsUser(ioDispatcher) { userId ->
-            queries.deleteProject(
-                deletedAt = Clock.System.now(),
-                userId = userId,
-                id = id
-            )
+        db.writeAsUser(preferences, ioDispatcher) { userId ->
+            queries.getProjectById(userId = userId, id = id).executeAsOneOrNull() ?: notFound()
+            val now = clock.now()
+            queries.softDeleteProject(deletedAt = now, updatedAt = now, id = id, userId = userId)
+            outbox.record(SyncEntityType.PROJECT, id, SyncOperation.DELETE)
         }
 
 

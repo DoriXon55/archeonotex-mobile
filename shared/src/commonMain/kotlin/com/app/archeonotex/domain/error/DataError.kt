@@ -2,6 +2,7 @@ package com.app.archeonotex.domain.error
 
 import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.error_disk_full
+import archeonotex.shared.generated.resources.error_duplicate
 import archeonotex.shared.generated.resources.error_location_gps_disabled
 import archeonotex.shared.generated.resources.error_location_permission_denied
 import archeonotex.shared.generated.resources.error_location_timeout
@@ -30,6 +31,7 @@ sealed interface DataError : Error {
     enum class Local : DataError {
         DISK_FULL,
         NOT_FOUND,
+        DUPLICATE,
         UNKNOWN
     }
 
@@ -54,6 +56,8 @@ fun DataError.toUiText(): StringResource {
     return when (this) {
         DataError.Local.DISK_FULL -> Res.string.error_disk_full
         DataError.Local.NOT_FOUND -> Res.string.error_not_found
+        DataError.Local.DUPLICATE -> Res.string.error_duplicate
+
 
         DataError.Network.NO_INTERNET -> Res.string.error_no_internet
         DataError.Network.SERVER_ERROR -> Res.string.error_server

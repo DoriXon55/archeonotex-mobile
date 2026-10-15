@@ -1,5 +1,6 @@
-package com.app.archeonotex.domain.model
+package com.app.archeonotex.domain.model.dtos
 
+import com.app.archeonotex.domain.model.GeoPoint
 import com.app.archeonotex.presentation.ui.artifact.create.CreateArtifactState
 import kotlin.time.Instant
 

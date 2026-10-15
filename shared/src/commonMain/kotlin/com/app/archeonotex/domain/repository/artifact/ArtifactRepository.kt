@@ -3,7 +3,7 @@ package com.app.archeonotex.domain.repository.artifact
 import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.EmptyResult
 import com.app.archeonotex.domain.model.Artifact
-import com.app.archeonotex.domain.model.NewArtifact
+import com.app.archeonotex.domain.model.dtos.NewArtifact
 import kotlinx.coroutines.flow.Flow
 
 interface ArtifactRepository {
