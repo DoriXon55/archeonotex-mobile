@@ -28,10 +28,10 @@ import kotlin.time.Clock
 
 class ArtifactPhotoRepositoryImpl(
     private val db: ArcheoNoteX,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val preferences: AppPreferences,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val outbox: OutboxRecorder = OutboxRecorder(db.sync_outboxQueries),
     private val clock: Clock = Clock.System,
-    private val outbox: OutboxRecorder = OutboxRecorder(db.sync_outboxQueries)
 ) : ArtifactPhotoRepository {
 
     private val queries = db.artifact_photosQueries
@@ -99,7 +99,7 @@ class ArtifactPhotoRepositoryImpl(
     override suspend fun markArtifactPhotoUploadFailed(id: String): EmptyResult<DataError.Local> =
         db.writeAsUser(preferences, ioDispatcher) { userId ->
             queries.getArtifactPhotoForSync(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
-            queries.setArtifactPhotoUploadStatus(uploadStatus = UploadStatus.FAILED.name, updatedAt = clock.now(), id = id, userId = userId)
+            queries.setArtifactPhotoUploadStatus(uploadStatus = UploadStatus.FAILED.name, id = id, userId = userId)
         }
 
     override suspend fun markArtifactPhotoTrashed(id: String): EmptyResult<DataError.Local> =

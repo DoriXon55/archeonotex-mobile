@@ -221,6 +221,20 @@
     <string name="project_empty_archived">Brak zarchiwizowanych projektów.</string>
 
 
+    <!-- ========================================== -->
+    <!-- SYNC ERRORS               -->
+    <!-- ========================================== -->
+    <string name="sync_error_no_internet">Brak połączenia z internetem. Zmiany są zapisane na urządzeniu i zsynchronizują się później.</string>
+    <string name="sync_error_timeout">Serwer odpowiada zbyt długo. Spróbuj ponownie.</string>
+    <string name="sync_error_server">Błąd serwera. Spróbuj ponownie później.</string>
+    <string name="sync_error_rate_limited">Zbyt wiele żądań. Spróbuj za chwilę.</string>
+    <string name="sync_error_unauthorized">Sesja wygasła. Zaloguj się ponownie, aby synchronizować.</string>
+    <string name="sync_error_upgrade_required">Ta wersja aplikacji nie jest już obsługiwana. Zaktualizuj aplikację, aby synchronizować.</string>
+    <string name="sync_error_protocol">Serwer przysłał nieoczekiwaną odpowiedź. Synchronizacja została zatrzymana.</string>
+    <string name="sync_error_local_storage">Nie udało się zapisać danych na urządzeniu. Sprawdź wolne miejsce.</string>
+    <string name="sync_error_unknown">Synchronizacja nie powiodła się.</string>
+
+
 
 
 </resources>

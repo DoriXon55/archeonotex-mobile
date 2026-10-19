@@ -55,7 +55,7 @@ ORDER BY created_at ASC;
 
 setArtifactPhotoUploadStatus:
 UPDATE ArtifactPhotosEntity
-SET upload_status = :uploadStatus, updated_at = :updatedAt
+SET upload_status = :uploadStatus
 WHERE id = :id AND user_id = :userId;
 
 completeArtifactPhotoUpload:

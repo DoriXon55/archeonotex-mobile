@@ -51,7 +51,7 @@ ORDER BY created_at ASC;
 
 setNotePhotoUploadStatus:
 UPDATE NotePhotosEntity
-SET upload_status = :uploadStatus, updated_at = :updatedAt
+SET upload_status = :uploadStatus
 WHERE id = :id AND user_id = :userId;
 
 completeNotePhotoUpload:
