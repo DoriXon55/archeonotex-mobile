@@ -1,5 +1,9 @@
 package com.app.archeonotex.data
 
+import com.app.archeonotex.data.sync.ActiveUserSyncGate
+import com.app.archeonotex.data.sync.SqlDelightSyncStore
+import com.app.archeonotex.data.sync.SyncGate
+import com.app.archeonotex.data.sync.SyncStore
 import com.app.archeonotex.db.Database
 import com.app.archeonotex.domain.repository.artifact.ArtifactPhotoRepository
 import com.app.archeonotex.domain.repository.artifact.ArtifactPhotoRepositoryImpl
@@ -39,6 +43,10 @@ val appModule = module {
 
     single { ArtifactPhotoRepositoryImpl(db = get(), preferences = get()) } bind ArtifactPhotoRepository::class
     single { NotePhotoRepositoryImpl(db = get(), preferences = get()) } bind NotePhotoRepository::class
+    single<SyncStore> { SqlDelightSyncStore(db = get(), preferences = get()) }
+    single<SyncGate> { ActiveUserSyncGate(db = get(), preferences = get()) }
+
+
 
     single {
         ProjectRepositoryImpl(db = get(), preferences = get())
