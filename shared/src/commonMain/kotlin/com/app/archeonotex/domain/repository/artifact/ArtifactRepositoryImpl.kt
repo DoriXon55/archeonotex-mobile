@@ -16,7 +16,7 @@ import com.app.archeonotex.db.ArcheoNoteX
 import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.EmptyResult
 import com.app.archeonotex.domain.model.Artifact
-import com.app.archeonotex.domain.model.dtos.NewArtifact
+import com.app.archeonotex.domain.model.dtos.artifact.NewArtifact
 import com.app.archeonotex.domain.model.toDomain
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

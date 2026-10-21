@@ -1,4 +1,4 @@
-package com.app.archeonotex.domain.model.dtos
+package com.app.archeonotex.domain.model.dtos.artifact
 
 data class NewArtifactPhoto(
     val artifactId: String,

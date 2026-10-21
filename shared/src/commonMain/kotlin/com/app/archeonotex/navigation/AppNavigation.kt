@@ -27,6 +27,8 @@ import com.app.archeonotex.presentation.ui.onboarding.OnboardingScreen
 import com.app.archeonotex.presentation.ui.project.ProjectRootScreen
 import com.app.archeonotex.presentation.ui.project.create.CreateProjectRootScreen
 import com.app.archeonotex.presentation.ui.project.details.ProjectDetailsRootScreen
+import com.app.archeonotex.presentation.ui.settings.SettingsRootScreen
+import com.app.archeonotex.presentation.ui.settings.SettingsScreen
 import org.koin.compose.koinInject
 
 @Composable
@@ -180,7 +182,9 @@ fun AppNavigation() {
             }
 
 
-            composable<Route.SettingsScreen> {  }
+            composable<Route.SettingsScreen> {
+                SettingsRootScreen()
+            }
         }
     }
 }

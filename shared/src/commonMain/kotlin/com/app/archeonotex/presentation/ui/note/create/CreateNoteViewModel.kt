@@ -9,7 +9,7 @@ import archeonotex.shared.generated.resources.create_note_title_required
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.error.onError
 import com.app.archeonotex.domain.location.LocationProvider
-import com.app.archeonotex.domain.model.dtos.toNewNote
+import com.app.archeonotex.domain.model.dtos.note.toNewNote
 import com.app.archeonotex.domain.repository.note.NoteRepository
 import com.app.archeonotex.domain.speech.SpeechEvent
 import com.app.archeonotex.domain.speech.SpeechToText

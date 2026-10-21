@@ -4,7 +4,7 @@ import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.EmptyResult
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.model.ArtifactPhoto
-import com.app.archeonotex.domain.model.dtos.NewArtifactPhoto
+import com.app.archeonotex.domain.model.dtos.artifact.NewArtifactPhoto
 import kotlinx.coroutines.flow.Flow
 
 /**

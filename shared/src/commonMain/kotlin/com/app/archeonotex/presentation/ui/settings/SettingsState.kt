@@ -1,2 +1,19 @@
 package com.app.archeonotex.presentation.ui.settings
 
+import com.app.archeonotex.data.sync.SyncReport
+import kotlin.time.Instant
+
+data class SettingsState(
+    val isLoading: Boolean = true,
+    val accountName: String? = null,
+    val accountEmail: String? = null,
+    val isGoogleAccount: Boolean = false,
+    val canSync: Boolean = false,
+    val isSyncing: Boolean = false,
+    val pendingCount: Int = 0,
+    val rejectedCount: Int = 0,
+    val conflictCount: Int = 0,
+    val lastSyncAt: Instant? = null,
+    val lastReport: SyncReport? = null,
+    val lastReportAt: Instant? = null
+)

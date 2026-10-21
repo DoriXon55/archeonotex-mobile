@@ -47,9 +47,6 @@ class DashboardViewModel(
     fun onAction(action: DashboardAction) {
         when (action) {
             is DashboardAction.OnDismissReminderClick -> dismissReminder(action.reminderId)
-            DashboardAction.OnSyncClick -> {
-                // TODO: wywołanie SyncRepository, gdy powstanie
-            }
         }
     }
 

@@ -1,4 +1,4 @@
-package com.app.archeonotex.domain.model.dtos
+package com.app.archeonotex.domain.model.dtos.note
 
 data class NewNotePhoto(
     val noteId: String,

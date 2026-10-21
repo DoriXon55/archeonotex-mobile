@@ -1,6 +1,7 @@
-package com.app.archeonotex.domain.model.dtos
+package com.app.archeonotex.domain.model.dtos.reminder
 
 import com.app.archeonotex.domain.model.ReminderType
+import com.app.archeonotex.domain.model.dtos.project.trimmedOrNull
 import com.app.archeonotex.presentation.ui.reminder.create.CreateReminderState
 import kotlinx.datetime.LocalDate
 

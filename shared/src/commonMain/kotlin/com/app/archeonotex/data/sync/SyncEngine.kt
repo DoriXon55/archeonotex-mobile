@@ -17,7 +17,7 @@ sealed interface SyncReport{
     data class Done(val stats: SyncStats) : SyncReport
     data class Failed(val error: SyncError, val stats: SyncStats) : SyncReport
     data object Busy : SyncReport
-    data object Skippped : SyncReport
+    data object Skipped : SyncReport
 }
 
 
@@ -38,7 +38,7 @@ class SyncEngine(
         var stats = SyncStats()
 
         try {
-            if (!gate.canSync()) return SyncReport.Skippped
+            if (!gate.canSync()) return SyncReport.Skipped
             repeat(MAX_ROUNDS){
                 val push = push(stats, ignoreBackoff)
                 stats = push.stats

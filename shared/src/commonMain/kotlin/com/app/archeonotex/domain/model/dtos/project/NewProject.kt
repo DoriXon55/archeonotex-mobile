@@ -1,4 +1,4 @@
-package com.app.archeonotex.domain.model.dtos
+package com.app.archeonotex.domain.model.dtos.project
 
 import com.app.archeonotex.presentation.ui.project.create.CreateProjectState
 import kotlinx.datetime.LocalDate

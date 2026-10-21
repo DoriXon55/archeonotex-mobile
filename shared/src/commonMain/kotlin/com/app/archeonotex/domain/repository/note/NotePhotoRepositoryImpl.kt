@@ -17,7 +17,7 @@ import com.app.archeonotex.domain.error.EmptyResult
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.model.NotePhoto
 import com.app.archeonotex.domain.model.UploadStatus
-import com.app.archeonotex.domain.model.dtos.NewNotePhoto
+import com.app.archeonotex.domain.model.dtos.note.NewNotePhoto
 import com.app.archeonotex.domain.model.toDomain
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

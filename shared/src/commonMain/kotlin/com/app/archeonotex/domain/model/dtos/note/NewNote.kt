@@ -1,4 +1,4 @@
-package com.app.archeonotex.domain.model.dtos
+package com.app.archeonotex.domain.model.dtos.note
 
 import com.app.archeonotex.domain.model.GeoPoint
 import com.app.archeonotex.presentation.ui.note.create.CreateNoteState

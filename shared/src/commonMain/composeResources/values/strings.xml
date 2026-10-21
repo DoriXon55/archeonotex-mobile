@@ -232,4 +232,30 @@
     <string name="sync_error_unknown">Synchronization failed.</string>
 
 
+    <!-- ========================================== -->
+    <!-- SETTINGS                        -->
+    <!-- ========================================== -->
+    <string name="settings_section_account">Account</string>
+    <string name="settings_account_unnamed">Archaeologist</string>
+    <string name="settings_account_google">Signed in with Google</string>
+    <string name="settings_account_local">Local account. Your data is stored only on this phone.</string>
+
+    <string name="settings_section_sync">Synchronization</string>
+    <string name="settings_sync_pending">Changes to send</string>
+    <string name="settings_sync_last">Last synchronization</string>
+    <string name="settings_sync_never">Not synchronized yet</string>
+    <string name="settings_sync_rejected">Rejected by the server</string>
+    <string name="settings_sync_rejected_hint">Edit the record to send it again.</string>
+    <string name="settings_sync_conflicts">Conflicts</string>
+    <string name="settings_sync_conflicts_hint">The server had a newer version, so it won. Your version is kept as a copy.</string>
+    <string name="settings_sync_needs_google">Sign in with Google to synchronize. Until then your data stays safely on this phone.</string>
+    <string name="settings_sync_button">Sync now</string>
+    <string name="settings_sync_running">Synchronizing…</string>
+    <string name="settings_sync_last_attempt">Last attempt: %1$s</string>
+    <string name="settings_sync_result_up_to_date">Everything is up to date.</string>
+    <string name="settings_sync_result_done">Sent: %1$s · Received: %2$s</string>
+    <string name="settings_sync_result_busy">Synchronization is already in progress.</string>
+
+
+
 </resources>

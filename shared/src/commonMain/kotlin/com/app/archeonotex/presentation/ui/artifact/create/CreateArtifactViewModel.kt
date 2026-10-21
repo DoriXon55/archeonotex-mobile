@@ -11,8 +11,8 @@ import archeonotex.shared.generated.resources.create_artifact_number_required
 import archeonotex.shared.generated.resources.create_artifact_weight_invalid
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.location.LocationProvider
-import com.app.archeonotex.domain.model.dtos.isInvalidDecimal
-import com.app.archeonotex.domain.model.dtos.toNewArtifact
+import com.app.archeonotex.domain.model.dtos.artifact.isInvalidDecimal
+import com.app.archeonotex.domain.model.dtos.artifact.toNewArtifact
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
 import com.app.archeonotex.navigation.Route
 import com.app.archeonotex.presentation.components.SnackbarController

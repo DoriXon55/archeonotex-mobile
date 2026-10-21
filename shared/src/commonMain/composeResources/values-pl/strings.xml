@@ -234,6 +234,29 @@
     <string name="sync_error_local_storage">Nie udało się zapisać danych na urządzeniu. Sprawdź wolne miejsce.</string>
     <string name="sync_error_unknown">Synchronizacja nie powiodła się.</string>
 
+    <!-- ========================================== -->
+    <!-- SETTINGS               -->
+    <!-- ========================================== -->
+    <string name="settings_section_account">Konto</string>
+    <string name="settings_account_unnamed">Archeolog</string>
+    <string name="settings_account_google">Zalogowano przez Google</string>
+    <string name="settings_account_local">Konto lokalne. Dane są tylko na tym telefonie.</string>
+
+    <string name="settings_section_sync">Synchronizacja</string>
+    <string name="settings_sync_pending">Zmiany do wysłania</string>
+    <string name="settings_sync_last">Ostatnia synchronizacja</string>
+    <string name="settings_sync_never">Jeszcze nie synchronizowano</string>
+    <string name="settings_sync_rejected">Odrzucone przez serwer</string>
+    <string name="settings_sync_rejected_hint">Edytuj rekord, aby wysłać go ponownie.</string>
+    <string name="settings_sync_conflicts">Konflikty</string>
+    <string name="settings_sync_conflicts_hint">Serwer miał nowszą wersję i to ona wygrała. Twoja wersja została zachowana w kopii.</string>
+    <string name="settings_sync_needs_google">Zaloguj się przez Google, aby synchronizować. Do tego czasu dane są bezpieczne na tym telefonie.</string>
+    <string name="settings_sync_button">Synchronizuj teraz</string>
+    <string name="settings_sync_running">Synchronizuję…</string>
+    <string name="settings_sync_last_attempt">Ostatnia próba: %1$s</string>
+    <string name="settings_sync_result_up_to_date">Wszystko jest aktualne.</string>
+    <string name="settings_sync_result_done">Wysłano: %1$s · Pobrano: %2$s</string>
+    <string name="settings_sync_result_busy">Synchronizacja już trwa.</string>
 
 
 

@@ -15,7 +15,7 @@ import com.app.archeonotex.data.util.writeAsUser
 import com.app.archeonotex.db.ArcheoNoteX
 import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.EmptyResult
-import com.app.archeonotex.domain.model.dtos.NewNote
+import com.app.archeonotex.domain.model.dtos.note.NewNote
 import com.app.archeonotex.domain.model.Note
 import com.app.archeonotex.domain.model.toDomain
 import kotlinx.coroutines.CoroutineDispatcher
