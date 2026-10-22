@@ -4,6 +4,11 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.app.archeonotex.data.AppPreferences
 import com.app.archeonotex.db.ArcheoNoteX
+import com.app.archeonotex.db.UserEntity
+import com.app.archeonotex.domain.error.AccountError
+import com.app.archeonotex.domain.error.EmptyResult
+import com.app.archeonotex.domain.error.Result
+import com.app.archeonotex.domain.model.GoogleIdentity
 import com.app.archeonotex.domain.model.User
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -12,12 +17,17 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
+
 class UserRepositoryImpl(
-    db: ArcheoNoteX,
+    private val db: ArcheoNoteX,
     private val preferences: AppPreferences,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val clock: Clock = Clock.System
 ) : UserRepository {
 
     private val queries = db.usersQueries
@@ -42,4 +52,70 @@ class UserRepositoryImpl(
                 )
             }
     }
+
+    override suspend fun signInWithGoogle(identity: GoogleIdentity): EmptyResult<AccountError> =
+        withContext(ioDispatcher) {
+            val userId = preferences.activeUserId
+                ?: return@withContext Result.Error(AccountError.NO_ACTIVE_USER)
+            try {
+                var failure: AccountError? = null
+                db.transaction { failure = linkGoogleAccount(userId, identity) }
+                val error = failure
+                if (error == null) Result.Success(Unit) else Result.Error(error)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                Result.Error(AccountError.UNKNOWN)
+            }
+        }
+
+
+    override suspend fun signOutGoogle(): EmptyResult<AccountError> =
+        withContext(ioDispatcher) {
+            val userId = preferences.activeUserId
+                ?: return@withContext Result.Error(AccountError.NO_ACTIVE_USER)
+            try {
+                if (queries.getUserById(id = userId).executeAsOneOrNull() == null) {
+                    return@withContext Result.Error(AccountError.NO_ACTIVE_USER)
+                }
+                queries.downgradeUserToLocal(updatedAt = clock.now(), id = userId)
+                Result.Success(Unit)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                Result.Error(AccountError.UNKNOWN)
+            }
+        }
+
+
+
+    private fun linkGoogleAccount(userId: String, identity: GoogleIdentity) : AccountError? {
+        val subject = identity.subject.trim()
+        if (subject.isEmpty()) return AccountError.INVALID_TOKEN
+
+        val current: UserEntity = queries.getUserById(userId).executeAsOneOrNull() ?: return AccountError.NO_ACTIVE_USER
+        val email = identity.email?.trim()?.takeIf { it.isNotEmpty() }
+
+        if (current.provider_id != null && current.provider_id != subject) return AccountError.DIFFERENT_ACCOUNT
+
+        val ownerOfSubject = queries.getUserByProviderId(subject).executeAsOneOrNull()
+        if (ownerOfSubject != null && ownerOfSubject.id != current.id) return AccountError.ACCOUNT_IN_USE
+
+        if (email != null){
+            val ownerOfEmail = queries.getUserByEmail(email).executeAsOneOrNull()
+            if (ownerOfEmail != null && ownerOfEmail.id != current.id) return AccountError.ACCOUNT_IN_USE
+        }
+
+        queries.upgradeUserToGoogle(
+            email = email ?: current.email,
+            fullName = current.full_name?.takeIf { it.isNotBlank() } ?: identity.displayName?.trim()?.takeIf { it.isNotEmpty() },
+            providerId = subject,
+            updatedAt = clock.now(),
+            id = current.id
+        )
+        return null
+    }
+
+
+
 }

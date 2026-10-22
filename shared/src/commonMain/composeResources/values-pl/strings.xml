@@ -258,6 +258,26 @@
     <string name="settings_sync_result_done">Wysłano: %1$s · Pobrano: %2$s</string>
     <string name="settings_sync_result_busy">Synchronizacja już trwa.</string>
 
+    <!-- ========================================== -->
+    <!-- GOOGLE              -->
+    <!-- ========================================== -->
+    <string name="settings_sign_in">Zaloguj się przez Google</string>
+    <string name="settings_sign_in_running">Logowanie…</string>
+    <string name="settings_sign_out">Wyloguj</string>
+    <string name="settings_sign_out_title">Wylogować z Google?</string>
+    <string name="settings_sign_out_message">Twoje dane zostają na tym telefonie. Synchronizacja będzie wyłączona do ponownego zalogowania tym samym kontem Google.</string>
+    <string name="settings_sign_out_pending">Zmiany czekające na wysłanie (%1$s) poczekają na ponowne zalogowanie.</string>
+    <string name="settings_sign_out_confirm">Wyloguj</string>
+    <string name="settings_sign_out_cancel">Anuluj</string>
+
+    <string name="account_error_no_google_account">Nie znaleziono konta Google na tym telefonie. Dodaj konto w ustawieniach systemu i spróbuj ponownie.</string>
+    <string name="account_error_unavailable">Logowanie przez Google jest teraz niedostępne. Sprawdź połączenie z internetem i Usługi Google Play, a potem spróbuj ponownie.</string>
+    <string name="account_error_not_configured">Logowanie nie jest jeszcze skonfigurowane w tej wersji aplikacji.</string>
+    <string name="account_error_invalid_token">Google zwróciło odpowiedź, której nie da się odczytać. Spróbuj ponownie.</string>
+    <string name="account_error_different_account">Dane na tym telefonie są powiązane z innym kontem Google. Zaloguj się kontem, którego używano wcześniej.</string>
+    <string name="account_error_in_use">To konto Google jest już przypisane do innego konta w aplikacji.</string>
+    <string name="account_error_no_active_user">Nie znaleziono konta w aplikacji. Uruchom ją ponownie.</string>
+    <string name="account_error_unknown">Operacja na koncie nie powiodła się. Spróbuj ponownie.</string>
 
 
 </resources>

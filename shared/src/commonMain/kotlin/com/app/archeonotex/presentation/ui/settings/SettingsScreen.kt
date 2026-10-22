@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -26,6 +27,7 @@ import com.app.archeonotex.data.sync.SyncReport
 import com.app.archeonotex.data.sync.SyncStats
 import com.app.archeonotex.presentation.components.settings.AccountCard
 import com.app.archeonotex.presentation.components.settings.SettingsSection
+import com.app.archeonotex.presentation.components.settings.SignOutDialog
 import com.app.archeonotex.presentation.components.settings.SyncCard
 import com.app.archeonotex.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
@@ -62,8 +64,7 @@ fun SettingsScreen(
     state: SettingsState,
     onAction: (SettingsAction) -> Unit,
     modifier: Modifier = Modifier,
-)
-{
+) {
     val spacing = AppTheme.spacing
 
     Scaffold(
@@ -91,14 +92,31 @@ fun SettingsScreen(
                 )
 
                 SettingsSection(title = stringResource(Res.string.settings_section_account)) {
-                    AccountCard(state = state)
+                    AccountCard(
+                        state = state,
+                        onSignInClick = { onAction(SettingsAction.OnSignInClick) },
+                        onSignOutClick = { onAction(SettingsAction.OnSignOutClick) },
+                    )
                 }
 
+
                 SettingsSection(title = stringResource(Res.string.settings_section_sync)) {
-                    SyncCard(state = state, onSyncClick = { onAction(SettingsAction.OnSyncNowClick) })
+                    SyncCard(
+                        state = state,
+                        onSyncClick = { onAction(SettingsAction.OnSyncNowClick) })
                 }
 
                 Spacer(Modifier.height(spacing.large))
+
+
+            }
+
+            if (state.showSignOutDialog) {
+                SignOutDialog(
+                    pendingCount = state.pendingCount,
+                    onConfirm = { onAction(SettingsAction.OnSignOutConfirm) },
+                    onDismiss = { onAction(SettingsAction.OnSignOutDismiss) },
+                )
             }
         }
     }

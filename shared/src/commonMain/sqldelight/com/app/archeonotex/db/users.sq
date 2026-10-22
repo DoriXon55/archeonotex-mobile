@@ -40,3 +40,15 @@ SET email = :email,
     provider_id = :providerId,
     updated_at = :updatedAt
 WHERE id = :id;
+
+getUserByProviderId:
+SELECT * FROM UserEntity WHERE provider_id = :providerId LIMIT 1;
+
+getUserByEmail:
+SELECT * FROM UserEntity WHERE email = :email LIMIT 1;
+
+downgradeUserToLocal:
+UPDATE UserEntity
+SET provider = 'LOCAL',
+    updated_at = :updatedAt
+WHERE id = :id AND provider = 'GOOGLE';

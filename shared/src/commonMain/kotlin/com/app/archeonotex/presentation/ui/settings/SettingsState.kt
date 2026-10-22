@@ -1,6 +1,7 @@
 package com.app.archeonotex.presentation.ui.settings
 
 import com.app.archeonotex.data.sync.SyncReport
+import com.app.archeonotex.domain.error.AccountError
 import kotlin.time.Instant
 
 data class SettingsState(
@@ -8,6 +9,9 @@ data class SettingsState(
     val accountName: String? = null,
     val accountEmail: String? = null,
     val isGoogleAccount: Boolean = false,
+    val isSigningIn: Boolean = false,
+    val accountProblem: AccountError? = null,
+    val showSignOutDialog: Boolean = false,
     val canSync: Boolean = false,
     val isSyncing: Boolean = false,
     val pendingCount: Int = 0,
@@ -15,5 +19,5 @@ data class SettingsState(
     val conflictCount: Int = 0,
     val lastSyncAt: Instant? = null,
     val lastReport: SyncReport? = null,
-    val lastReportAt: Instant? = null
+    val lastReportAt: Instant? = null,
 )
