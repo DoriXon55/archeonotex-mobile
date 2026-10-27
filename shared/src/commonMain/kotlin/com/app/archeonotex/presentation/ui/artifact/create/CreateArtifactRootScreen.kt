@@ -17,7 +17,7 @@ fun CreateArtifactRootScreen(
     {
         viewModel.events.collect {
                 event -> when(event){
-            CreateArtifactEvent.Saved -> onNavigateBack()
+            CreateArtifactEvent.Saved, CreateArtifactEvent.Close -> onNavigateBack()
         }
         }
     }

@@ -70,6 +70,8 @@
     <string name="create_project_report_deadline">Termin sprawozdania</string>
     <string name="create_project_expires_before_issued">Data ważności nie może być wcześniejsza niż data wydania.</string>
     <string name="create_project_save">Utwórz projekt</string>
+    <string name="edit_project_title">Edytuj projekt</string>
+    <string name="edit_project_save">Zapisz zmiany</string>
 
     <!-- ========================================== -->
     <!-- CREATE NOTE                                -->
@@ -190,7 +192,9 @@
     <string name="create_reminder_title_required">Podaj tytuł przypomnienia</string>
     <string name="create_reminder_date_required">Wybierz datę przypomnienia</string>
     <string name="create_reminder_save">Zapisz</string>
-
+    <string name="create_reminder_system_not_editable">To przypomnienie wynika z daty w projekcie. Zmień ją w edycji projektu.</string>
+    <string name="reminder_delete_title">Usunąć przypomnienie?</string>
+    <string name="reminder_delete_message">Przypomnienie zostanie usunięte.</string>
 
 
     <!-- ========================================== -->
@@ -201,6 +205,8 @@
     <string name="note_details_location">Lokalizacja</string>
     <string name="note_details_delete_title">Usunąć notatkę?</string>
     <string name="note_details_delete_message">Notatka zostanie usunięta.</string>
+    <string name="note_details_altitude">%1$s m n.p.m.</string>
+
 
     <!-- ========================================== -->
     <!-- ARTIFACT SCREEN                                -->

@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
@@ -19,6 +20,7 @@ import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
@@ -32,7 +34,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.common_back
+import archeonotex.shared.generated.resources.common_cancel
 import archeonotex.shared.generated.resources.common_more_options
+import archeonotex.shared.generated.resources.project_details_delete_confirm
+import archeonotex.shared.generated.resources.project_details_delete_message
+import archeonotex.shared.generated.resources.project_details_delete_title
 import archeonotex.shared.generated.resources.project_details_fab_add_artifact
 import archeonotex.shared.generated.resources.project_details_fab_add_note
 import archeonotex.shared.generated.resources.project_details_fab_add_reminder
@@ -153,6 +159,16 @@ fun ProjectDetailsScreen(
 
     var selectedTab by rememberSaveable { mutableStateOf(ProjectTab.OVERVIEW) }
     var expanded by remember { mutableStateOf(false) }
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+
+
+    val editReminder: (String) -> Unit = {reminderId ->
+        val type = state.reminders.firstOrNull {
+            it.id.toString() == reminderId
+        }?.type
+        if (type == null || type == ReminderType.CUSTOM) onEditReminder(reminderId)
+        else onEditProject()
+    }
 
 
     Scaffold(
@@ -204,12 +220,19 @@ fun ProjectDetailsScreen(
                         DropdownMenuItem(
                             text = {Text(stringResource(Res.string.project_details_menu_edit))},
                             leadingIcon = {Icon(Icons.Outlined.Edit, contentDescription = null)},
-                            onClick = {onEditProject}
+                            onClick = {
+                                expanded = false
+                                onEditProject()
+                            }
                         )
+
                         DropdownMenuItem(
                             text = {Text(stringResource(Res.string.project_details_menu_delete))},
                             leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
-                            onClick = { ProjectDetailsAction.OnDeleteConfirm }
+                            onClick = {
+                                expanded = false
+                                showDeleteDialog = true
+                            }
                         )
                     }
                 }
@@ -273,6 +296,31 @@ fun ProjectDetailsScreen(
 
 
 
+    }
+
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text(stringResource(Res.string.project_details_delete_title)) },
+            text = { Text(stringResource(Res.string.project_details_delete_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteDialog = false
+                    onAction(ProjectDetailsAction.OnDeleteConfirm)
+                }) {
+                    Text(
+                        text = stringResource(Res.string.project_details_delete_confirm),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text(stringResource(Res.string.common_cancel))
+                }
+            },
+        )
     }
 }
 @Composable

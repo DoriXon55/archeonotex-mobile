@@ -9,15 +9,15 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun CreateProjectRootScreen(
-   onNavigateBack: () -> Unit,
-   viewModel: CreateProjectViewModel = koinViewModel()
+    onNavigateBack: () -> Unit,
+    viewModel: CreateProjectViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     ObserveAsEvents(viewModel.events) {
-        event -> when(event){
-            CreateProjectEvent.Saved -> onNavigateBack()
-        }
+            event -> when(event){
+        CreateProjectEvent.Saved, CreateProjectEvent.Close -> onNavigateBack()
+    }
     }
 
     CreateProjectScreen(

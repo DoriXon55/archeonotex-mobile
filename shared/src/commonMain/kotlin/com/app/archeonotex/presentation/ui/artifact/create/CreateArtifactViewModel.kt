@@ -9,8 +9,10 @@ import archeonotex.shared.generated.resources.create_artifact_depth_invalid
 import archeonotex.shared.generated.resources.create_artifact_name_required
 import archeonotex.shared.generated.resources.create_artifact_number_required
 import archeonotex.shared.generated.resources.create_artifact_weight_invalid
+import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.location.LocationProvider
+import com.app.archeonotex.domain.model.Artifact
 import com.app.archeonotex.domain.model.dtos.artifact.isInvalidDecimal
 import com.app.archeonotex.domain.model.dtos.artifact.toNewArtifact
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,6 +36,8 @@ import kotlinx.datetime.toLocalDateTime
 
 sealed interface CreateArtifactEvent {
     data object Saved : CreateArtifactEvent
+
+    data object Close : CreateArtifactEvent
 }
 
 class CreateArtifactViewModel(
@@ -42,13 +47,27 @@ class CreateArtifactViewModel(
     private val snackbar: SnackbarController,
 ) : ViewModel() {
 
-    private val projectId = savedStateHandle.toRoute<Route.CreateArtifactScreen>().projectId
+    private val route = savedStateHandle.toRoute<Route.CreateArtifactScreen>()
+    private val projectId = route.projectId
 
-    private val _state = MutableStateFlow(CreateArtifactState())
+    private val editedArtifactId = route.artifactId
+
+    private var editedArtifact: Artifact? = null
+
+    private val _state = MutableStateFlow(
+        CreateArtifactState(
+            isEditMode = editedArtifactId != null,
+            isLoading = editedArtifactId != null,
+        )
+    )
     val state: StateFlow<CreateArtifactState> = _state.asStateFlow()
 
     private val _events = Channel<CreateArtifactEvent>(Channel.BUFFERED)
     val events: Flow<CreateArtifactEvent> = _events.receiveAsFlow()
+
+    init {
+        editedArtifactId?.let(::loadArtifact)
+    }
 
     fun onAction(action: CreateArtifactAction) {
         when (action) {
@@ -94,7 +113,7 @@ class CreateArtifactViewModel(
 
     private fun save() {
         val current = _state.value
-        if (current.isSaving) return
+        if (current.isSaving || current.isLoading) return
 
         val numberError = Res.string.create_artifact_number_required
             .takeIf { current.number.isBlank() }
@@ -119,12 +138,31 @@ class CreateArtifactViewModel(
 
         _state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            val result = artifactRepository.createArtifact(current.toNewArtifact(projectId))
+            val artifact = editedArtifact
+            val result = if (artifact != null) {
+                artifactRepository.updateArtifact(current.applyTo(artifact))
+            } else {
+                artifactRepository.createArtifact(current.toNewArtifact(projectId))
+            }
             _state.update { it.copy(isSaving = false) }
             when (result) {
                 is Result.Success -> _events.send(CreateArtifactEvent.Saved)
                 is Result.Error -> snackbar.showError(result.error)
             }
+        }
+    }
+
+    private fun loadArtifact(id: String) {
+        viewModelScope.launch {
+            // first(): jeden odczyt wystarczy, późniejsze zmiany w bazie nie nadpisują tego, co wpisuje użytkownik.
+            val artifact = artifactRepository.getArtifactById(id).first()
+            if (artifact == null) {
+                snackbar.showError(DataError.Local.NOT_FOUND)
+                _events.send(CreateArtifactEvent.Close)
+                return@launch
+            }
+            editedArtifact = artifact
+            _state.update { artifact.toFormState(it) }
         }
     }
 

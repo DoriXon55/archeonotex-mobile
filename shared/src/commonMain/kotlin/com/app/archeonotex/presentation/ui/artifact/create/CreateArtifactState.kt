@@ -22,4 +22,6 @@ data class CreateArtifactState(
     val weightError: StringResource? = null,
     val depthError: StringResource? = null,
     val isSaving: Boolean = false,
+    val isEditMode: Boolean = false,
+    val isLoading: Boolean = false,
 )

@@ -1,6 +1,7 @@
 package com.app.archeonotex.presentation.ui.note.create
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -31,6 +34,7 @@ import archeonotex.shared.generated.resources.create_note_field_title
 import archeonotex.shared.generated.resources.create_note_recorded_at
 import archeonotex.shared.generated.resources.create_note_save
 import archeonotex.shared.generated.resources.create_note_title
+import archeonotex.shared.generated.resources.edit_note_title
 import com.app.archeonotex.presentation.components.DictationButton
 import com.app.archeonotex.presentation.components.forms.ArcheoDateField
 import com.app.archeonotex.presentation.components.forms.ArcheoTextField
@@ -74,7 +78,13 @@ fun CreateNoteScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = {Text(text = stringResource(Res.string.create_note_title))},
+                title = {
+                    Text(
+                        text = stringResource(
+                            if (state.isEditMode) Res.string.edit_note_title else Res.string.create_note_title
+                        )
+                    )
+                },
                 navigationIcon = { IconButton(onClick = onBackClick){
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -87,7 +97,12 @@ fun CreateNoteScreen(
             )
         }
     ) { innerPadding ->
-        Column(
+        if (state.isLoading) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                contentAlignment = Alignment.Center,
+            ) { CircularProgressIndicator() }
+        } else Column(
             modifier = Modifier.fillMaxSize()
                 .padding(innerPadding)
                 .imePadding()
@@ -152,4 +167,3 @@ fun CreateNoteScreen(
     }
 
 }
-

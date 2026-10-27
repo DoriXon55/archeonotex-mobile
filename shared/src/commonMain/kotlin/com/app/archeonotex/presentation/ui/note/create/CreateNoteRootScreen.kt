@@ -30,9 +30,9 @@ fun CreateNoteRootScreen(
     LaunchedEffect(Unit)
     {
         viewModel.events.collect {
-            event -> when(event){
-                CreateNoteEvent.Saved -> onNavigateBack()
-            }
+                event -> when(event){
+            CreateNoteEvent.Saved, CreateNoteEvent.Close -> onNavigateBack()
+        }
         }
     }
 

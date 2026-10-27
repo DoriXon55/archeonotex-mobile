@@ -59,6 +59,15 @@ WHERE id = :id
   AND user_id = :userId
   AND deleted_at IS NULL;
 
+getProjectReminderByType:
+SELECT * FROM RemindersEntity
+WHERE project_id = :projectId
+  AND user_id = :userId
+  AND type = :type
+  AND deleted_at IS NULL
+ORDER BY created_at ASC
+LIMIT 1;
+
 
 insertReminder:
 INSERT INTO RemindersEntity (

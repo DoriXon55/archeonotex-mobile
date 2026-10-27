@@ -3,6 +3,9 @@ package com.app.archeonotex.domain.repository.project
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
+import archeonotex.shared.generated.resources.Res
+import archeonotex.shared.generated.resources.reminder_type_permit_expiry
+import archeonotex.shared.generated.resources.reminder_type_report_deadline
 import com.app.archeonotex.data.AppPreferences
 import com.app.archeonotex.data.sync.OutboxRecorder
 import com.app.archeonotex.data.sync.SyncEntityType
@@ -23,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 
 class ProjectRepositoryImpl(
@@ -31,7 +35,13 @@ class ProjectRepositoryImpl(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val outbox: OutboxRecorder = OutboxRecorder(db.sync_outboxQueries),
     private val clock: Clock = Clock.System,
-    ) : ProjectRepository {
+    private val deadlineTitles: suspend () -> DeadlineTitles = {
+        DeadlineTitles(
+            permitExpiry = getString(Res.string.reminder_type_permit_expiry),
+            reportDeadline = getString(Res.string.reminder_type_report_deadline),
+        )
+    },
+) : ProjectRepository {
 
     private val queries = db.projectQueries
 
@@ -75,9 +85,12 @@ class ProjectRepositoryImpl(
 
 
 
-    override suspend fun createProject(newProject: NewProject): EmptyResult<DataError.Local> =
-        db.writeAsUser(preferences, ioDispatcher) { userId ->
+    override suspend fun createProject(newProject: NewProject): EmptyResult<DataError.Local> {
+        // getString jest suspend, a blok transakcji nie, więc tytuły bierzemy przed nią.
+        val titles = deadlineTitles()
+        return db.writeAsUser(preferences, ioDispatcher) { userId ->
             val id = newEntityId()
+            val now = clock.now()
             queries.insertProject(
                 id = id,
                 userId = userId,
@@ -91,14 +104,26 @@ class ProjectRepositoryImpl(
                 latitude = newProject.latitude,
                 longitude = newProject.longitude,
                 locationName = newProject.locationName,
-                now = clock.now(),
+                now = now,
             )
             outbox.record(SyncEntityType.PROJECT, id, SyncOperation.CREATE)
+            db.syncDeadlineReminders(
+                userId = userId,
+                projectId = id,
+                permitExpiresAt = newProject.permitExpiresAt,
+                reportDeadlineAt = newProject.reportDeadlineAt,
+                titles = titles,
+                now = now,
+                outbox = outbox,
+            )
         }
+    }
 
-    override suspend fun updateProject(project: Project): EmptyResult<DataError.Local> =
-        db.writeAsUser(preferences, ioDispatcher) { userId ->
+    override suspend fun updateProject(project: Project): EmptyResult<DataError.Local> {
+        val titles = deadlineTitles()
+        return db.writeAsUser(preferences, ioDispatcher) { userId ->
             val id = project.id.toString()
+            val now = clock.now()
             queries.getProjectById(userId = userId, id = id).executeAsOneOrNull() ?: notFound()
             queries.updateProject(
                 id = id,
@@ -114,10 +139,20 @@ class ProjectRepositoryImpl(
                 longitude = project.longitude,
                 locationName = project.locationName,
                 isArchived = project.isArchived,
-                updatedAt = clock.now(),
+                updatedAt = now,
             )
             outbox.record(SyncEntityType.PROJECT, id, SyncOperation.UPDATE)
+            db.syncDeadlineReminders(
+                userId = userId,
+                projectId = id,
+                permitExpiresAt = project.permitExpiresAt,
+                reportDeadlineAt = project.reportDeadlineAt,
+                titles = titles,
+                now = now,
+                outbox = outbox,
+            )
         }
+    }
 
     override suspend fun deleteProject(id: String): EmptyResult<DataError.Local> =
         db.writeAsUser(preferences, ioDispatcher) { userId ->

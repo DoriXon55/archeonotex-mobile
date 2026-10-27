@@ -14,5 +14,7 @@ data class CreateNoteState(
     val isSpeechAvailable: Boolean = false,
     val isListening: Boolean = false,
     val titleError: StringResource? = null,
-    val isSaving: Boolean = false
+    val isSaving: Boolean = false,
+    val isEditMode: Boolean = false,
+    val isLoading: Boolean = false,
 )

@@ -1,6 +1,7 @@
 package com.app.archeonotex.presentation.ui.artifact.create
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -41,6 +44,7 @@ import archeonotex.shared.generated.resources.create_artifact_number_required
 import archeonotex.shared.generated.resources.create_artifact_recorded_at
 import archeonotex.shared.generated.resources.create_artifact_save
 import archeonotex.shared.generated.resources.create_artifact_title
+import archeonotex.shared.generated.resources.edit_artifact_title
 import com.app.archeonotex.domain.model.GeoPoint
 import com.app.archeonotex.presentation.components.forms.ArcheoDateField
 import com.app.archeonotex.presentation.components.forms.ArcheoTextField
@@ -65,7 +69,13 @@ fun CreateArtifactScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(text = stringResource(Res.string.create_artifact_title)) },
+                title = {
+                    Text(
+                        text = stringResource(
+                            if (state.isEditMode) Res.string.edit_artifact_title else Res.string.create_artifact_title
+                        )
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
@@ -80,7 +90,12 @@ fun CreateArtifactScreen(
             )
         },
     ) { innerPadding ->
-        Column(
+        if (state.isLoading) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                contentAlignment = Alignment.Center,
+            ) { CircularProgressIndicator() }
+        } else Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)

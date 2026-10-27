@@ -14,6 +14,7 @@ data class CreateProjectState(
     val reportDeadlineAt: LocalDate? = null,
     val nameError: StringResource? = null,
     val permitExpiresError: StringResource? = null,
-    val isSaving: Boolean = false
-
+    val isSaving: Boolean = false,
+    val isEditMode: Boolean = false,
+    val isLoading: Boolean = false,
 )

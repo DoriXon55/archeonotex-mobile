@@ -69,6 +69,8 @@
     <string name="create_project_report_deadline">Report deadline</string>
     <string name="create_project_expires_before_issued">The expiry date can't be earlier than the issue date.</string>
     <string name="create_project_save">Create project</string>
+    <string name="edit_project_title">Edit project</string>
+    <string name="edit_project_save">Save changes</string>
 
     <!-- ========================================== -->
     <!-- CREATE NOTE                                -->
@@ -189,6 +191,9 @@
     <string name="create_reminder_title_required">Enter a reminder title</string>
     <string name="create_reminder_date_required">Pick a reminder date</string>
     <string name="create_reminder_save">Save</string>
+    <string name="create_reminder_system_not_editable">This reminder comes from a project date. Change it by editing the project.</string>
+    <string name="reminder_delete_title">Delete reminder?</string>
+    <string name="reminder_delete_message">The reminder will be deleted.</string>
 
     <!-- ========================================== -->
     <!-- NOTE SCREEN                                -->
@@ -198,6 +203,7 @@
     <string name="note_details_location">Location</string>
     <string name="note_details_delete_title">Delete note?</string>
     <string name="note_details_delete_message">The note will be deleted.</string>
+    <string name="note_details_altitude">%1$s m n.p.m.</string>
 
     <!-- ========================================== -->
     <!-- ARTIFACT SCREEN                            -->

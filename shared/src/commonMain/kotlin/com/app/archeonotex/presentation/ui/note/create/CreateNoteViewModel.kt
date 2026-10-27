@@ -6,9 +6,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.create_note_title_required
+import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.Result
-import com.app.archeonotex.domain.error.onError
 import com.app.archeonotex.domain.location.LocationProvider
+import com.app.archeonotex.domain.model.Note
 import com.app.archeonotex.domain.model.dtos.note.toNewNote
 import com.app.archeonotex.domain.repository.note.NoteRepository
 import com.app.archeonotex.domain.speech.SpeechEvent
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,6 +35,9 @@ import kotlinx.datetime.toLocalDateTime
 
 sealed interface CreateNoteEvent{
     data object Saved : CreateNoteEvent
+
+    // Edytowanej notatki nie ma w bazie (np. została usunięta) - zamykamy formularz.
+    data object Close : CreateNoteEvent
 }
 
 
@@ -44,10 +49,17 @@ class CreateNoteViewModel(
     private val speechToText: SpeechToText
 ) : ViewModel() {
 
-    private val projectId = savedStateHandle.toRoute<Route.CreateNoteScreen>().projectId
+    private val route = savedStateHandle.toRoute<Route.CreateNoteScreen>()
+    private val projectId = route.projectId
+
+    private val editedNoteId = route.noteId
+
+    private var editedNote: Note? = null
 
     private val _state = MutableStateFlow(CreateNoteState(
-        isSpeechAvailable = speechToText.isAvailable()
+        isSpeechAvailable = speechToText.isAvailable(),
+        isEditMode = editedNoteId != null,
+        isLoading = editedNoteId != null,
     ))
     val state: StateFlow<CreateNoteState> = _state.asStateFlow()
 
@@ -57,6 +69,10 @@ class CreateNoteViewModel(
 
     private var listenJob: Job? = null
     private var contentBeforeDictation = ""
+
+    init {
+        editedNoteId?.let(::loadNote)
+    }
 
 
     fun onAction(action: CreateNoteAction)
@@ -84,7 +100,7 @@ class CreateNoteViewModel(
     private fun save() {
         stopDictation()
         val current = _state.value
-        if (current.isSaving) return
+        if (current.isSaving || current.isLoading) return
 
         val titleError = Res.string.create_note_title_required
             .takeIf { current.title.isBlank() }
@@ -97,12 +113,30 @@ class CreateNoteViewModel(
 
         _state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            val result = noteRepository.createNote(current.toNewNote( projectId))
-            _state.update { it.copy(isSaving = false) }
-            result.onError { error -> snackbar.showError(error) }
-            if (result is Result.Success) {
-                _events.send(CreateNoteEvent.Saved)
+            val note = editedNote
+            val result = if (note != null) {
+                noteRepository.updateNote(current.applyTo(note))
+            } else {
+                noteRepository.createNote(current.toNewNote(projectId))
             }
+            _state.update { it.copy(isSaving = false) }
+            when (result) {
+                is Result.Success -> _events.send(CreateNoteEvent.Saved)
+                is Result.Error -> snackbar.showError(result.error)
+            }
+        }
+    }
+
+    private fun loadNote(id: String) {
+        viewModelScope.launch {
+            val note = noteRepository.getNoteById(id).first()
+            if (note == null) {
+                snackbar.showError(DataError.Local.NOT_FOUND)
+                _events.send(CreateNoteEvent.Close)
+                return@launch
+            }
+            editedNote = note
+            _state.update { note.toFormState(it) }
         }
     }
 
@@ -117,8 +151,8 @@ class CreateNoteViewModel(
                     snackbar.showError(result.error)
                 }
             }
-            }
         }
+    }
     private fun toggleDictation(){
         if (listenJob?.isCompleted == false){
             stopDictation()
@@ -130,7 +164,7 @@ class CreateNoteViewModel(
         listenJob = viewModelScope.launch {
             try {
                 speechToText.listen().collect {
-                    event ->
+                        event ->
                     when(event){
                         SpeechEvent.Listening -> Unit
                         is SpeechEvent.Failed -> snackbar.showError(event.error)
@@ -159,7 +193,4 @@ class CreateNoteViewModel(
 
 
 
-    }
-
-
-
+}
