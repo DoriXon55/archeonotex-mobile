@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.app.archeonotex.presentation.util.AppPermission
+import com.app.archeonotex.presentation.util.rememberPermissionRequester
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -12,6 +14,13 @@ fun CreateArtifactRootScreen(
     viewModel: CreateArtifactViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    val requestLocationPermission = rememberPermissionRequester(AppPermission.FINE_LOCATION) {
+        viewModel.onAction(CreateArtifactAction.OnAddLocationClick)
+    }
+    val requestMicPermission = rememberPermissionRequester(AppPermission.RECORD_AUDIO) {
+        viewModel.onAction(CreateArtifactAction.OnMicClick)
+    }
 
     LaunchedEffect(Unit)
     {
@@ -22,6 +31,16 @@ fun CreateArtifactRootScreen(
         }
     }
 
-    CreateArtifactScreen(state = state, onAction = viewModel::onAction, onBackClick = onNavigateBack)
+    CreateArtifactScreen(
+        state = state,
+        onAction = { action ->
+            when (action) {
+                CreateArtifactAction.OnAddLocationClick -> requestLocationPermission()
+                CreateArtifactAction.OnMicClick -> requestMicPermission()
+                else -> viewModel.onAction(action)
+            }
+        },
+        onBackClick = onNavigateBack,
+    )
 
 }

@@ -46,6 +46,7 @@ import archeonotex.shared.generated.resources.create_artifact_save
 import archeonotex.shared.generated.resources.create_artifact_title
 import archeonotex.shared.generated.resources.edit_artifact_title
 import com.app.archeonotex.domain.model.GeoPoint
+import com.app.archeonotex.presentation.components.DictationButton
 import com.app.archeonotex.presentation.components.forms.ArcheoDateField
 import com.app.archeonotex.presentation.components.forms.ArcheoTextField
 import com.app.archeonotex.presentation.components.forms.LocationField
@@ -135,6 +136,14 @@ fun CreateArtifactScreen(
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Default,
                 ),
+                trailingIcon = if (state.isSpeechAvailable) {
+                    {
+                        DictationButton(
+                            isListening = state.isListening,
+                            onClick = { onAction(CreateArtifactAction.OnMicClick) },
+                        )
+                    }
+                } else null,
                 modifier = Modifier.fillMaxWidth(),
             )
 

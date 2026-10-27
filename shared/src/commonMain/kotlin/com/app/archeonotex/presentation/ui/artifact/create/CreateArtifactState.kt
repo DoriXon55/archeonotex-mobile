@@ -17,6 +17,8 @@ data class CreateArtifactState(
     val recordedAt: Instant = Clock.System.now(),
     val location: GeoPoint? = null,
     val isLocating: Boolean = false,
+    val isSpeechAvailable: Boolean = false,
+    val isListening: Boolean = false,
     val numberError: StringResource? = null,
     val nameError: StringResource? = null,
     val weightError: StringResource? = null,

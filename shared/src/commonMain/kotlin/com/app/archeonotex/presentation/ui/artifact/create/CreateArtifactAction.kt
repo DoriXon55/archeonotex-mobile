@@ -14,5 +14,6 @@ sealed interface CreateArtifactAction{
     data class OnRecordedDateChange(val date: LocalDate) : CreateArtifactAction
     data object OnAddLocationClick : CreateArtifactAction
     data object OnRemoveLocationClick : CreateArtifactAction
+    data object OnMicClick : CreateArtifactAction
     data object OnSaveClick : CreateArtifactAction
 }

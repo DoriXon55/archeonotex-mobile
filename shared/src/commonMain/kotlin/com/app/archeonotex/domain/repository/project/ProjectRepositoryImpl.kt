@@ -12,6 +12,7 @@ import com.app.archeonotex.data.sync.SyncEntityType
 import com.app.archeonotex.data.sync.SyncOperation
 import com.app.archeonotex.data.util.newEntityId
 import com.app.archeonotex.data.util.notFound
+import com.app.archeonotex.data.util.softDeleteProjectChildren
 import com.app.archeonotex.data.util.withUserFlow
 import com.app.archeonotex.data.util.withUserFlowList
 import com.app.archeonotex.data.util.writeAsUser
@@ -86,7 +87,6 @@ class ProjectRepositoryImpl(
 
 
     override suspend fun createProject(newProject: NewProject): EmptyResult<DataError.Local> {
-        // getString jest suspend, a blok transakcji nie, więc tytuły bierzemy przed nią.
         val titles = deadlineTitles()
         return db.writeAsUser(preferences, ioDispatcher) { userId ->
             val id = newEntityId()
@@ -160,6 +160,7 @@ class ProjectRepositoryImpl(
             val now = clock.now()
             queries.softDeleteProject(deletedAt = now, updatedAt = now, id = id, userId = userId)
             outbox.record(SyncEntityType.PROJECT, id, SyncOperation.DELETE)
+            db.softDeleteProjectChildren(userId = userId, projectId = id, now = now, outbox = outbox)
         }
 
 
