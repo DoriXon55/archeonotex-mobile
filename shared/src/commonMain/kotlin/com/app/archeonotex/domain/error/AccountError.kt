@@ -7,19 +7,36 @@ import archeonotex.shared.generated.resources.account_error_invalid_token
 import archeonotex.shared.generated.resources.account_error_no_active_user
 import archeonotex.shared.generated.resources.account_error_no_google_account
 import archeonotex.shared.generated.resources.account_error_not_configured
+import archeonotex.shared.generated.resources.account_error_server
+import archeonotex.shared.generated.resources.account_error_server_rejected
+import archeonotex.shared.generated.resources.account_error_server_unreachable
 import archeonotex.shared.generated.resources.account_error_unavailable
 import archeonotex.shared.generated.resources.account_error_unknown
 import org.jetbrains.compose.resources.StringResource
 
+
 enum class AccountError : Error {
     NO_GOOGLE_ACCOUNT,
+
     UNAVAILABLE,
+
     NOT_CONFIGURED,
+
     INVALID_TOKEN,
+
     DIFFERENT_ACCOUNT,
+
     ACCOUNT_IN_USE,
+
     NO_ACTIVE_USER,
-    UNKNOWN
+
+    SERVER_UNREACHABLE,
+
+    SERVER_REJECTED,
+
+    SERVER_ERROR,
+
+    UNKNOWN,
 }
 
 fun AccountError.toUiText(): StringResource {
@@ -31,6 +48,9 @@ fun AccountError.toUiText(): StringResource {
         AccountError.DIFFERENT_ACCOUNT -> Res.string.account_error_different_account
         AccountError.ACCOUNT_IN_USE -> Res.string.account_error_in_use
         AccountError.NO_ACTIVE_USER -> Res.string.account_error_no_active_user
+        AccountError.SERVER_UNREACHABLE -> Res.string.account_error_server_unreachable
+        AccountError.SERVER_REJECTED -> Res.string.account_error_server_rejected
+        AccountError.SERVER_ERROR -> Res.string.account_error_server
         AccountError.UNKNOWN -> Res.string.account_error_unknown
     }
 }

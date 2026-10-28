@@ -248,6 +248,10 @@
     <string name="settings_account_google">Zalogowano przez Google</string>
     <string name="settings_account_local">Konto lokalne. Dane są tylko na tym telefonie.</string>
 
+    <string name="settings_account_session_expired">Sesja wygasła. Zaloguj się ponownie, aby synchronizować.</string>
+    <string name="account_error_server_unreachable">Nie udało się połączyć z serwerem. Sprawdź internet i spróbuj ponownie.</string>
+    <string name="account_error_server_rejected">Serwer nie przyjął logowania Google. Spróbuj ponownie, a jeśli to się powtarza, sprawdź konfigurację logowania.</string>
+    <string name="account_error_server">Błąd serwera podczas logowania. Spróbuj ponownie później.</string>
     <string name="settings_section_sync">Synchronizacja</string>
     <string name="settings_sync_pending">Zmiany do wysłania</string>
     <string name="settings_sync_last">Ostatnia synchronizacja</string>
@@ -284,6 +288,22 @@
     <string name="account_error_in_use">To konto Google jest już przypisane do innego konta w aplikacji.</string>
     <string name="account_error_no_active_user">Nie znaleziono konta w aplikacji. Uruchom ją ponownie.</string>
     <string name="account_error_unknown">Operacja na koncie nie powiodła się. Spróbuj ponownie.</string>
+
+
+    <string name="report_generate">Wygeneruj sprawozdanie</string>
+    <string name="report_status_generating">Generowanie…</string>
+    <string name="report_status_failed">Nie udało się wygenerować</string>
+    <string name="report_generated_at">Utworzono %1$s</string>
+    <string name="report_open">Otwórz</string>
+    <string name="report_share">Udostępnij</string>
+    <string name="report_hint">Plik .docx otworzysz w Wordzie albo Dokumentach Google. Uzupełnij tam pola zaznaczone na żółto, a PDF zapisz z edytora.</string>
+    <string name="report_generating_message">Sprawozdanie się generuje. Przy wielu zdjęciach może to chwilę potrwać.</string>
+    <string name="report_failed_message">Nie udało się wygenerować sprawozdania. Usuń je i wygeneruj ponownie w zakładce Sprawozdania.</string>
+    <string name="report_not_found">Nie znaleziono sprawozdania</string>
+    <string name="report_delete_title">Usunąć sprawozdanie?</string>
+    <string name="report_delete_message">Plik sprawozdania zostanie usunięty z telefonu. Dane projektu zostają.</string>
+    <string name="report_error_no_app">Brak aplikacji do otwierania plików Word. Zainstaluj Worda albo Dokumenty Google.</string>
+    <string name="report_error_file_missing">Nie znaleziono pliku sprawozdania. Wygeneruj je ponownie.</string>
 
 
 </resources>

@@ -28,6 +28,7 @@ import com.app.archeonotex.presentation.ui.project.ProjectRootScreen
 import com.app.archeonotex.presentation.ui.project.create.CreateProjectRootScreen
 import com.app.archeonotex.presentation.ui.project.details.ProjectDetailsRootScreen
 import com.app.archeonotex.presentation.ui.reminder.create.CreateReminderRootScreen
+import com.app.archeonotex.presentation.ui.report.ReportRootScreen
 import com.app.archeonotex.presentation.ui.settings.SettingsRootScreen
 import com.app.archeonotex.presentation.ui.settings.SettingsScreen
 import org.koin.compose.koinInject
@@ -95,7 +96,7 @@ fun AppNavigation() {
             composable<Route.ProjectScreen> {
                 ProjectRootScreen(
                     onNavigateToProjectDetailsScreen = {
-                        projectId -> navController.navigate(Route.ProjectDetailsScreen(projectId = projectId))
+                            projectId -> navController.navigate(Route.ProjectDetailsScreen(projectId = projectId))
                     },
                     onNavigateToCreateProject = {navController.navigate(Route.CreateProjectScreen())},
                 )
@@ -140,6 +141,9 @@ fun AppNavigation() {
                             )
                         )
                     },
+                    onNavigateToReportScreen = { reportId ->
+                        navController.navigate(Route.ReportScreen(reportId))
+                    },
                     onNavigateBack = {navController.popBackStack()},
                 )
             }
@@ -182,6 +186,12 @@ fun AppNavigation() {
                             Route.CreateArtifactScreen(artifactId = artifactId, projectId = projectId)
                         )
                     },
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable<Route.ReportScreen> {
+                ReportRootScreen(
                     onNavigateBack = { navController.popBackStack() }
                 )
             }

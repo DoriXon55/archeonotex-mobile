@@ -50,6 +50,7 @@ kotlin {
             implementation(libs.androidx.credentials)
             implementation(libs.credentials.play.services.auth)
             implementation(libs.googleid)
+            implementation(libs.ktor.client.okhttp)
 
         }
         commonMain.dependencies {
@@ -71,6 +72,7 @@ kotlin {
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.material.icons.extended)
+            implementation(libs.ktor.client.core)
         }
 
         commonTest.dependencies {
@@ -79,8 +81,10 @@ kotlin {
 
         iosMain.dependencies {
             implementation(libs.sqldelight.native.driver)
+            implementation(libs.ktor.client.darwin)
         }
     }
+
 
     sqldelight{
         databases{

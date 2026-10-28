@@ -48,6 +48,7 @@ class SettingsViewModel (
             accountName = user.fullName?.takeIf { it.isNotBlank() },
             accountEmail = user.email?.takeIf { it.isNotBlank() },
             isGoogleAccount = user.provider == PROVIDER_GOOGLE,
+            sessionExpired = user.provider == PROVIDER_GOOGLE && !overview.canSync,
             isSigningIn = account.isSigningIn,
             accountProblem = account.problem,
             showSignOutDialog = account.showSignOutDialog,
@@ -60,7 +61,7 @@ class SettingsViewModel (
             lastReport = run.lastReport,
             lastReportAt = run.finishedAt,
 
-        )
+            )
 
     }.catch {
         snackbar.showError(DataError.Local.UNKNOWN)

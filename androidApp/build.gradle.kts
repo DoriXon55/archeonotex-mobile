@@ -14,6 +14,7 @@ kotlin {
     }
 }
 dependencies {
+    implementation(libs.androidx.exifinterface)
     implementation(projects.shared)
 
     implementation(libs.androidx.activity.compose)

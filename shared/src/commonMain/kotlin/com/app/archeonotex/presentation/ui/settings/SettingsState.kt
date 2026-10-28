@@ -9,6 +9,7 @@ data class SettingsState(
     val accountName: String? = null,
     val accountEmail: String? = null,
     val isGoogleAccount: Boolean = false,
+    val sessionExpired: Boolean = false,
     val isSigningIn: Boolean = false,
     val accountProblem: AccountError? = null,
     val showSignOutDialog: Boolean = false,

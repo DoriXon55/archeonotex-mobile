@@ -1,2 +1,89 @@
 package com.app.archeonotex.presentation.ui.report
 
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import archeonotex.shared.generated.resources.Res
+import archeonotex.shared.generated.resources.report_error_file_missing
+import archeonotex.shared.generated.resources.report_error_no_app
+import com.app.archeonotex.domain.error.Result
+import com.app.archeonotex.domain.model.ReportStatus
+import com.app.archeonotex.domain.report.FileOpenResult
+import com.app.archeonotex.domain.report.ReportFileOpener
+import com.app.archeonotex.domain.repository.report.ReportRepository
+import com.app.archeonotex.navigation.Route
+import com.app.archeonotex.presentation.components.SnackbarController
+import com.app.archeonotex.presentation.components.UiEvent
+import com.app.archeonotex.presentation.components.showError
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+sealed interface ReportEvent {
+    data object Deleted : ReportEvent
+}
+
+class ReportViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val reportRepository: ReportRepository,
+    private val fileOpener: ReportFileOpener,
+    private val snackbar: SnackbarController,
+) : ViewModel() {
+
+    private val reportId = savedStateHandle.toRoute<Route.ReportScreen>().reportId
+
+    private val isDeleting = MutableStateFlow(false)
+
+    val state: StateFlow<ReportState> = combine(reportRepository.getReportById(reportId), isDeleting) { report, deleting ->
+        ReportState(isLoading = false, report = report, isDeleting = deleting)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = ReportState(isLoading = true),
+    )
+
+    private val _events = Channel<ReportEvent>(Channel.BUFFERED)
+    val events: Flow<ReportEvent> = _events.receiveAsFlow()
+
+    fun onAction(action: ReportAction) {
+        when (action) {
+            ReportAction.OnOpenClick -> withFile { path, _ -> fileOpener.open(path) }
+            ReportAction.OnShareClick -> withFile { path, title -> fileOpener.share(path, title) }
+            ReportAction.OnDeleteConfirm -> delete()
+        }
+    }
+
+    private fun withFile(action: (path: String, title: String) -> FileOpenResult) {
+        val report = state.value.report ?: return
+        val path = report.localPath
+        if (report.status != ReportStatus.GENERATED || path == null) return
+        val message = when (action(path, report.title)) {
+            FileOpenResult.OPENED -> return
+            FileOpenResult.NO_APP -> Res.string.report_error_no_app
+            FileOpenResult.FILE_MISSING -> Res.string.report_error_file_missing
+        }
+        viewModelScope.launch { snackbar.send(UiEvent.ShowSnackbar(message, isError = true)) }
+    }
+
+    private fun delete() {
+        if (isDeleting.value) return
+        isDeleting.update { true }
+        viewModelScope.launch {
+            when (val result = reportRepository.deleteReport(reportId)) {
+                is Result.Success -> _events.send(ReportEvent.Deleted)
+                is Result.Error -> {
+                    isDeleting.update { false }
+                    snackbar.showError(result.error)
+                }
+            }
+        }
+    }
+}

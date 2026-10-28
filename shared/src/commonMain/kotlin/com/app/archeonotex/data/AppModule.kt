@@ -1,13 +1,23 @@
 package com.app.archeonotex.data
 
+import com.app.archeonotex.data.remote.AuthApi
+import com.app.archeonotex.data.remote.AuthSession
+import com.app.archeonotex.data.remote.AuthTokenStore
+import com.app.archeonotex.data.remote.HttpTransport
+import com.app.archeonotex.data.remote.KtorHttpTransport
+import com.app.archeonotex.data.remote.ServerConfig
+import com.app.archeonotex.data.remote.SettingsAuthTokenStore
+import com.app.archeonotex.data.remote.createHttpClient
 import com.app.archeonotex.data.sync.ActiveUserSyncGate
+import com.app.archeonotex.data.sync.RestSyncApi
 import com.app.archeonotex.data.sync.SqlDelightSyncStore
 import com.app.archeonotex.data.sync.SyncApi
 import com.app.archeonotex.data.sync.SyncEngine
 import com.app.archeonotex.data.sync.SyncGate
 import com.app.archeonotex.data.sync.SyncStore
-import com.app.archeonotex.data.sync.UnavailableSyncApi
 import com.app.archeonotex.db.Database
+import com.app.archeonotex.domain.model.Report
+import com.app.archeonotex.domain.report.ReportRenderer
 import com.app.archeonotex.domain.repository.artifact.ArtifactPhotoRepository
 import com.app.archeonotex.domain.repository.artifact.ArtifactPhotoRepositoryImpl
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
@@ -20,6 +30,8 @@ import com.app.archeonotex.domain.repository.project.ProjectRepository
 import com.app.archeonotex.domain.repository.project.ProjectRepositoryImpl
 import com.app.archeonotex.domain.repository.reminder.ReminderRepository
 import com.app.archeonotex.domain.repository.reminder.ReminderRepositoryImpl
+import com.app.archeonotex.domain.repository.report.ReportRepository
+import com.app.archeonotex.domain.repository.report.ReportRepositoryImpl
 import com.app.archeonotex.domain.repository.sync.SyncRepository
 import com.app.archeonotex.domain.repository.sync.SyncRepositoryImpl
 import com.app.archeonotex.domain.repository.user.UserRepository
@@ -35,6 +47,7 @@ import com.app.archeonotex.presentation.ui.project.ProjectViewModel
 import com.app.archeonotex.presentation.ui.project.create.CreateProjectViewModel
 import com.app.archeonotex.presentation.ui.project.details.ProjectDetailsViewModel
 import com.app.archeonotex.presentation.ui.reminder.create.CreateReminderViewModel
+import com.app.archeonotex.presentation.ui.report.ReportViewModel
 import com.app.archeonotex.presentation.ui.settings.SettingsViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
@@ -47,11 +60,20 @@ val appModule = module {
     single {get<Database>().database}
     single<SnackbarController> { DefaultSnackbarController() }
 
+
     single { ArtifactPhotoRepositoryImpl(db = get(), preferences = get()) } bind ArtifactPhotoRepository::class
     single { NotePhotoRepositoryImpl(db = get(), preferences = get()) } bind NotePhotoRepository::class
     single<SyncStore> { SqlDelightSyncStore(db = get(), preferences = get()) }
-    single<SyncGate> { ActiveUserSyncGate(db = get(), preferences = get()) }
-    single<SyncApi> { UnavailableSyncApi() }
+
+    single { ServerConfig() }
+    single { createHttpClient() }
+    single<HttpTransport> { KtorHttpTransport(client = get(), config = get()) }
+    single<AuthTokenStore> { SettingsAuthTokenStore() }
+    single { AuthApi(transport = get()) }
+    single { AuthSession(api = get(), store = get()) }
+
+    single<SyncGate> { ActiveUserSyncGate(db = get(), preferences = get(), authSession = get()) }
+    single<SyncApi> { RestSyncApi(transport = get(), session = get()) }
     single {
         SyncEngine(
             api = get(),
@@ -65,19 +87,20 @@ val appModule = module {
             db = get(),
             preferences = get(),
             engine = get(),
-            gate = get()
+            gate = get(),
+            authSession = get()
         )
     }
 
 
 
 
-    single {
+    single<ProjectRepositoryImpl> {
         ProjectRepositoryImpl(db = get(), preferences = get())
     } bind ProjectRepository::class
 
     single<UserRepositoryImpl> {
-        UserRepositoryImpl(db = get(), preferences = get())
+        UserRepositoryImpl(db = get(), preferences = get(), authSession = get())
     } bind UserRepository::class
 
     single<ReminderRepositoryImpl> {
@@ -92,6 +115,15 @@ val appModule = module {
         NoteRepositoryImpl(db = get(), preferences = get())
     } bind NoteRepository::class
 
+    single<ReportRepositoryImpl> {
+        ReportRepositoryImpl(
+            db = get(),
+            preferences = get(),
+            renderer = get()
+        )
+    } bind ReportRepository::class
+
+
 
     viewModelOf(::CreateReminderViewModel)
     viewModelOf(::DashboardViewModel)
@@ -101,9 +133,9 @@ val appModule = module {
     viewModelOf(::CreateNoteViewModel)
     viewModelOf(::NoteViewModel)
     viewModelOf(::ArtifactViewModel)
-    viewModelOf(::CreateNoteViewModel)
     viewModelOf(::CreateArtifactViewModel)
     viewModelOf(::SettingsViewModel)
+    viewModelOf(::ReportViewModel)
 
 
 }

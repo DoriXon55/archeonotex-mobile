@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToOne
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.app.archeonotex.data.AppPreferences
+import com.app.archeonotex.data.remote.AuthSession
 import com.app.archeonotex.data.sync.SyncEngine
 import com.app.archeonotex.data.sync.SyncGate
 import com.app.archeonotex.data.sync.SyncReport
@@ -21,7 +22,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -32,6 +32,7 @@ class SyncRepositoryImpl(
     private val preferences: AppPreferences,
     private val engine: SyncEngine,
     private val gate: SyncGate,
+    private val authSession: AuthSession,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val clock: Clock = Clock.System
@@ -53,7 +54,7 @@ class SyncRepositoryImpl(
                 syncState.getStateValue(key = KEY_LAST_PULL_AT).asFlow().mapToOneOrNull(ioDispatcher),
                 canSyncFlow(),
             ){
-                pending, rejected, conflicts, lastPullAt, canSync ->
+                    pending, rejected, conflicts, lastPullAt, canSync ->
                 SyncOverview(
                     canSync = canSync,
                     pendingCount = pending.toInt(),
@@ -62,7 +63,7 @@ class SyncRepositoryImpl(
                     lastSyncAt = lastPullAt?.let(::parseInstant)
                 )
             }
-                )
+        )
     }
 
     override fun syncNow() {
@@ -92,7 +93,12 @@ class SyncRepositoryImpl(
         if (userId == null) {
             emit(false)
         } else {
-            emitAll(users.getUserById(id = userId).asFlow().mapToOneOrNull(ioDispatcher).map { gate.canSync() })
+            emitAll(
+                combine(
+                    users.getUserById(id = userId).asFlow().mapToOneOrNull(ioDispatcher),
+                    authSession.isActive,
+                ) { _, _ -> gate.canSync() }
+            )
         }
     }
 
@@ -106,7 +112,3 @@ class SyncRepositoryImpl(
 
 
 }
-
-
-
-

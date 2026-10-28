@@ -3,6 +3,7 @@ package com.app.archeonotex.presentation.ui.project.details
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -10,6 +11,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
@@ -48,6 +50,7 @@ import archeonotex.shared.generated.resources.project_details_tab_artifacts
 import archeonotex.shared.generated.resources.project_details_tab_notes
 import archeonotex.shared.generated.resources.project_details_tab_overview
 import archeonotex.shared.generated.resources.project_details_tab_reports
+import archeonotex.shared.generated.resources.report_generate
 import com.app.archeonotex.domain.model.Project
 import com.app.archeonotex.domain.model.ReminderType
 import com.app.archeonotex.domain.model.SyncStatus
@@ -129,6 +132,7 @@ fun PreviewProjectDetailsScreen(){
             onAddNote = { },
             onAddReminder = { },
             onEditReminder = { },
+            onReportClick = { },
             onNavigateBack = {}
         )
     }
@@ -153,6 +157,7 @@ fun ProjectDetailsScreen(
     onAddNote: () -> Unit,
     onAddReminder: () -> Unit,
     onEditReminder: (String) -> Unit,
+    onReportClick: (String) -> Unit,
     onNavigateBack: () -> Unit
 ){
 
@@ -187,7 +192,11 @@ fun ProjectDetailsScreen(
                     description = stringResource(Res.string.project_details_fab_add_note),
                     onClick = onAddNote
                 )
-                ProjectTab.REPORTS -> Unit
+                ProjectTab.REPORTS -> GenerateReportFab(
+                    description = stringResource(Res.string.report_generate),
+                    isGenerating = state.isGeneratingReport,
+                    onClick = { onAction(ProjectDetailsAction.OnGenerateReportClick) }
+                )
             }
         },
         topBar = {
@@ -285,6 +294,8 @@ fun ProjectDetailsScreen(
                     modifier = Modifier.weight(1f)
                 )
                 ProjectTab.REPORTS -> ReportTab(
+                    reports = state.reports,
+                    onReportClick = onReportClick,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -327,5 +338,16 @@ fun ProjectDetailsScreen(
 private fun AddFab(description: String, onClick: () -> Unit) {
     FloatingActionButton(onClick = onClick) {
         Icon(Icons.Default.Add, contentDescription = description)
+    }
+}
+
+@Composable
+private fun GenerateReportFab(description: String, isGenerating: Boolean, onClick: () -> Unit) {
+    if (isGenerating) {
+        FloatingActionButton(onClick = {}) {
+            CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+        }
+    } else {
+        AddFab(description = description, onClick = onClick)
     }
 }

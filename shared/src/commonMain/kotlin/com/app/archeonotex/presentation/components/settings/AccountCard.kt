@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.settings_account_google
 import archeonotex.shared.generated.resources.settings_account_local
+import archeonotex.shared.generated.resources.settings_account_session_expired
 import archeonotex.shared.generated.resources.settings_account_unnamed
 import archeonotex.shared.generated.resources.settings_sign_in
 import archeonotex.shared.generated.resources.settings_sign_in_running
@@ -50,10 +51,14 @@ fun AccountCard(
         }
         Text(
             text = stringResource(
-                if (state.isGoogleAccount) Res.string.settings_account_google else Res.string.settings_account_local
+                when {
+                    state.sessionExpired -> Res.string.settings_account_session_expired
+                    state.isGoogleAccount -> Res.string.settings_account_google
+                    else -> Res.string.settings_account_local
+                }
             ),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (state.sessionExpired) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         state.accountProblem?.let { problem ->
@@ -64,15 +69,7 @@ fun AccountCard(
             )
         }
 
-        if (state.isGoogleAccount) {
-            OutlinedButton(
-                onClick = onSignOutClick,
-                enabled = !state.isSyncing,
-                modifier = Modifier.fillMaxWidth().height(spacing.buttonHeight),
-            ) {
-                Text(stringResource(Res.string.settings_sign_out))
-            }
-        } else {
+        if (!state.isGoogleAccount || state.sessionExpired) {
             Button(
                 onClick = onSignInClick,
                 enabled = !state.isSigningIn,
@@ -89,6 +86,16 @@ fun AccountCard(
                 } else {
                     Text(stringResource(Res.string.settings_sign_in))
                 }
+            }
+        }
+
+        if (state.isGoogleAccount) {
+            OutlinedButton(
+                onClick = onSignOutClick,
+                enabled = !state.isSyncing,
+                modifier = Modifier.fillMaxWidth().height(spacing.buttonHeight),
+            ) {
+                Text(stringResource(Res.string.settings_sign_out))
             }
         }
     }

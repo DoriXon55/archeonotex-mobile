@@ -6,10 +6,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.app.archeonotex.presentation.components.ObserveAsEvents
 import org.koin.compose.viewmodel.koinViewModel
 
-
-
-
-
 @Composable
 fun ProjectDetailsRootScreen(
     onNavigateToArtifactScreen: (String) -> Unit,
@@ -19,6 +15,7 @@ fun ProjectDetailsRootScreen(
     onNavigateToCreateReminderScreen: () -> Unit,
     onEditReminder: (String) -> Unit,
     onEditProject: () -> Unit,
+    onNavigateToReportScreen: (String) -> Unit,
     onNavigateBack: () -> Unit,
     viewModel: ProjectDetailsViewModel = koinViewModel()
 ) {
@@ -27,6 +24,7 @@ fun ProjectDetailsRootScreen(
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
             ProjectDetailsEvent.Deleted -> onNavigateBack()
+            is ProjectDetailsEvent.ReportGenerated -> onNavigateToReportScreen(event.reportId)
         }
     }
 
@@ -40,9 +38,8 @@ fun ProjectDetailsRootScreen(
         onAddNote = onNavigateToCreateNoteScreen,
         onAddReminder = onNavigateToCreateReminderScreen,
         onEditReminder = onEditReminder,
+        onReportClick = onNavigateToReportScreen,
         onNavigateBack = onNavigateBack,
     )
-
-
 
 }
