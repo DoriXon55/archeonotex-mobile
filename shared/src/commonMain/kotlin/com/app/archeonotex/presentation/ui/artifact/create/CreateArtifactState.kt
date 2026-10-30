@@ -1,6 +1,7 @@
 package com.app.archeonotex.presentation.ui.artifact.create
 
 import com.app.archeonotex.domain.model.GeoPoint
+import com.app.archeonotex.presentation.ui.items.PhotoUiItem
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -26,4 +27,8 @@ data class CreateArtifactState(
     val isSaving: Boolean = false,
     val isEditMode: Boolean = false,
     val isLoading: Boolean = false,
-)
+    val photos: List<PhotoUiItem> = emptyList(),
+    val addingPhotos: Int = 0,
+) {
+    val isAddingPhoto: Boolean get() = addingPhotos > 0
+}

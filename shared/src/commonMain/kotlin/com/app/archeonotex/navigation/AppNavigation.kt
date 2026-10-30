@@ -20,6 +20,7 @@ import com.app.archeonotex.presentation.components.NavBar
 import com.app.archeonotex.presentation.components.rememberAppSnackbarHostState
 import com.app.archeonotex.presentation.ui.artifact.ArtifactRootScreen
 import com.app.archeonotex.presentation.ui.artifact.create.CreateArtifactRootScreen
+import com.app.archeonotex.presentation.ui.conflicts.ConflictsRootScreen
 import com.app.archeonotex.presentation.ui.dashboard.DashboardRootScreen
 import com.app.archeonotex.presentation.ui.note.NoteRootScreen
 import com.app.archeonotex.presentation.ui.note.create.CreateNoteRootScreen
@@ -198,7 +199,13 @@ fun AppNavigation() {
 
 
             composable<Route.SettingsScreen> {
-                SettingsRootScreen()
+                SettingsRootScreen(
+                    onNavigateToConflicts = { navController.navigate(Route.ConflictsScreen) }
+                )
+            }
+
+            composable<Route.ConflictsScreen> {
+                ConflictsRootScreen(onNavigateBack = { navController.popBackStack() })
             }
         }
     }

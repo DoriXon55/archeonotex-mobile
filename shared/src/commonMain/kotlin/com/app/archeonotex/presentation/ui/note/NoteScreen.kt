@@ -49,6 +49,8 @@ import archeonotex.shared.generated.resources.note_details_no_content
 import archeonotex.shared.generated.resources.note_details_not_found
 import com.app.archeonotex.domain.model.Note
 import com.app.archeonotex.domain.model.SyncStatus
+import com.app.archeonotex.presentation.components.photos.PhotoGallerySection
+import com.app.archeonotex.presentation.components.photos.PhotoViewerDialog
 import com.app.archeonotex.presentation.theme.AppTheme
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -102,6 +104,7 @@ fun NoteScreen(
     val spacing = AppTheme.spacing
     val note = state.note
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var previewPhotoId by rememberSaveable { mutableStateOf<String?>(null) }
     val actionsEnabled = note != null && !state.isDeleting
 
     Scaffold(
@@ -172,6 +175,8 @@ fun NoteScreen(
                     )
                 }
 
+                PhotoGallerySection(photos = state.photos, onPhotoClick = { previewPhotoId = it })
+
                 val latitude = note.latitude
                 val longitude = note.longitude
                 if (latitude != null && longitude != null) {
@@ -196,6 +201,17 @@ fun NoteScreen(
                 }
             }
         }
+    }
+
+    state.photos.firstOrNull { it.id == previewPhotoId }?.let { photo ->
+        PhotoViewerDialog(
+            photo = photo,
+            onDismiss = { previewPhotoId = null },
+            onDelete = {
+                previewPhotoId = null
+                onAction(NoteAction.OnDeletePhotoConfirm(photo.id))
+            },
+        )
     }
 
     if (showDeleteDialog) {

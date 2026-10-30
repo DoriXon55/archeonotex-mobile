@@ -26,7 +26,6 @@ fun CreateProjectState.toNewProject() = NewProject(
     permitExpiresAt = permitExpiresAt,
     reportDeadlineAt = reportDeadlineAt,
     locationName = locationName.trimmedOrNull()
-    // TODO: longitude and latitude when gps added
 )
 
 fun CreateProjectState.hasExpiryBeforeIssue(): Boolean {

@@ -85,6 +85,11 @@ UPDATE ArtifactPhotosEntity
 SET drive_trashed_at = :trashedAt
 WHERE id = :id AND user_id = :userId;
 
+setArtifactPhotoLocalPath:
+UPDATE ArtifactPhotosEntity
+SET local_path = :localPath
+WHERE id = :id AND user_id = :userId;
+
 ------------------------------------------------------------------------------------------
 -- QUERIES FOR SYNC QNGINE
 ------------------------------------------------------------------------------------------

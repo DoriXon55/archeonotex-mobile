@@ -22,6 +22,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
@@ -39,6 +43,8 @@ import com.app.archeonotex.presentation.components.DictationButton
 import com.app.archeonotex.presentation.components.forms.ArcheoDateField
 import com.app.archeonotex.presentation.components.forms.ArcheoTextField
 import com.app.archeonotex.presentation.components.forms.LocationField
+import com.app.archeonotex.presentation.components.photos.PhotoFormSection
+import com.app.archeonotex.presentation.components.photos.PhotoViewerDialog
 import com.app.archeonotex.presentation.theme.AppTheme
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -72,6 +78,7 @@ fun CreateNoteScreen(
 ){
     val spacing = AppTheme.spacing
     val tz = TimeZone.currentSystemDefault()
+    var previewPhotoId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
         modifier = modifier,
@@ -157,13 +164,26 @@ fun CreateNoteScreen(
                 onRemoveClick = { onAction(CreateNoteAction.OnRemoveLocationClick) }
             )
 
+            PhotoFormSection(
+                photos = state.photos,
+                isAdding = state.isAddingPhoto,
+                onTakePhoto = { onAction(CreateNoteAction.OnTakePhotoClick) },
+                onPickPhotos = { onAction(CreateNoteAction.OnPickPhotosClick) },
+                onRemovePhoto = { onAction(CreateNoteAction.OnRemovePhotoClick(it)) },
+                onPhotoClick = { previewPhotoId = it },
+                enabled = !state.isSaving,
+            )
+
             Button(
                 onClick = { onAction(CreateNoteAction.OnSaveClick) },
-                enabled = !state.isSaving,
+                enabled = !state.isSaving && !state.isAddingPhoto,
                 modifier = Modifier.fillMaxWidth()
             ) { Text(stringResource(Res.string.create_note_save)) }
 
         }
     }
 
+    state.photos.firstOrNull { it.id == previewPhotoId }?.let { photo ->
+        PhotoViewerDialog(photo = photo, onDismiss = { previewPhotoId = null })
+    }
 }

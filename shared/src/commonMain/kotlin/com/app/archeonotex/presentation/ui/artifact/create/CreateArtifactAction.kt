@@ -1,5 +1,7 @@
 package com.app.archeonotex.presentation.ui.artifact.create
 
+import com.app.archeonotex.domain.photo.PhotoError
+import com.app.archeonotex.domain.photo.PickedPhoto
 import kotlinx.datetime.LocalDate
 
 sealed interface CreateArtifactAction{
@@ -16,4 +18,10 @@ sealed interface CreateArtifactAction{
     data object OnRemoveLocationClick : CreateArtifactAction
     data object OnMicClick : CreateArtifactAction
     data object OnSaveClick : CreateArtifactAction
+
+    data object OnTakePhotoClick : CreateArtifactAction
+    data object OnPickPhotosClick : CreateArtifactAction
+    data class OnPhotosPicked(val photos: List<PickedPhoto>) : CreateArtifactAction
+    data class OnPhotoPickFailed(val error: PhotoError) : CreateArtifactAction
+    data class OnRemovePhotoClick(val photoId: String) : CreateArtifactAction
 }

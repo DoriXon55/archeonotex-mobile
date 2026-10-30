@@ -17,5 +17,6 @@ sealed interface Route {
     @Serializable data class CreateNoteScreen(val noteId: String? = null, val projectId: String) : Route
     @Serializable data class CreateReminderScreen(val reminderId: String? = null, val projectId: String) : Route
     @Serializable data class ReportScreen(val reportId: String) : Route
+    @Serializable data object ConflictsScreen : Route
 
 }

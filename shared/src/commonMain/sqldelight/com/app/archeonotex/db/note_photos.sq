@@ -81,6 +81,11 @@ UPDATE NotePhotosEntity
 SET drive_trashed_at = :trashedAt
 WHERE id = :id AND user_id = :userId;
 
+setNotePhotoLocalPath:
+UPDATE NotePhotosEntity
+SET local_path = :localPath
+WHERE id = :id AND user_id = :userId;
+
 ------------------------------------------------------------------------------------------
 -- QUERIES FOR SYNC ENGINE
 ------------------------------------------------------------------------------------------

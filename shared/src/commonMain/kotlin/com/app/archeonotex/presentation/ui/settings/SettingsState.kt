@@ -2,6 +2,8 @@ package com.app.archeonotex.presentation.ui.settings
 
 import com.app.archeonotex.data.sync.SyncReport
 import com.app.archeonotex.domain.error.AccountError
+import com.app.archeonotex.domain.photo.DriveProblem
+import com.app.archeonotex.domain.photo.DriveStatus
 import kotlin.time.Instant
 
 data class SettingsState(
@@ -21,4 +23,7 @@ data class SettingsState(
     val lastSyncAt: Instant? = null,
     val lastReport: SyncReport? = null,
     val lastReportAt: Instant? = null,
+    val drive: DriveStatus = DriveStatus(),
+    val isConnectingDrive: Boolean = false,
+    val driveProblem: DriveProblem? = null,
 )

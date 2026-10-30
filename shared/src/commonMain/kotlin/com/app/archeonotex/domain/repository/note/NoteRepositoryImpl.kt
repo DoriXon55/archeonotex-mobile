@@ -7,6 +7,8 @@ import com.app.archeonotex.data.AppPreferences
 import com.app.archeonotex.data.sync.OutboxRecorder
 import com.app.archeonotex.data.sync.SyncEntityType
 import com.app.archeonotex.data.sync.SyncOperation
+import com.app.archeonotex.data.util.applyNotePhotoChanges
+import com.app.archeonotex.data.util.insertNotePhotos
 import com.app.archeonotex.data.util.newEntityId
 import com.app.archeonotex.data.util.notFound
 import com.app.archeonotex.data.util.softDeleteNoteWithPhotos
@@ -19,6 +21,8 @@ import com.app.archeonotex.domain.error.EmptyResult
 import com.app.archeonotex.domain.model.dtos.note.NewNote
 import com.app.archeonotex.domain.model.Note
 import com.app.archeonotex.domain.model.toDomain
+import com.app.archeonotex.domain.photo.PhotoChanges
+import com.app.archeonotex.domain.photo.StoredPhoto
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -32,7 +36,7 @@ class NoteRepositoryImpl(
     private val preferences: AppPreferences,
     private val clock: Clock = Clock.System,
     private val outbox: OutboxRecorder = OutboxRecorder(db.sync_outboxQueries)
-    ) : NoteRepository {
+) : NoteRepository {
 
     private val queries = db.notesQueries
 
@@ -54,9 +58,10 @@ class NoteRepositoryImpl(
                 .map { entity -> entity?.toDomain() }
         }
 
-    override suspend fun createNote(newNote: NewNote): EmptyResult<DataError.Local> =
+    override suspend fun createNote(newNote: NewNote, photos: List<StoredPhoto>): EmptyResult<DataError.Local> =
         db.writeAsUser(preferences, ioDispatcher) { userId ->
             val id = newEntityId()
+            val now = clock.now()
             queries.insertNote(
                 id = id,
                 projectId = newNote.projectId,
@@ -67,14 +72,16 @@ class NoteRepositoryImpl(
                 longitude = newNote.location?.longitude,
                 altitude = newNote.location?.altitude,
                 recordedAt = newNote.recordedAt,
-                now = clock.now(),
+                now = now,
             )
             outbox.record(SyncEntityType.NOTE, id, SyncOperation.CREATE)
+            db.insertNotePhotos(userId = userId, noteId = id, photos = photos, now = now)
         }
 
-    override suspend fun updateNote(note: Note): EmptyResult<DataError.Local> =
+    override suspend fun updateNote(note: Note, photoChanges: PhotoChanges): EmptyResult<DataError.Local> =
         db.writeAsUser(preferences, ioDispatcher) { userId ->
             val id = note.id.toString()
+            val now = clock.now()
             queries.getNoteById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
             queries.updateNote(
                 id = id,
@@ -85,9 +92,10 @@ class NoteRepositoryImpl(
                 longitude = note.longitude,
                 altitude = note.altitude,
                 recordedAt = note.recordedAt,
-                updatedAt = clock.now(),
+                updatedAt = now,
             )
             outbox.record(SyncEntityType.NOTE, id, SyncOperation.UPDATE)
+            db.applyNotePhotoChanges(userId = userId, noteId = id, changes = photoChanges, now = now, outbox = outbox)
         }
 
     override suspend fun deleteNote(id: String): EmptyResult<DataError.Local> =
@@ -95,5 +103,4 @@ class NoteRepositoryImpl(
             queries.getNoteById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
             db.softDeleteNoteWithPhotos(userId = userId, noteId = id, now = clock.now(), outbox = outbox)
         }
-
 }

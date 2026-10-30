@@ -6,9 +6,9 @@ import com.app.archeonotex.data.AppPreferences
 import com.app.archeonotex.data.sync.OutboxRecorder
 import com.app.archeonotex.data.sync.SyncEntityType
 import com.app.archeonotex.data.sync.SyncOperation
-import com.app.archeonotex.data.util.newEntityId
 import com.app.archeonotex.data.util.notFound
 import com.app.archeonotex.data.util.readAsUser
+import com.app.archeonotex.data.util.softDeleteArtifactPhoto
 import com.app.archeonotex.data.util.withUserFlowList
 import com.app.archeonotex.data.util.writeAsUser
 import com.app.archeonotex.db.ArcheoNoteX
@@ -17,7 +17,6 @@ import com.app.archeonotex.domain.error.EmptyResult
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.model.ArtifactPhoto
 import com.app.archeonotex.domain.model.UploadStatus
-import com.app.archeonotex.domain.model.dtos.artifact.NewArtifactPhoto
 import com.app.archeonotex.domain.model.toDomain
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -56,34 +55,10 @@ class ArtifactPhotoRepositoryImpl(
             queries.selectArtifactPhotosToTrash(userId = userId).executeAsList().map { it.toDomain() }
         }
 
-
-    override suspend fun createArtifactPhoto(newPhoto: NewArtifactPhoto): EmptyResult<DataError.Local> =
-        db.writeAsUser(preferences, ioDispatcher) { userId ->
-            val sortOrder = (queries
-                .getPhotosForArtifact(artifactId = newPhoto.artifactId, userId = userId)
-                .executeAsList()
-                .maxOfOrNull { it.sort_order } ?: -1L) + 1L
-            queries.insertArtifactPhoto(
-                id = newEntityId(),
-                artifactId = newPhoto.artifactId,
-                userId = userId,
-                localPath = newPhoto.localPath,
-                fileName = newPhoto.fileName,
-                fileSize = newPhoto.fileSize,
-                mimeType = newPhoto.mimeType,
-                sortOrder = sortOrder,
-                now = clock.now(),
-            )
-        }
-
     override suspend fun deleteArtifactPhoto(id: String): EmptyResult<DataError.Local> =
         db.writeAsUser(preferences, ioDispatcher) { userId ->
-            val photo = queries.getArtifactPhotoById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
-            val now = clock.now()
-            queries.softDeleteArtifactPhoto(deletedAt = now, updatedAt = now, id = id, userId = userId)
-            if (photo.drive_file_id != null) {
-                outbox.record(SyncEntityType.ARTIFACT_PHOTO, id, SyncOperation.DELETE)
-            }
+            queries.getArtifactPhotoById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
+            db.softDeleteArtifactPhoto(userId = userId, photoId = id, now = clock.now(), outbox = outbox)
         }
 
     override suspend fun completeArtifactPhotoUpload(id: String, driveFileId: String): EmptyResult<DataError.Local> =
@@ -106,5 +81,11 @@ class ArtifactPhotoRepositoryImpl(
         db.writeAsUser(preferences, ioDispatcher) { userId ->
             queries.getArtifactPhotoForSync(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
             queries.markArtifactPhotoTrashed(trashedAt = clock.now(), id = id, userId = userId)
+        }
+
+    override suspend fun setArtifactPhotoLocalPath(id: String, localPath: String): EmptyResult<DataError.Local> =
+        db.writeAsUser(preferences, ioDispatcher) { userId ->
+            queries.getArtifactPhotoForSync(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
+            queries.setArtifactPhotoLocalPath(localPath = localPath, id = id, userId = userId)
         }
 }

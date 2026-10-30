@@ -1,10 +1,15 @@
 package com.app.archeonotex.data
 
+import com.app.archeonotex.data.drive.DriveApi
+import com.app.archeonotex.data.drive.DrivePhotoSync
+import com.app.archeonotex.data.drive.DrivePreferences
+import com.app.archeonotex.data.drive.RawHttp
 import com.app.archeonotex.data.remote.AuthApi
 import com.app.archeonotex.data.remote.AuthSession
 import com.app.archeonotex.data.remote.AuthTokenStore
 import com.app.archeonotex.data.remote.HttpTransport
 import com.app.archeonotex.data.remote.KtorHttpTransport
+import com.app.archeonotex.data.remote.KtorRawHttp
 import com.app.archeonotex.data.remote.ServerConfig
 import com.app.archeonotex.data.remote.SettingsAuthTokenStore
 import com.app.archeonotex.data.remote.createHttpClient
@@ -16,8 +21,7 @@ import com.app.archeonotex.data.sync.SyncEngine
 import com.app.archeonotex.data.sync.SyncGate
 import com.app.archeonotex.data.sync.SyncStore
 import com.app.archeonotex.db.Database
-import com.app.archeonotex.domain.model.Report
-import com.app.archeonotex.domain.report.ReportRenderer
+import com.app.archeonotex.domain.photo.PhotoSyncRepository
 import com.app.archeonotex.domain.repository.artifact.ArtifactPhotoRepository
 import com.app.archeonotex.domain.repository.artifact.ArtifactPhotoRepositoryImpl
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
@@ -32,6 +36,8 @@ import com.app.archeonotex.domain.repository.reminder.ReminderRepository
 import com.app.archeonotex.domain.repository.reminder.ReminderRepositoryImpl
 import com.app.archeonotex.domain.repository.report.ReportRepository
 import com.app.archeonotex.domain.repository.report.ReportRepositoryImpl
+import com.app.archeonotex.domain.repository.sync.ConflictRepository
+import com.app.archeonotex.domain.repository.sync.ConflictRepositoryImpl
 import com.app.archeonotex.domain.repository.sync.SyncRepository
 import com.app.archeonotex.domain.repository.sync.SyncRepositoryImpl
 import com.app.archeonotex.domain.repository.user.UserRepository
@@ -40,6 +46,7 @@ import com.app.archeonotex.presentation.components.DefaultSnackbarController
 import com.app.archeonotex.presentation.components.SnackbarController
 import com.app.archeonotex.presentation.ui.artifact.ArtifactViewModel
 import com.app.archeonotex.presentation.ui.artifact.create.CreateArtifactViewModel
+import com.app.archeonotex.presentation.ui.conflicts.ConflictsViewModel
 import com.app.archeonotex.presentation.ui.dashboard.DashboardViewModel
 import com.app.archeonotex.presentation.ui.note.NoteViewModel
 import com.app.archeonotex.presentation.ui.note.create.CreateNoteViewModel
@@ -82,20 +89,37 @@ val appModule = module {
             gate = get()
         )
     }
+    single { DrivePreferences() }
+    single<RawHttp> { KtorRawHttp(client = get()) }
+    single { DriveApi(http = get()) }
+    single {
+        DrivePhotoSync(
+            db = get(),
+            preferences = get(),
+            drivePrefs = get(),
+            authorizer = get(),
+            api = get(),
+            storage = get(),
+            notePhotos = get(),
+            artifactPhotos = get(),
+        )
+    } bind PhotoSyncRepository::class
+
     single<SyncRepository> {
         SyncRepositoryImpl(
             db = get(),
             preferences = get(),
             engine = get(),
             gate = get(),
-            authSession = get()
+            authSession = get(),
+            photoSync = get(),
         )
     }
 
 
 
 
-    single<ProjectRepositoryImpl> {
+    single {
         ProjectRepositoryImpl(db = get(), preferences = get())
     } bind ProjectRepository::class
 
@@ -116,13 +140,30 @@ val appModule = module {
     } bind NoteRepository::class
 
     single<ReportRepositoryImpl> {
+        val photoSync = get<DrivePhotoSync>()
         ReportRepositoryImpl(
             db = get(),
             preferences = get(),
-            renderer = get()
+            renderer = get(),
+            prepareProjectPhotos = { projectId -> photoSync.downloadMissingForProject(projectId) },
         )
     } bind ReportRepository::class
 
+
+
+    single<ConflictRepository> {
+        ConflictRepositoryImpl(
+            db = get(),
+            preferences = get(),
+            notes = get(),
+            artifacts = get(),
+            projects = get(),
+            reminders = get(),
+            notePhotos = get(),
+            artifactPhotos = get(),
+            reports = get(),
+        )
+    }
 
 
     viewModelOf(::CreateReminderViewModel)
@@ -136,6 +177,7 @@ val appModule = module {
     viewModelOf(::CreateArtifactViewModel)
     viewModelOf(::SettingsViewModel)
     viewModelOf(::ReportViewModel)
+    viewModelOf(::ConflictsViewModel)
 
 
 }

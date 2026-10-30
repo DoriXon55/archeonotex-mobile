@@ -246,10 +246,6 @@
     <string name="settings_account_google">Signed in with Google</string>
     <string name="settings_account_local">Local account. Your data is stored only on this phone.</string>
 
-    <string name="settings_account_session_expired">Your session has expired. Sign in again to sync.</string>
-    <string name="account_error_server_unreachable">Couldn't reach the server. Check your internet connection and try again.</string>
-    <string name="account_error_server_rejected">The server didn't accept the Google sign-in. Try again, and if it keeps happening, check the sign-in configuration.</string>
-    <string name="account_error_server">Server error while signing in. Please try again later.</string>
     <string name="settings_section_sync">Synchronization</string>
     <string name="settings_sync_pending">Changes to send</string>
     <string name="settings_sync_last">Last synchronization</string>
@@ -287,7 +283,10 @@
     <string name="account_error_no_active_user">No account found in the app. Please restart it.</string>
     <string name="account_error_unknown">The account operation failed. Please try again.</string>
 
-
+    <string name="settings_account_session_expired">Your session has expired. Sign in again to sync.</string>
+    <string name="account_error_server_unreachable">Couldn't reach the server. Check your internet connection and try again.</string>
+    <string name="account_error_server_rejected">The server didn't accept the Google sign-in. Try again, and if it keeps happening, check the sign-in configuration.</string>
+    <string name="account_error_server">Server error while signing in. Please try again later.</string>
     <string name="report_generate">Generate report</string>
     <string name="report_status_generating">Generating…</string>
     <string name="report_status_failed">Generation failed</string>
@@ -303,4 +302,72 @@
     <string name="report_error_no_app">No app can open Word files. Install Word or Google Docs.</string>
     <string name="report_error_file_missing">The report file is missing. Generate the report again.</string>
 
+    <string name="photos_section_title">Photos</string>
+    <string name="photos_take">Camera</string>
+    <string name="photos_pick">Gallery</string>
+    <string name="photos_remove">Remove photo</string>
+    <string name="photos_form_hint">Photo changes are saved when you tap Save.</string>
+    <string name="photos_count">Photos (%1$s)</string>
+    <string name="photo_description">Photo</string>
+    <string name="photo_viewer_close">Close</string>
+    <string name="photo_delete_title">Delete photo?</string>
+    <string name="photo_delete_message">The photo will be deleted. If it is on Google Drive, it will go to the Drive trash after the next sync.</string>
+    <string name="photo_not_on_phone">This photo is not on this phone yet. It will download from Google Drive once Drive is connected in Settings.</string>
+    <string name="photo_error_unreadable">Couldn't read this photo.</string>
+    <string name="photo_error_no_space">Not enough storage space for the photo.</string>
+    <string name="photo_error_no_app">No camera or gallery app is available.</string>
+    <string name="photo_error_unknown">Couldn't add the photo.</string>
+    <string name="artifact_details_no_details">No details</string>
+    <string name="settings_section_drive">Photos on Google Drive</string>
+    <string name="drive_needs_google">Sign in with Google to upload photos to your Google Drive.</string>
+    <string name="drive_off_description">Photos are only on this phone. Connect Google Drive to upload them to the ArcheoNoteX folder and see them on your other devices.</string>
+    <string name="drive_on_description">Photos go to the ArcheoNoteX folder on your Google Drive when you sync.</string>
+    <string name="drive_pending">Waiting to upload: %1$s</string>
+    <string name="drive_all_uploaded">All photos are on Google Drive.</string>
+    <string name="drive_uploading">Uploading photos…</string>
+    <string name="drive_last_uploaded">Uploaded in the last sync: %1$s</string>
+    <string name="drive_last_failed">Photos not uploaded: %1$s. We'll try again next time.</string>
+    <string name="drive_connect">Connect Google Drive</string>
+    <string name="drive_connecting">Connecting…</string>
+    <string name="drive_reconnect">Allow access again</string>
+    <string name="drive_disconnect">Disconnect Google Drive</string>
+    <string name="drive_problem_needs_consent">Access to Google Drive has expired or was revoked. Allow access again.</string>
+    <string name="drive_problem_wrong_account">Google Drive access was granted with a different Google account than the one you signed in with.</string>
+    <string name="drive_problem_no_internet">No connection to Google Drive. Photos will be uploaded next time.</string>
+    <string name="drive_problem_storage_full">Your Google Drive is full. Free up space and sync again.</string>
+    <string name="drive_problem_rate_limited">Google Drive is limiting requests for now. Try again in a few minutes.</string>
+    <string name="drive_problem_server">Google Drive error. Try again later.</string>
+    <string name="drive_problem_unavailable">Google services are unavailable on this phone.</string>
+    <string name="drive_problem_unknown">Something went wrong with Google Drive. Try again.</string>
+
+    <string name="conflicts_title">Sync conflicts</string>
+    <string name="conflicts_open">Resolve conflicts (%1$s)</string>
+    <string name="conflicts_empty">No conflicts. Everything is consistent.</string>
+    <string name="conflicts_hint_actions">Keep the server version or restore yours. A restored version is sent at the next sync.</string>
+    <string name="conflict_type_note">Note</string>
+    <string name="conflict_type_artifact">Artifact</string>
+    <string name="conflict_type_project">Project</string>
+    <string name="conflict_type_reminder">Reminder</string>
+    <string name="conflict_type_photo">Photo</string>
+    <string name="conflict_type_other">Record</string>
+    <string name="conflict_reason_edited">Changed on another device at the same time.</string>
+    <string name="conflict_reason_server_deleted">Deleted on another device. Your version is shown below, but it can't be restored.</string>
+    <string name="conflict_reason_local_deleted">You deleted this here, but it was changed on another device.</string>
+    <string name="conflict_mine">Yours</string>
+    <string name="conflict_server">Server</string>
+    <string name="conflict_keep_server">Keep server version</string>
+    <string name="conflict_restore_mine">Restore my version</string>
+    <string name="conflict_delete_anyway">Delete anyway</string>
+    <string name="conflict_no_differences">No visible differences.</string>
+    <string name="conflict_value_empty">—</string>
+    <string name="conflict_value_yes">Yes</string>
+    <string name="conflict_value_no">No</string>
+    <string name="conflict_field_location_name">Place name</string>
+    <string name="conflict_field_dismissed">Done</string>
+    <string name="conflict_field_days_before">Days before</string>
+    <string name="conflict_field_photo">Photo</string>
+    <string name="conflict_field_photo_order">Position</string>
+    <string name="conflict_restored">Your version will be sent at the next sync.</string>
+    <string name="conflict_error_deleted">This was deleted on another device, so your version can't be restored.</string>
+    <string name="conflict_error_unknown">Couldn't resolve the conflict. Try again.</string>
 </resources>

@@ -46,6 +46,7 @@ class ReportRepositoryImpl(
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
     private val newId: () -> String = { newEntityId() },
+    private val prepareProjectPhotos: suspend (projectId: String) -> Unit = {},
 ) : ReportRepository {
 
     private val queries = db.reportsQueries
@@ -70,6 +71,12 @@ class ReportRepositoryImpl(
     override suspend fun generateReport(projectId: String): Result<Report, DataError.Local> =
         withContext(ioDispatcher + NonCancellable) {
             val userId = preferences.activeUserId ?: return@withContext Result.Error(DataError.Local.NOT_FOUND)
+
+            try {
+                prepareProjectPhotos(projectId)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
 
             val snapshot = try {
                 readSnapshot(userId, projectId)
@@ -149,8 +156,6 @@ class ReportRepositoryImpl(
             try {
                 val row = queries.getReportById(id = id, userId = userId).executeAsOneOrNull()
                     ?: return@withContext Result.Error(DataError.Local.NOT_FOUND)
-                // Najpierw wpis, potem plik: gdyby usunięcie pliku się nie udało, zostaje osierocony plik,
-                // a nie wpis wskazujący na nieistniejący plik.
                 queries.deleteReport(id = id, userId = userId)
                 row.local_path?.let { renderer.deleteFile(it) }
                 Result.Success(Unit)

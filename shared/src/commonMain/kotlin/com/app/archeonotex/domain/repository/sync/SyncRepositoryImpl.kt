@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToOne
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.app.archeonotex.data.AppPreferences
+import com.app.archeonotex.data.drive.DrivePhotoSync
 import com.app.archeonotex.data.remote.AuthSession
 import com.app.archeonotex.data.sync.SyncEngine
 import com.app.archeonotex.data.sync.SyncGate
@@ -33,6 +34,7 @@ class SyncRepositoryImpl(
     private val engine: SyncEngine,
     private val gate: SyncGate,
     private val authSession: AuthSession,
+    private val photoSync: DrivePhotoSync? = null,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val clock: Clock = Clock.System
@@ -75,7 +77,7 @@ class SyncRepositoryImpl(
         scope.launch {
             var report: SyncReport? = null
             try {
-                report = engine.sync(ignoreBackoff = true)
+                report = photoSync?.syncAround { engine.sync(ignoreBackoff = true) } ?: engine.sync(ignoreBackoff = true)
             } finally {
                 _runState.update { previous ->
                     if (report == null) previous.copy(isRunning = false)

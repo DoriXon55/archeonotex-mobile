@@ -4,7 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
-import android.media.ExifInterface
+import androidx.exifinterface.media.ExifInterface
 import android.net.Uri
 import java.io.File
 import java.io.FileInputStream
@@ -45,7 +45,8 @@ class AndroidPhotoEncoder(private val context: Context) : PhotoEncoder {
 
     private fun readBounds(path: String): PhotoSize? {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        open(path)?.use { BitmapFactory.decodeStream(it, null, options) } ?: return null
+        val stream = open(path) ?: return null
+        stream.use { BitmapFactory.decodeStream(it, null, options) }
         if (options.outWidth <= 0 || options.outHeight <= 0) return null
         return PhotoSize(options.outWidth, options.outHeight)
     }
