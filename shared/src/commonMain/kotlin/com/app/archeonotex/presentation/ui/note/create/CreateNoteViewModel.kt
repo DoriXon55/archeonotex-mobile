@@ -17,6 +17,7 @@ import com.app.archeonotex.domain.photo.PhotoSyncRepository
 import com.app.archeonotex.domain.photo.PickedPhoto
 import com.app.archeonotex.domain.repository.note.NotePhotoRepository
 import com.app.archeonotex.domain.repository.note.NoteRepository
+import com.app.archeonotex.domain.repository.site.SiteRepository
 import com.app.archeonotex.domain.speech.SpeechEvent
 import com.app.archeonotex.domain.speech.SpeechToText
 import com.app.archeonotex.navigation.Route
@@ -25,6 +26,7 @@ import com.app.archeonotex.presentation.components.UiEvent
 import com.app.archeonotex.presentation.components.photos.toUiText
 import com.app.archeonotex.presentation.components.showError
 import com.app.archeonotex.presentation.ui.items.toPhotoRef
+import com.app.archeonotex.presentation.ui.items.toOption
 import com.app.archeonotex.presentation.ui.items.toPhotoUiItem
 import com.app.archeonotex.presentation.util.PhotoFormDrafts
 import kotlinx.coroutines.Job
@@ -54,6 +56,7 @@ class CreateNoteViewModel(
     savedStateHandle: SavedStateHandle,
     private val locationProvider: LocationProvider,
     private val noteRepository: NoteRepository,
+    private val siteRepository: SiteRepository,
     private val snackbar: SnackbarController,
     private val speechToText: SpeechToText,
     private val notePhotoRepository: NotePhotoRepository,
@@ -62,13 +65,13 @@ class CreateNoteViewModel(
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Route.CreateNoteScreen>()
-    private val projectId = route.projectId
 
     private val editedNoteId = route.noteId
 
     private var editedNote: Note? = null
 
     private val _state = MutableStateFlow(CreateNoteState(
+        siteId = route.siteId,
         isSpeechAvailable = speechToText.isAvailable(),
         isEditMode = editedNoteId != null,
         isLoading = editedNoteId != null,
@@ -86,6 +89,7 @@ class CreateNoteViewModel(
 
     init {
         editedNoteId?.let(::loadNote)
+        loadSites(route.siteId)
     }
 
 
@@ -98,6 +102,7 @@ class CreateNoteViewModel(
                 it.copy(content = action.value) }
 
             CreateNoteAction.OnSaveClick -> save()
+            is CreateNoteAction.OnSiteSelect -> _state.update { it.copy(siteId = action.siteId) }
             is CreateNoteAction.OnTitleChange -> _state.update { it.copy(title = action.value, titleError = null) }
             CreateNoteAction.OnAddLocationClick -> addLocation()
             is CreateNoteAction.OnRecordedDateChange -> _state.update {
@@ -137,7 +142,7 @@ class CreateNoteViewModel(
             val result = if (note != null) {
                 noteRepository.updateNote(current.applyTo(note), photoChanges)
             } else {
-                noteRepository.createNote(current.toNewNote(projectId), photoChanges.added)
+                noteRepository.createNote(current.toNewNote(current.siteId), photoChanges.added)
             }
             _state.update { it.copy(isSaving = false) }
             when (result) {
@@ -147,6 +152,14 @@ class CreateNoteViewModel(
                 }
                 is Result.Error -> snackbar.showError(result.error)
             }
+        }
+    }
+
+    private fun loadSites(siteId: String) {
+        viewModelScope.launch {
+            val site = siteRepository.getSiteById(siteId).first() ?: return@launch
+            val options = siteRepository.getSitesForProject(site.projectId.toString()).first().map { it.toOption() }
+            _state.update { it.copy(sites = options) }
         }
     }
 

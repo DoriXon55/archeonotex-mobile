@@ -16,7 +16,7 @@ CREATE TABLE sync_outbox (
     CONSTRAINT chk_sync_outbox_operation CHECK (operation IN ('CREATE', 'UPDATE', 'DELETE')),
     CONSTRAINT chk_sync_outbox_status CHECK (status IN ('PENDING', 'REJECTED')),
     CONSTRAINT chk_sync_outbox_entity_type CHECK (
-        entity_type IN ('project', 'note', 'artifact', 'reminder', 'note_photo', 'artifact_photo')
+        entity_type IN ('project', 'site', 'note', 'artifact', 'reminder', 'note_photo', 'artifact_photo')
     )
 );
 

@@ -9,6 +9,8 @@ import com.app.archeonotex.domain.photo.StoredPhoto
 import kotlinx.coroutines.flow.Flow
 
 interface NoteRepository {
+    fun getNotesForSite(siteId: String) : Flow<List<Note>>
+
     fun getNotesForProject(projectId: String) : Flow<List<Note>>
     fun getNoteById(id: String) : Flow<Note?>
     suspend fun createNote(newNote: NewNote, photos: List<StoredPhoto> = emptyList()) : EmptyResult<DataError.Local>

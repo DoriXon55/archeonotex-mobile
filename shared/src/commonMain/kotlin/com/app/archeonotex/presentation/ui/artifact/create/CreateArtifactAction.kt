@@ -5,6 +5,7 @@ import com.app.archeonotex.domain.photo.PickedPhoto
 import kotlinx.datetime.LocalDate
 
 sealed interface CreateArtifactAction{
+    data class OnSiteSelect(val siteId: String) : CreateArtifactAction
     data class OnNumberChange(val value: String) : CreateArtifactAction
     data class OnNameChange(val value: String) : CreateArtifactAction
     data class OnMaterialChange(val value: String) : CreateArtifactAction

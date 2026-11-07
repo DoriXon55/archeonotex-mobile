@@ -41,28 +41,24 @@ import archeonotex.shared.generated.resources.common_more_options
 import archeonotex.shared.generated.resources.project_details_delete_confirm
 import archeonotex.shared.generated.resources.project_details_delete_message
 import archeonotex.shared.generated.resources.project_details_delete_title
-import archeonotex.shared.generated.resources.project_details_fab_add_artifact
-import archeonotex.shared.generated.resources.project_details_fab_add_note
+import archeonotex.shared.generated.resources.project_details_fab_add_site
 import archeonotex.shared.generated.resources.project_details_fab_add_reminder
 import archeonotex.shared.generated.resources.project_details_menu_delete
 import archeonotex.shared.generated.resources.project_details_menu_edit
-import archeonotex.shared.generated.resources.project_details_tab_artifacts
-import archeonotex.shared.generated.resources.project_details_tab_notes
 import archeonotex.shared.generated.resources.project_details_tab_overview
 import archeonotex.shared.generated.resources.project_details_tab_reports
+import archeonotex.shared.generated.resources.project_details_tab_sites
 import archeonotex.shared.generated.resources.report_generate
 import com.app.archeonotex.domain.model.Project
 import com.app.archeonotex.domain.model.ReminderType
 import com.app.archeonotex.domain.model.SyncStatus
-import com.app.archeonotex.presentation.components.artifacts.ArtifactTab
-import com.app.archeonotex.presentation.components.notes.NoteTab
 import com.app.archeonotex.presentation.components.OverviewTab
 import com.app.archeonotex.presentation.components.projects.ProjectDetailsCard
 import com.app.archeonotex.presentation.components.reports.ReportTab
+import com.app.archeonotex.presentation.components.sites.SiteTab
 import com.app.archeonotex.presentation.theme.AppTheme
-import com.app.archeonotex.presentation.ui.items.ArtifactUiItem
-import com.app.archeonotex.presentation.ui.items.NoteUiItem
 import com.app.archeonotex.presentation.ui.items.ReminderUiItem
+import com.app.archeonotex.presentation.ui.items.SiteUiItem
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -85,7 +81,6 @@ fun PreviewProjectDetailsScreen(){
                     userId = fakeUserId,
                     name = "Wykopaliska Biskupin - Sektor 3",
                     description = "Zmockowany projekt do testów interfejsu",
-                    azpNumber = "AZP-123",
                     permitNumber = "PERMIT-456",
                     permitIssuedAt = null,
                     permitExpiresAt = null,
@@ -100,20 +95,14 @@ fun PreviewProjectDetailsScreen(){
                     syncStatus = SyncStatus.PENDING,
                     deletedAt = null
                 ),
-                artifacts = listOf(
-                    ArtifactUiItem(
+                sites = listOf(
+                    SiteUiItem(
                         id = Uuid.random(),
-                        name = "Artefakt",
-                        context = "Znaleziony w ziemi",
-                        artifactNumber = "321-wsk",
-                        formattedDate = "15 OCTOBER 2026"
-                    )
-                ),
-                notes = listOf(
-                    NoteUiItem(
-                        id = Uuid.random(),
-                        title = "Notatka z dnia 15.10.2026",
-                        formattedDate = "15 OCTOBER 2026"
+                        title = "Biskupin 4",
+                        azp = "AZP 45-35/12",
+                        noteCount = 3,
+                        artifactCount = 2,
+                        lastEntry = "15.10.2026",
                     )
                 ),
                 reminders = listOf(
@@ -126,10 +115,8 @@ fun PreviewProjectDetailsScreen(){
             ),
             onAction = { },
             onEditProject = { },
-            onArtifactClick = { },
-            onNoteClick = { },
-            onAddArtifact = { },
-            onAddNote = { },
+            onSiteClick = { },
+            onAddSite = { },
             onAddReminder = { },
             onEditReminder = { },
             onReportClick = { },
@@ -140,9 +127,8 @@ fun PreviewProjectDetailsScreen(){
 
 
 private enum class ProjectTab(val title: StringResource) {
+    SITES(Res.string.project_details_tab_sites),
     OVERVIEW(Res.string.project_details_tab_overview),
-    ARTIFACTS(Res.string.project_details_tab_artifacts),
-    NOTES(Res.string.project_details_tab_notes),
     REPORTS(Res.string.project_details_tab_reports)
 }
 
@@ -151,10 +137,8 @@ fun ProjectDetailsScreen(
     state: ProjectDetailsState,
     onAction: (ProjectDetailsAction) -> Unit,
     onEditProject: () -> Unit,
-    onArtifactClick: (String) -> Unit,
-    onNoteClick: (String) -> Unit,
-    onAddArtifact: () -> Unit,
-    onAddNote: () -> Unit,
+    onSiteClick: (String) -> Unit,
+    onAddSite: () -> Unit,
     onAddReminder: () -> Unit,
     onEditReminder: (String) -> Unit,
     onReportClick: (String) -> Unit,
@@ -162,7 +146,7 @@ fun ProjectDetailsScreen(
 ){
 
 
-    var selectedTab by rememberSaveable { mutableStateOf(ProjectTab.OVERVIEW) }
+    var selectedTab by rememberSaveable { mutableStateOf(ProjectTab.SITES) }
     var expanded by remember { mutableStateOf(false) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -180,17 +164,13 @@ fun ProjectDetailsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
             when(selectedTab){
+                ProjectTab.SITES -> AddFab(
+                    description = stringResource(Res.string.project_details_fab_add_site),
+                    onClick = onAddSite
+                )
                 ProjectTab.OVERVIEW -> AddFab(
                     description = stringResource(Res.string.project_details_fab_add_reminder),
                     onClick = onAddReminder
-                )
-                ProjectTab.ARTIFACTS -> AddFab(
-                    description = stringResource(Res.string.project_details_fab_add_artifact),
-                    onClick = onAddArtifact
-                )
-                ProjectTab.NOTES -> AddFab(
-                    description = stringResource(Res.string.project_details_fab_add_note),
-                    onClick = onAddNote
                 )
                 ProjectTab.REPORTS -> GenerateReportFab(
                     description = stringResource(Res.string.report_generate),
@@ -277,20 +257,15 @@ fun ProjectDetailsScreen(
 
             when(selectedTab)
             {
+                ProjectTab.SITES -> SiteTab(
+                    sites = state.sites,
+                    onSiteClick = onSiteClick,
+                    modifier = Modifier.weight(1f)
+                )
                 ProjectTab.OVERVIEW -> OverviewTab(
                     state = state,
                     onEditReminder = onEditReminder,
                     onReminderDismiss = {onAction(ProjectDetailsAction.OnReminderDismiss(it))},
-                    modifier = Modifier.weight(1f)
-                )
-                ProjectTab.ARTIFACTS -> ArtifactTab(
-                    artifacts = state.artifacts,
-                    onArtifactClick = onArtifactClick,
-                    modifier = Modifier.weight(1f)
-                )
-                ProjectTab.NOTES -> NoteTab(
-                    notes = state.notes,
-                    onNoteClick = onNoteClick,
                     modifier = Modifier.weight(1f)
                 )
                 ProjectTab.REPORTS -> ReportTab(

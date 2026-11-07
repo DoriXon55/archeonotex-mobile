@@ -5,6 +5,7 @@ import kotlin.time.Instant
 
 enum class ConflictEntity(val wire: String) {
     PROJECT("project"),
+    SITE("site"),
     NOTE("note"),
     ARTIFACT("artifact"),
     REMINDER("reminder"),
@@ -34,7 +35,7 @@ data class SyncConflict(
         get() = !serverDeleted && (localDeleted || entity in EDITABLE)
 
     private companion object {
-        val EDITABLE = setOf(ConflictEntity.PROJECT, ConflictEntity.NOTE, ConflictEntity.ARTIFACT, ConflictEntity.REMINDER)
+        val EDITABLE = setOf(ConflictEntity.PROJECT, ConflictEntity.SITE, ConflictEntity.NOTE, ConflictEntity.ARTIFACT, ConflictEntity.REMINDER)
     }
 }
 

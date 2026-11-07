@@ -5,6 +5,7 @@ import com.app.archeonotex.domain.photo.PickedPhoto
 import kotlinx.datetime.LocalDate
 
 sealed interface CreateNoteAction {
+    data class OnSiteSelect(val siteId: String) : CreateNoteAction
     data class OnTitleChange(val value: String) : CreateNoteAction
     data class OnContentChange(val value: String) : CreateNoteAction
 

@@ -46,13 +46,13 @@ private fun seedDemoData(database: ArcheoNoteX, userId: String, now: kotlin.time
     val outbox = OutboxRecorder(database.sync_outboxQueries)
     val projectId = Uuid.random().toString()
     val reminderId = Uuid.random().toString()
+    val siteId = Uuid.random().toString()
 
     database.projectQueries.insertProject(
         id = projectId,
         userId = userId,
         name = "Wykopaliska Biskupin - Sektor 3",
         description = "Zmockowany projekt do testów interfejsu",
-        azpNumber = "AZP-123",
         permitNumber = "PERMIT-456",
         permitIssuedAt = null,
         permitExpiresAt = null,
@@ -63,6 +63,22 @@ private fun seedDemoData(database: ArcheoNoteX, userId: String, now: kotlin.time
         now = now,
     )
     outbox.record(SyncEntityType.PROJECT, projectId, SyncOperation.CREATE)
+
+    database.sitesQueries.insertSite(
+        id = siteId,
+        projectId = projectId,
+        userId = userId,
+        locality = "Biskupin",
+        name = null,
+        localityNumber = "4",
+        azpArea = "45-35",
+        azpNumber = "12",
+        description = "Osada obronna kultury łużyckiej",
+        latitude = 52.787,
+        longitude = 17.738,
+        now = now,
+    )
+    outbox.record(SyncEntityType.SITE, siteId, SyncOperation.CREATE)
 
     database.remindersQueries.insertReminder(
         id = reminderId,

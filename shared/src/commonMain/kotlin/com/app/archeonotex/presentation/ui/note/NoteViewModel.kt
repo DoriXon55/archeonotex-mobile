@@ -9,6 +9,11 @@ import com.app.archeonotex.domain.photo.PhotoStorage
 import com.app.archeonotex.domain.photo.PhotoSyncRepository
 import com.app.archeonotex.domain.repository.note.NotePhotoRepository
 import com.app.archeonotex.domain.repository.note.NoteRepository
+import com.app.archeonotex.domain.repository.site.SiteRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import com.app.archeonotex.navigation.Route
 import com.app.archeonotex.presentation.components.SnackbarController
 import com.app.archeonotex.presentation.components.showError
@@ -30,9 +35,11 @@ sealed interface NoteEvent {
     data object Deleted : NoteEvent
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class NoteViewModel(
     savedStateHandle: SavedStateHandle,
     private val noteRepository: NoteRepository,
+    private val siteRepository: SiteRepository,
     private val snackbar: SnackbarController,
     private val notePhotoRepository: NotePhotoRepository,
     private val photoStorage: PhotoStorage,
@@ -43,6 +50,12 @@ class NoteViewModel(
 
     private val isDeleting = MutableStateFlow(false)
 
+    private val note = noteRepository.getNoteById(noteId)
+
+    private val siteLabel: Flow<String?> = note.flatMapLatest { entry ->
+        if (entry == null) flowOf(null) else siteRepository.getSiteById(entry.siteId.toString()).map { it?.label }
+    }
+
     private val downloadRequested = mutableSetOf<String>()
 
     private val photos = notePhotoRepository.getPhotosForNote(noteId).onEach { list ->
@@ -51,8 +64,8 @@ class NoteViewModel(
         }
     }
 
-    val state: StateFlow<NoteState> = combine(noteRepository.getNoteById(noteId), photos, isDeleting) { note, photos, deleting ->
-        NoteState(isLoading = false, note = note, isDeleting = deleting, photos = photos.map { it.toPhotoUiItem() })
+    val state: StateFlow<NoteState> = combine(note, siteLabel, photos, isDeleting) { note, siteLabel, photos, deleting ->
+        NoteState(isLoading = false, note = note, siteLabel = siteLabel, isDeleting = deleting, photos = photos.map { it.toPhotoUiItem() })
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),

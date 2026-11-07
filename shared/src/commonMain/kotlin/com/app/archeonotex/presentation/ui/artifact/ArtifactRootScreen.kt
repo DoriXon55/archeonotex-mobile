@@ -8,7 +8,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ArtifactRootScreen(
-    onEditArtifact: (artifactId: String, projectId: String) -> Unit,
+    onEditArtifact: (artifactId: String, siteId: String) -> Unit,
     onNavigateBack: () -> Unit,
     viewModel: ArtifactViewModel = koinViewModel()
 ) {
@@ -26,7 +26,7 @@ fun ArtifactRootScreen(
         state = state,
         onAction = viewModel::onAction,
         onEditClick = {
-            state.artifact?.let { artifact -> onEditArtifact(artifact.id.toString(), artifact.projectId.toString()) }
+            state.artifact?.let { artifact -> onEditArtifact(artifact.id.toString(), artifact.siteId.toString()) }
         },
         onNavigateBack = onNavigateBack,
     )

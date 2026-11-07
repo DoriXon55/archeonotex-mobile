@@ -2,11 +2,14 @@ package com.app.archeonotex.presentation.ui.artifact.create
 
 import com.app.archeonotex.domain.model.GeoPoint
 import com.app.archeonotex.presentation.ui.items.PhotoUiItem
+import com.app.archeonotex.presentation.ui.items.SiteOption
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.Instant
 
 data class CreateArtifactState(
+    val siteId: String = "",
+    val sites: List<SiteOption> = emptyList(),
     val number: String = "",
     val name: String = "",
     val material: String = "",

@@ -9,6 +9,8 @@ import com.app.archeonotex.domain.model.dtos.artifact.NewArtifact
 import kotlinx.coroutines.flow.Flow
 
 interface ArtifactRepository {
+    fun getArtifactsForSite(siteId: String) : Flow<List<Artifact>>
+
     fun getArtifactsForProject(projectId: String) : Flow<List<Artifact>>
     fun getArtifactById(id: String) : Flow<Artifact?>
     suspend fun createArtifact(newArtifact: NewArtifact, photos: List<StoredPhoto> = emptyList()) : EmptyResult<DataError.Local>

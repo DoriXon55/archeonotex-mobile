@@ -21,6 +21,7 @@ import com.app.archeonotex.domain.photo.PhotoSyncRepository
 import com.app.archeonotex.domain.photo.PickedPhoto
 import com.app.archeonotex.domain.repository.artifact.ArtifactPhotoRepository
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
+import com.app.archeonotex.domain.repository.site.SiteRepository
 import com.app.archeonotex.domain.speech.SpeechEvent
 import com.app.archeonotex.domain.speech.SpeechToText
 import com.app.archeonotex.navigation.Route
@@ -29,6 +30,7 @@ import com.app.archeonotex.presentation.components.UiEvent
 import com.app.archeonotex.presentation.components.photos.toUiText
 import com.app.archeonotex.presentation.components.showError
 import com.app.archeonotex.presentation.ui.items.toPhotoRef
+import com.app.archeonotex.presentation.ui.items.toOption
 import com.app.archeonotex.presentation.ui.items.toPhotoUiItem
 import com.app.archeonotex.presentation.util.PhotoFormDrafts
 import kotlinx.coroutines.Job
@@ -57,6 +59,7 @@ class CreateArtifactViewModel(
     savedStateHandle: SavedStateHandle,
     private val locationProvider: LocationProvider,
     private val artifactRepository: ArtifactRepository,
+    private val siteRepository: SiteRepository,
     private val snackbar: SnackbarController,
     private val speechToText: SpeechToText,
     private val artifactPhotoRepository: ArtifactPhotoRepository,
@@ -65,7 +68,6 @@ class CreateArtifactViewModel(
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Route.CreateArtifactScreen>()
-    private val projectId = route.projectId
 
     private val editedArtifactId = route.artifactId
 
@@ -73,6 +75,7 @@ class CreateArtifactViewModel(
 
     private val _state = MutableStateFlow(
         CreateArtifactState(
+            siteId = route.siteId,
             isSpeechAvailable = speechToText.isAvailable(),
             isEditMode = editedArtifactId != null,
             isLoading = editedArtifactId != null,
@@ -90,6 +93,7 @@ class CreateArtifactViewModel(
 
     init {
         editedArtifactId?.let(::loadArtifact)
+        loadSites(route.siteId)
     }
 
     fun onAction(action: CreateArtifactAction) {
@@ -127,6 +131,7 @@ class CreateArtifactViewModel(
             CreateArtifactAction.OnAddLocationClick -> addLocation()
             CreateArtifactAction.OnRemoveLocationClick -> _state.update { it.copy(location = null) }
             CreateArtifactAction.OnSaveClick -> save()
+            is CreateArtifactAction.OnSiteSelect -> _state.update { it.copy(siteId = action.siteId) }
 
             CreateArtifactAction.OnTakePhotoClick, CreateArtifactAction.OnPickPhotosClick -> Unit
             is CreateArtifactAction.OnPhotosPicked -> importPhotos(action.photos)
@@ -176,7 +181,7 @@ class CreateArtifactViewModel(
             val result = if (artifact != null) {
                 artifactRepository.updateArtifact(current.applyTo(artifact), photoChanges)
             } else {
-                artifactRepository.createArtifact(current.toNewArtifact(projectId), photoChanges.added)
+                artifactRepository.createArtifact(current.toNewArtifact(current.siteId), photoChanges.added)
             }
             _state.update { it.copy(isSaving = false) }
             when (result) {
@@ -186,6 +191,14 @@ class CreateArtifactViewModel(
                 }
                 is Result.Error -> snackbar.showError(result.error)
             }
+        }
+    }
+
+    private fun loadSites(siteId: String) {
+        viewModelScope.launch {
+            val site = siteRepository.getSiteById(siteId).first() ?: return@launch
+            val options = siteRepository.getSitesForProject(site.projectId.toString()).first().map { it.toOption() }
+            _state.update { it.copy(sites = options) }
         }
     }
 

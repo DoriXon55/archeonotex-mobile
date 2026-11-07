@@ -14,6 +14,13 @@ import archeonotex.shared.generated.resources.conflict_type_note
 import archeonotex.shared.generated.resources.conflict_type_other
 import archeonotex.shared.generated.resources.conflict_type_photo
 import archeonotex.shared.generated.resources.conflict_type_project
+import archeonotex.shared.generated.resources.conflict_type_site
+import archeonotex.shared.generated.resources.site_field_azp_area
+import archeonotex.shared.generated.resources.site_field_azp_number
+import archeonotex.shared.generated.resources.site_field_description
+import archeonotex.shared.generated.resources.site_field_locality
+import archeonotex.shared.generated.resources.site_field_locality_number
+import archeonotex.shared.generated.resources.site_field_name
 import archeonotex.shared.generated.resources.conflict_type_reminder
 import archeonotex.shared.generated.resources.create_artifact_field_condition
 import archeonotex.shared.generated.resources.create_artifact_field_context
@@ -27,7 +34,6 @@ import archeonotex.shared.generated.resources.create_artifact_recorded_at
 import archeonotex.shared.generated.resources.create_note_field_content
 import archeonotex.shared.generated.resources.create_note_field_title
 import archeonotex.shared.generated.resources.create_note_recorded_at
-import archeonotex.shared.generated.resources.create_project_azp
 import archeonotex.shared.generated.resources.create_project_description
 import archeonotex.shared.generated.resources.create_project_name
 import archeonotex.shared.generated.resources.create_project_permit
@@ -74,13 +80,14 @@ fun SyncConflict.toUiItem(timeZone: TimeZone = TimeZone.currentSystemDefault()):
     id = id,
     type = when (entity) {
         ConflictEntity.PROJECT -> Res.string.conflict_type_project
+        ConflictEntity.SITE -> Res.string.conflict_type_site
         ConflictEntity.NOTE -> Res.string.conflict_type_note
         ConflictEntity.ARTIFACT -> Res.string.conflict_type_artifact
         ConflictEntity.REMINDER -> Res.string.conflict_type_reminder
         ConflictEntity.NOTE_PHOTO, ConflictEntity.ARTIFACT_PHOTO -> Res.string.conflict_type_photo
         ConflictEntity.OTHER -> Res.string.conflict_type_other
     },
-    title = listOf("title", "name", "fileName").firstNotNullOfOrNull { key -> local[key] ?: server[key] }
+    title = listOf("title", "name", "locality", "fileName").firstNotNullOfOrNull { key -> local[key] ?: server[key] }
         ?.takeIf { it.isNotBlank() } ?: entityId.take(8),
     reason = when {
         serverDeleted -> Res.string.conflict_reason_server_deleted
@@ -130,7 +137,6 @@ private fun allFields(entity: ConflictEntity, p: Map<String, String?>, tz: TimeZ
         ConflictEntity.PROJECT -> listOf(
             f(Res.string.create_project_name, p["name"]),
             f(Res.string.create_project_description, p["description"]),
-            f(Res.string.create_project_azp, p["azpNumber"]),
             f(Res.string.create_project_permit, p["permitNumber"]),
             f(Res.string.create_project_permit_issued, p["permitIssuedAt"]?.let { formatValue(it, tz) }),
             f(Res.string.create_project_permit_expires, p["permitExpiresAt"]?.let { formatValue(it, tz) }),
@@ -138,6 +144,15 @@ private fun allFields(entity: ConflictEntity, p: Map<String, String?>, tz: TimeZ
             f(Res.string.conflict_field_location_name, p["locationName"]),
             f(Res.string.note_details_location, location),
             f(Res.string.project_filter_archived, p["isArchived"]),
+        )
+        ConflictEntity.SITE -> listOf(
+            f(Res.string.site_field_locality, p["locality"]),
+            f(Res.string.site_field_name, p["name"]),
+            f(Res.string.site_field_locality_number, p["localityNumber"]),
+            f(Res.string.site_field_azp_area, p["azpArea"]),
+            f(Res.string.site_field_azp_number, p["azpNumber"]),
+            f(Res.string.site_field_description, p["description"]),
+            f(Res.string.note_details_location, location),
         )
         ConflictEntity.REMINDER -> listOf(
             f(Res.string.create_reminder_field_title, p["title"]),

@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import archeonotex.shared.generated.resources.Res
+import archeonotex.shared.generated.resources.entry_site_label
 import archeonotex.shared.generated.resources.artifact_details_delete_message
 import archeonotex.shared.generated.resources.artifact_details_delete_title
 import archeonotex.shared.generated.resources.artifact_details_location
@@ -77,7 +78,7 @@ private fun ArtifactScreenPreview() {
                 isLoading = false,
                 artifact = Artifact(
                     id = Uuid.random(),
-                    projectId = Uuid.random(),
+                    siteId = Uuid.random(),
                     userId = Uuid.random(),
                     artifactNumber = "A-001",
                     name = "Fragment naczynia",
@@ -176,7 +177,11 @@ fun ArtifactScreen(
             ) {
                 ArtifactHeader(
                     title = artifact.name,
-                    subtitle = "${artifact.artifactNumber} · ${artifact.recordedAt.toDisplayDateTime()}",
+                    subtitle = listOfNotNull(
+                        artifact.artifactNumber,
+                        artifact.recordedAt.toDisplayDateTime(),
+                        state.siteLabel?.let { stringResource(Res.string.entry_site_label, it) },
+                    ).joinToString(" · "),
                 )
 
                 val details = artifact.detailRows()

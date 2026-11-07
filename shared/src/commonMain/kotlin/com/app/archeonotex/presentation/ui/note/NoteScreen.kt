@@ -40,6 +40,7 @@ import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.common_back
 import archeonotex.shared.generated.resources.common_cancel
 import archeonotex.shared.generated.resources.common_delete
+import archeonotex.shared.generated.resources.entry_site_label
 import archeonotex.shared.generated.resources.common_edit
 import archeonotex.shared.generated.resources.note_details_altitude
 import archeonotex.shared.generated.resources.note_details_delete_message
@@ -71,7 +72,7 @@ private fun NoteScreenPreview() {
                 isLoading = false,
                 note = Note(
                     id = Uuid.random(),
-                    projectId = Uuid.random(),
+                    siteId = Uuid.random(),
                     userId = Uuid.random(),
                     title = "Sonda 2, warstwa 3",
                     content = "Warstwa brązowa z fragmentami ceramiki i węgla drzewnego.",
@@ -163,7 +164,11 @@ fun NoteScreen(
                     .padding(horizontal = spacing.screenHorizontal, vertical = spacing.screenVertical),
                 verticalArrangement = Arrangement.spacedBy(spacing.large),
             ) {
-                NoteHeader(title = note.title, subtitle = note.recordedAt.toDisplayDateTime())
+                val siteText = state.siteLabel?.let { stringResource(Res.string.entry_site_label, it) }
+                NoteHeader(
+                    title = note.title,
+                    subtitle = listOfNotNull(note.recordedAt.toDisplayDateTime(), siteText).joinToString("  ·  "),
+                )
 
                 NoteSection {
                     val content = note.content

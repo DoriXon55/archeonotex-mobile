@@ -1,0 +1,115 @@
+import kotlin.time.Instant;
+
+CREATE TABLE SiteEntity (
+    id              TEXT NOT NULL PRIMARY KEY,
+    project_id      TEXT NOT NULL,
+    user_id         TEXT NOT NULL REFERENCES UserEntity (id),
+    locality        TEXT NOT NULL,
+    name            TEXT,
+    locality_number TEXT,
+    azp_area        TEXT,
+    azp_number      TEXT,
+    description     TEXT,
+    latitude        REAL,
+    longitude       REAL,
+    version         INTEGER NOT NULL DEFAULT 0,
+    sync_status     TEXT NOT NULL DEFAULT 'PENDING',
+    deleted_at      INTEGER AS Instant,
+    created_at      INTEGER AS Instant NOT NULL,
+    updated_at      INTEGER AS Instant NOT NULL,
+
+    CONSTRAINT chk_site_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
+);
+
+CREATE INDEX idx_sites_project_id ON SiteEntity(project_id);
+CREATE INDEX idx_sites_user_id ON SiteEntity(user_id);
+
+
+getSitesForProject:
+SELECT * FROM SiteEntity
+WHERE project_id = :projectId
+  AND user_id = :userId
+  AND deleted_at IS NULL
+ORDER BY created_at ASC;
+
+getSiteById:
+SELECT * FROM SiteEntity
+WHERE id = :id
+  AND user_id = :userId
+  AND deleted_at IS NULL;
+
+insertSite:
+INSERT INTO SiteEntity (
+    id, project_id, user_id, locality, name, locality_number, azp_area, azp_number, description,
+    latitude, longitude, version, sync_status, deleted_at, created_at, updated_at
+) VALUES (
+    :id, :projectId, :userId, :locality, :name, :localityNumber, :azpArea, :azpNumber, :description,
+    :latitude, :longitude, 0, 'PENDING', NULL, :now, :now
+);
+
+updateSite:
+UPDATE SiteEntity
+SET locality = :locality,
+    name = :name,
+    locality_number = :localityNumber,
+    azp_area = :azpArea,
+    azp_number = :azpNumber,
+    description = :description,
+    latitude = :latitude,
+    longitude = :longitude,
+    sync_status = 'PENDING',
+    updated_at = :updatedAt
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
+
+softDeleteSite:
+UPDATE SiteEntity
+SET deleted_at = :deletedAt, updated_at = :updatedAt, sync_status = 'PENDING'
+WHERE id = :id AND user_id = :userId AND deleted_at IS NULL;
+
+
+------------------------------------------------------------------------------------------
+-- QUERIES FOR SYNC ENGINE
+------------------------------------------------------------------------------------------
+
+getSiteForSync:
+SELECT * FROM SiteEntity WHERE id = :id AND user_id = :userId;
+
+markSiteSynced:
+UPDATE SiteEntity
+SET version = :version, sync_status = 'SYNCED'
+WHERE id = :id AND user_id = :userId;
+
+setSiteServerVersion:
+UPDATE SiteEntity
+SET version = :version
+WHERE id = :id AND user_id = :userId AND version < :version;
+
+applyRemoteSite:
+UPDATE SiteEntity
+SET project_id = :projectId,
+    locality = :locality,
+    name = :name,
+    locality_number = :localityNumber,
+    azp_area = :azpArea,
+    azp_number = :azpNumber,
+    description = :description,
+    latitude = :latitude,
+    longitude = :longitude,
+    deleted_at = :deletedAt,
+    created_at = :createdAt,
+    updated_at = :updatedAt,
+    version = :version,
+    sync_status = 'SYNCED'
+WHERE id = :id
+  AND user_id = :userId
+  AND version < :version
+  AND sync_status != 'PENDING';
+
+insertRemoteSite:
+INSERT OR IGNORE INTO SiteEntity (
+    id, project_id, user_id, locality, name, locality_number, azp_area, azp_number, description,
+    latitude, longitude, version, sync_status, deleted_at, created_at, updated_at
+) VALUES (
+    :id, :projectId, :userId, :locality, :name, :localityNumber, :azpArea, :azpNumber, :description,
+    :latitude, :longitude, :version, 'SYNCED', :deletedAt, :createdAt, :updatedAt
+);

@@ -19,6 +19,7 @@ import com.app.archeonotex.domain.model.NotePhoto
 import com.app.archeonotex.domain.model.Project
 import com.app.archeonotex.domain.model.Report
 import com.app.archeonotex.domain.model.ReportStatus
+import com.app.archeonotex.domain.model.Site
 import com.app.archeonotex.domain.model.User
 import com.app.archeonotex.domain.model.toDomain
 import com.app.archeonotex.domain.report.ReportModelBuilder
@@ -111,6 +112,7 @@ class ReportRepositoryImpl(
                     generatedAt = startedAt,
                     project = snapshot.project,
                     author = snapshot.author,
+                    sites = snapshot.sites,
                     notes = snapshot.notes,
                     notePhotos = snapshot.notePhotos,
                     artifacts = snapshot.artifacts,
@@ -188,6 +190,7 @@ class ReportRepositoryImpl(
     private class Snapshot(
         val project: Project,
         val author: User?,
+        val sites: List<Site>,
         val notes: List<Note>,
         val notePhotos: List<NotePhoto>,
         val artifacts: List<Artifact>,
@@ -201,11 +204,13 @@ class ReportRepositoryImpl(
                 null
             } else {
                 val author = db.usersQueries.getUserById(id = userId).executeAsOneOrNull()?.toDomain()
+                val sites = db.sitesQueries.getSitesForProject(projectId = projectId, userId = userId).executeAsList()
                 val noteRows = db.notesQueries.getNotesForProject(projectId = projectId, userId = userId).executeAsList()
                 val artifactRows = db.artifactsQueries.getArtifactsForProject(projectId = projectId, userId = userId).executeAsList()
                 Snapshot(
                     project = project,
                     author = author,
+                    sites = sites.map { it.toDomain() },
                     notes = noteRows.map { it.toDomain() },
                     notePhotos = noteRows.flatMap { note ->
                         db.note_photosQueries.getPhotosForNote(noteId = note.id, userId = userId).executeAsList().map { it.toDomain() }

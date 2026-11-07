@@ -10,10 +10,12 @@ import com.app.archeonotex.domain.repository.note.NoteRepository
 import com.app.archeonotex.domain.repository.project.ProjectRepository
 import com.app.archeonotex.domain.repository.reminder.ReminderRepository
 import com.app.archeonotex.domain.repository.report.ReportRepository
+import com.app.archeonotex.domain.repository.site.SiteRepository
 import com.app.archeonotex.navigation.Route
 import com.app.archeonotex.presentation.components.SnackbarController
 import com.app.archeonotex.presentation.components.showError
 import com.app.archeonotex.presentation.ui.items.toUiItem
+import com.app.archeonotex.presentation.ui.items.toUiItems
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +35,7 @@ sealed interface ProjectDetailsEvent {
 class ProjectDetailsViewModel(
     savedStateHandle: SavedStateHandle,
     artifactRepository: ArtifactRepository,
+    siteRepository: SiteRepository,
     private val projectRepository: ProjectRepository,
     private val reminderRepository: ReminderRepository,
     noteRepository: NoteRepository,
@@ -43,18 +46,22 @@ class ProjectDetailsViewModel(
 
     private val isGeneratingReport = MutableStateFlow(false)
 
+    private val sites = combine(
+        siteRepository.getSitesForProject(projectId),
+        noteRepository.getNotesForProject(projectId),
+        artifactRepository.getArtifactsForProject(projectId),
+    ) { sites, notes, artifacts -> sites.toUiItems(notes, artifacts) }
+
     private val content = combine(
         flow = projectRepository.getProjectById(projectId),
-        flow2 = noteRepository.getNotesForProject(projectId),
-        flow3 = artifactRepository.getArtifactsForProject(projectId),
-        flow4 = reminderRepository.getActiveRemindersForProject(projectId),
-        flow5 = reportRepository.getReportsForProject(projectId),
-    ) { project, notes, artifacts, reminder, reports ->
+        flow2 = sites,
+        flow3 = reminderRepository.getActiveRemindersForProject(projectId),
+        flow4 = reportRepository.getReportsForProject(projectId),
+    ) { project, sites, reminder, reports ->
         ProjectDetailsState(
             isLoading = false,
             project = project,
-            notes = notes.map { it.toUiItem() },
-            artifacts = artifacts.map { it.toUiItem() },
+            sites = sites,
             reminders = reminder.map { it.toUiItem() },
             reports = reports.map { it.toUiItem() },
         )

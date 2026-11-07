@@ -60,7 +60,6 @@
     <string name="create_project_name">Project name</string>
     <string name="create_project_name_required">Enter a project name</string>
     <string name="create_project_location">Location</string>
-    <string name="create_project_azp">AZP number</string>
     <string name="create_project_permit">Permit number</string>
     <string name="create_project_description">Description (optional)</string>
     <string name="create_project_section_dates">Dates and deadlines</string>
@@ -158,7 +157,7 @@
     <string name="project_details_menu_delete">Delete project</string>
 
     <string name="project_details_delete_title">Delete project?</string>
-    <string name="project_details_delete_message">The project and its artifacts, notes and reminders will be deleted.</string>
+    <string name="project_details_delete_message">The project and its sites, artifacts, notes and reminders will be deleted.</string>
     <string name="project_details_delete_confirm">Delete</string>
 
     <string name="project_details_permit_title">Permit</string>
@@ -370,4 +369,33 @@
     <string name="conflict_restored">Your version will be sent at the next sync.</string>
     <string name="conflict_error_deleted">This was deleted on another device, so your version can't be restored.</string>
     <string name="conflict_error_unknown">Couldn't resolve the conflict. Try again.</string>
+
+    <string name="project_details_tab_sites">Sites</string>
+    <string name="project_details_fab_add_site">Add site</string>
+    <string name="project_details_empty_sites_title">No sites yet</string>
+    <string name="project_details_empty_sites_description">Add the site where you carry out the research. For a watching brief without a known site, enter just the locality; add the numbers once the heritage office assigns them.</string>
+    <string name="site_card_counts">Notes: %1$s · Artifacts: %2$s</string>
+    <string name="site_card_last_entry">Last entry: %1$s</string>
+    <string name="site_no_azp">No AZP number yet</string>
+    <string name="site_details_not_found">Site not found</string>
+    <string name="site_details_menu_edit">Edit site</string>
+    <string name="site_details_menu_delete">Delete site</string>
+    <string name="site_details_delete_title">Delete site?</string>
+    <string name="site_details_delete_message">Site %1$s will be deleted together with its notes (%2$s), artifacts (%3$s) and their photos.</string>
+    <string name="create_site_title">New site</string>
+    <string name="edit_site_title">Edit site</string>
+    <string name="create_site_section_numbers">Numbering</string>
+    <string name="create_site_numbers_hint">Numbers are optional: a newly discovered site gets them from the heritage office later.</string>
+    <string name="create_site_locality_required">Enter the locality</string>
+    <string name="create_site_save">Save site</string>
+    <string name="site_field_locality">Locality</string>
+    <string name="site_field_name">Site name (optional)</string>
+    <string name="site_field_locality_number">Site number in the locality</string>
+    <string name="site_field_azp_area">AZP area (e.g. 17-45)</string>
+    <string name="site_field_azp_number">Site number in the AZP area</string>
+    <string name="site_field_description">Description (optional)</string>
+    <string name="entry_field_site">Site</string>
+    <string name="entry_site_label">Site: %1$s</string>
+    <string name="dashboard_continue_title">Continue working</string>
+    <string name="conflict_type_site">Site</string>
 </resources>

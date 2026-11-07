@@ -39,10 +39,12 @@ import archeonotex.shared.generated.resources.create_note_recorded_at
 import archeonotex.shared.generated.resources.create_note_save
 import archeonotex.shared.generated.resources.create_note_title
 import archeonotex.shared.generated.resources.edit_note_title
+import archeonotex.shared.generated.resources.entry_field_site
 import com.app.archeonotex.presentation.components.DictationButton
 import com.app.archeonotex.presentation.components.forms.ArcheoDateField
 import com.app.archeonotex.presentation.components.forms.ArcheoTextField
 import com.app.archeonotex.presentation.components.forms.LocationField
+import com.app.archeonotex.presentation.components.forms.SiteSelectField
 import com.app.archeonotex.presentation.components.photos.PhotoFormSection
 import com.app.archeonotex.presentation.components.photos.PhotoViewerDialog
 import com.app.archeonotex.presentation.theme.AppTheme
@@ -117,6 +119,14 @@ fun CreateNoteScreen(
                 .padding(horizontal = spacing.screenHorizontal, vertical = spacing.screenVertical),
             verticalArrangement = Arrangement.spacedBy(spacing.large)
         ) {
+            SiteSelectField(
+                selectedId = state.siteId,
+                options = state.sites,
+                onSelect = { onAction(CreateNoteAction.OnSiteSelect(it)) },
+                label = stringResource(Res.string.entry_field_site),
+                enabled = !state.isSaving,
+            )
+
             ArcheoTextField(
                 value = state.title,
                 onValueChange = {onAction(CreateNoteAction.OnTitleChange(it))},

@@ -6,15 +6,15 @@ import kotlin.time.Instant
 
 
 data class NewNote(
-    val projectId: String,
+    val siteId: String,
     val title: String,
     val content: String?,
     val location: GeoPoint?,
     val recordedAt: Instant
 )
 
-fun CreateNoteState.toNewNote(projectId: String) = NewNote(
-    projectId = projectId, title = title.trim(),
+fun CreateNoteState.toNewNote(siteId: String) = NewNote(
+    siteId = siteId, title = title.trim(),
     content = content.trim().ifBlank { null },
     location = location,
     recordedAt = recordedAt

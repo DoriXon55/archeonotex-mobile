@@ -81,6 +81,11 @@ kotlin {
             implementation(libs.kotlin.test)
         }
 
+        getByName("androidHostTest").dependencies {
+            implementation(libs.sqldelight.sqlite.driver)
+            implementation(libs.multiplatform.settings.test)
+        }
+
         iosMain.dependencies {
             implementation(libs.sqldelight.native.driver)
             implementation(libs.ktor.client.darwin)

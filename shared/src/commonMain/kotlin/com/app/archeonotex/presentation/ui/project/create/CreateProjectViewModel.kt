@@ -28,6 +28,8 @@ import kotlinx.coroutines.launch
 
 
 sealed interface CreateProjectEvent {
+    data class Created(val projectId: String) : CreateProjectEvent
+
     data object Saved : CreateProjectEvent
 
     data object Close : CreateProjectEvent
@@ -66,9 +68,6 @@ class CreateProjectViewModel(
             is CreateProjectAction.OnLocationChange ->
                 _state.update { it.copy(locationName = action.value) }
 
-            is CreateProjectAction.OnAzpNumberChange ->
-                _state.update { it.copy(azpNumber = action.value) }
-
             is CreateProjectAction.OnPermitNumberChange ->
                 _state.update { it.copy(permitNumber = action.value) }
 
@@ -106,15 +105,20 @@ class CreateProjectViewModel(
         _state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             val project = editedProject
-            val result = if (project != null) {
-                projectRepository.updateProject(current.applyTo(project))
+            if (project != null) {
+                val result = projectRepository.updateProject(current.applyTo(project))
+                _state.update { it.copy(isSaving = false) }
+                when (result) {
+                    is Result.Success -> _events.send(CreateProjectEvent.Saved)
+                    is Result.Error -> snackbar.showError(result.error)
+                }
             } else {
-                projectRepository.createProject(current.toNewProject())
-            }
-            _state.update { it.copy(isSaving = false) }
-            when (result) {
-                is Result.Success -> _events.send(CreateProjectEvent.Saved)
-                is Result.Error -> snackbar.showError(result.error)
+                val result = projectRepository.createProject(current.toNewProject())
+                _state.update { it.copy(isSaving = false) }
+                when (result) {
+                    is Result.Success -> _events.send(CreateProjectEvent.Created(result.data))
+                    is Result.Error -> snackbar.showError(result.error)
+                }
             }
         }
     }

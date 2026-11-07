@@ -70,6 +70,11 @@ internal class Database(databaseDriverFactory: DatabaseDriverFactory,
             updated_atAdapter = instantAdapter,
             drive_trashed_atAdapter = instantAdapter
         ),
+        SiteEntityAdapter = SiteEntity.Adapter(
+            deleted_atAdapter = instantAdapter,
+            created_atAdapter = instantAdapter,
+            updated_atAdapter = instantAdapter
+        ),
         NotesEntityAdapter = NotesEntity.Adapter(
             recorded_atAdapter = instantAdapter,
             deleted_atAdapter = instantAdapter,

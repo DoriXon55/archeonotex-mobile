@@ -40,6 +40,15 @@ class ArtifactRepositoryImpl(
     private val queries = db.artifactsQueries
 
 
+    override fun getArtifactsForSite(siteId: String): Flow<List<Artifact>> =
+        preferences.withUserFlowList { userId ->
+            queries
+                .getArtifactsForSite(siteId = siteId, userId = userId)
+                .asFlow()
+                .mapToList(ioDispatcher)
+                .map { entities -> entities.map { it.toDomain() } }
+        }
+
     override fun getArtifactsForProject(projectId: String): Flow<List<Artifact>> =
         preferences.withUserFlowList { userId ->
             queries
@@ -62,9 +71,10 @@ class ArtifactRepositoryImpl(
         db.writeAsUser(preferences, ioDispatcher) { userId ->
             val id = newEntityId()
             val now = clock.now()
+            db.sitesQueries.getSiteById(id = newArtifact.siteId, userId = userId).executeAsOneOrNull() ?: notFound()
             queries.insertArtifact(
                 id = id,
-                projectId = newArtifact.projectId,
+                siteId = newArtifact.siteId,
                 userId = userId,
                 artifactNumber = newArtifact.artifactNumber,
                 name = newArtifact.name,
@@ -88,10 +98,12 @@ class ArtifactRepositoryImpl(
             val id = artifact.id.toString()
             val now = clock.now()
             queries.getArtifactById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
+            db.sitesQueries.getSiteById(id = artifact.siteId.toString(), userId = userId).executeAsOneOrNull() ?: notFound()
 
             queries.updateArtifact(
                 id = id,
                 userId = userId,
+                siteId = artifact.siteId.toString(),
                 artifactNumber = artifact.artifactNumber,
                 name = artifact.name,
                 material = artifact.material,

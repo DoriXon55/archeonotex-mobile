@@ -24,6 +24,7 @@ internal interface EntitySyncAdapter {
 
 internal fun allSyncAdapters(db: ArcheoNoteX): List<EntitySyncAdapter> = listOf(
     ProjectSyncAdapter(db),
+    SiteSyncAdapter(db),
     NoteSyncAdapter(db),
     ArtifactSyncAdapter(db),
     ReminderSyncAdapter(db),
@@ -41,7 +42,6 @@ internal class ProjectSyncAdapter(db: ArcheoNoteX) : EntitySyncAdapter {
         return EntitySnapshot(e.version, buildJsonObject {
             put("name", e.name)
             put("description", e.description)
-            put("azpNumber", e.azp_number)
             put("permitNumber", e.permit_number)
             put("permitIssuedAt", e.permit_issued_at)
             put("permitExpiresAt", e.permit_expires_at)
@@ -68,7 +68,6 @@ internal class ProjectSyncAdapter(db: ArcheoNoteX) : EntitySyncAdapter {
         val r = PayloadReader(record)
         val name = r.string("name")
         val description = r.stringOrNull("description")
-        val azpNumber = r.stringOrNull("azpNumber")
         val permitNumber = r.stringOrNull("permitNumber")
         val permitIssuedAt = r.dateOrNull("permitIssuedAt")
         val permitExpiresAt = r.dateOrNull("permitExpiresAt")
@@ -81,17 +80,76 @@ internal class ProjectSyncAdapter(db: ArcheoNoteX) : EntitySyncAdapter {
         val createdAt = r.instant("createdAt")
         val updatedAt = r.instant("updatedAt")
         q.applyRemoteProject(
-            name = name, description = description, azpNumber = azpNumber, permitNumber = permitNumber,
+            name = name, description = description, permitNumber = permitNumber,
             permitIssuedAt = permitIssuedAt, permitExpiresAt = permitExpiresAt, reportDeadlineAt = reportDeadlineAt,
             latitude = latitude, longitude = longitude, locationName = locationName, isArchived = isArchived,
             deletedAt = deletedAt, createdAt = createdAt, updatedAt = updatedAt,
             version = record.version, id = record.entityId, userId = userId,
         )
         q.insertRemoteProject(
-            id = record.entityId, userId = userId, name = name, description = description, azpNumber = azpNumber,
+            id = record.entityId, userId = userId, name = name, description = description,
             permitNumber = permitNumber, permitIssuedAt = permitIssuedAt, permitExpiresAt = permitExpiresAt,
             reportDeadlineAt = reportDeadlineAt, latitude = latitude, longitude = longitude, locationName = locationName,
             isArchived = isArchived, version = record.version, deletedAt = deletedAt, createdAt = createdAt, updatedAt = updatedAt,
+        )
+    }
+}
+
+internal class SiteSyncAdapter(db: ArcheoNoteX) : EntitySyncAdapter {
+    private val q = db.sitesQueries
+    override val type = SyncEntityType.SITE
+
+    override fun snapshot(id: String, userId: String): EntitySnapshot? {
+        val e = q.getSiteForSync(id = id, userId = userId).executeAsOneOrNull() ?: return null
+        return EntitySnapshot(e.version, buildJsonObject {
+            put("projectId", e.project_id)
+            put("locality", e.locality)
+            put("name", e.name)
+            put("localityNumber", e.locality_number)
+            put("azpArea", e.azp_area)
+            put("azpNumber", e.azp_number)
+            put("description", e.description)
+            put("latitude", e.latitude)
+            put("longitude", e.longitude)
+            put("deletedAt", e.deleted_at)
+            put("createdAt", e.created_at)
+            put("updatedAt", e.updated_at)
+        })
+    }
+
+    override fun markSynced(id: String, userId: String, version: Long) {
+        q.markSiteSynced(version = version, id = id, userId = userId)
+    }
+
+    override fun setServerVersion(id: String, userId: String, version: Long) {
+        q.setSiteServerVersion(version = version, id = id, userId = userId)
+    }
+
+    override fun applyRemote(record: SyncRecord, userId: String) {
+        val r = PayloadReader(record)
+        val projectId = r.string("projectId")
+        val locality = r.string("locality")
+        val name = r.stringOrNull("name")
+        val localityNumber = r.stringOrNull("localityNumber")
+        val azpArea = r.stringOrNull("azpArea")
+        val azpNumber = r.stringOrNull("azpNumber")
+        val description = r.stringOrNull("description")
+        val latitude = r.doubleOrNull("latitude")
+        val longitude = r.doubleOrNull("longitude")
+        val deletedAt = r.deletedAt()
+        val createdAt = r.instant("createdAt")
+        val updatedAt = r.instant("updatedAt")
+        q.applyRemoteSite(
+            projectId = projectId, locality = locality, name = name, localityNumber = localityNumber,
+            azpArea = azpArea, azpNumber = azpNumber, description = description, latitude = latitude,
+            longitude = longitude, deletedAt = deletedAt, createdAt = createdAt, updatedAt = updatedAt,
+            version = record.version, id = record.entityId, userId = userId,
+        )
+        q.insertRemoteSite(
+            id = record.entityId, projectId = projectId, userId = userId, locality = locality, name = name,
+            localityNumber = localityNumber, azpArea = azpArea, azpNumber = azpNumber, description = description,
+            latitude = latitude, longitude = longitude, version = record.version, deletedAt = deletedAt,
+            createdAt = createdAt, updatedAt = updatedAt,
         )
     }
 }
@@ -103,7 +161,7 @@ internal class NoteSyncAdapter(db: ArcheoNoteX) : EntitySyncAdapter {
     override fun snapshot(id: String, userId: String): EntitySnapshot? {
         val e = q.getNoteForSync(id = id, userId = userId).executeAsOneOrNull() ?: return null
         return EntitySnapshot(e.version, buildJsonObject {
-            put("projectId", e.project_id)
+            put("siteId", e.site_id)
             put("title", e.title)
             put("content", e.content)
             put("latitude", e.latitude)
@@ -126,7 +184,7 @@ internal class NoteSyncAdapter(db: ArcheoNoteX) : EntitySyncAdapter {
 
     override fun applyRemote(record: SyncRecord, userId: String) {
         val r = PayloadReader(record)
-        val projectId = r.string("projectId")
+        val siteId = r.string("siteId")
         val title = r.string("title")
         val content = r.stringOrNull("content")
         val latitude = r.doubleOrNull("latitude")
@@ -137,12 +195,12 @@ internal class NoteSyncAdapter(db: ArcheoNoteX) : EntitySyncAdapter {
         val createdAt = r.instant("createdAt")
         val updatedAt = r.instant("updatedAt")
         q.applyRemoteNote(
-            projectId = projectId, title = title, content = content, latitude = latitude, longitude = longitude,
+            siteId = siteId, title = title, content = content, latitude = latitude, longitude = longitude,
             altitude = altitude, recordedAt = recordedAt, deletedAt = deletedAt, createdAt = createdAt, updatedAt = updatedAt,
             version = record.version, id = record.entityId, userId = userId,
         )
         q.insertRemoteNote(
-            id = record.entityId, projectId = projectId, userId = userId, title = title, content = content,
+            id = record.entityId, siteId = siteId, userId = userId, title = title, content = content,
             latitude = latitude, longitude = longitude, altitude = altitude, recordedAt = recordedAt,
             version = record.version, deletedAt = deletedAt, createdAt = createdAt, updatedAt = updatedAt,
         )
@@ -156,7 +214,7 @@ internal class ArtifactSyncAdapter(db: ArcheoNoteX) : EntitySyncAdapter {
     override fun snapshot(id: String, userId: String): EntitySnapshot? {
         val e = q.getArtifactForSync(id = id, userId = userId).executeAsOneOrNull() ?: return null
         return EntitySnapshot(e.version, buildJsonObject {
-            put("projectId", e.project_id)
+            put("siteId", e.site_id)
             put("artifactNumber", e.artifact_number)
             put("name", e.name)
             put("material", e.material)
@@ -184,7 +242,7 @@ internal class ArtifactSyncAdapter(db: ArcheoNoteX) : EntitySyncAdapter {
 
     override fun applyRemote(record: SyncRecord, userId: String) {
         val r = PayloadReader(record)
-        val projectId = r.string("projectId")
+        val siteId = r.string("siteId")
         val artifactNumber = r.string("artifactNumber")
         val name = r.string("name")
         val material = r.stringOrNull("material")
@@ -200,13 +258,13 @@ internal class ArtifactSyncAdapter(db: ArcheoNoteX) : EntitySyncAdapter {
         val createdAt = r.instant("createdAt")
         val updatedAt = r.instant("updatedAt")
         q.applyRemoteArtifact(
-            projectId = projectId, artifactNumber = artifactNumber, name = name, material = material,
+            siteId = siteId, artifactNumber = artifactNumber, name = name, material = material,
             dimensions = dimensions, weight = weight, conditionState = conditionState, context = context, depth = depth,
             latitude = latitude, longitude = longitude, recordedAt = recordedAt, deletedAt = deletedAt,
             createdAt = createdAt, updatedAt = updatedAt, version = record.version, id = record.entityId, userId = userId,
         )
         q.insertRemoteArtifact(
-            id = record.entityId, projectId = projectId, userId = userId, artifactNumber = artifactNumber, name = name,
+            id = record.entityId, siteId = siteId, userId = userId, artifactNumber = artifactNumber, name = name,
             material = material, dimensions = dimensions, weight = weight, conditionState = conditionState,
             context = context, depth = depth, latitude = latitude, longitude = longitude, version = record.version,
             recordedAt = recordedAt, createdAt = createdAt, updatedAt = updatedAt, deletedAt = deletedAt,

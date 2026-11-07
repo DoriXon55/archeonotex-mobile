@@ -6,7 +6,7 @@ import kotlin.uuid.Uuid
 
 data class Note (
     val id: Uuid,
-    val projectId: Uuid,
+    val siteId: Uuid,
     val userId: Uuid,
     val title: String,
     val content: String?,
@@ -24,7 +24,7 @@ data class Note (
 fun NotesEntity.toDomain(): Note {
     return Note(
         id = Uuid.parse(this.id),
-        projectId = Uuid.parse(this.project_id),
+        siteId = Uuid.parse(this.site_id),
         userId = Uuid.parse(this.user_id),
         title = this.title,
         content = this.content,

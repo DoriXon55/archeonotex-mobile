@@ -9,6 +9,11 @@ import com.app.archeonotex.domain.photo.PhotoStorage
 import com.app.archeonotex.domain.photo.PhotoSyncRepository
 import com.app.archeonotex.domain.repository.artifact.ArtifactPhotoRepository
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
+import com.app.archeonotex.domain.repository.site.SiteRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import com.app.archeonotex.navigation.Route
 import com.app.archeonotex.presentation.components.SnackbarController
 import com.app.archeonotex.presentation.components.showError
@@ -30,9 +35,11 @@ sealed interface ArtifactEvent {
     data object Deleted : ArtifactEvent
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ArtifactViewModel(
     savedStateHandle: SavedStateHandle,
     private val artifactRepository: ArtifactRepository,
+    private val siteRepository: SiteRepository,
     private val snackbar: SnackbarController,
     private val artifactPhotoRepository: ArtifactPhotoRepository,
     private val photoStorage: PhotoStorage,
@@ -43,6 +50,12 @@ class ArtifactViewModel(
 
     private val isDeleting = MutableStateFlow(false)
 
+    private val artifact = artifactRepository.getArtifactById(artifactId)
+
+    private val siteLabel: Flow<String?> = artifact.flatMapLatest { entry ->
+        if (entry == null) flowOf(null) else siteRepository.getSiteById(entry.siteId.toString()).map { it?.label }
+    }
+
     private val downloadRequested = mutableSetOf<String>()
 
     private val photos = artifactPhotoRepository.getPhotosForArtifact(artifactId).onEach { list ->
@@ -51,8 +64,8 @@ class ArtifactViewModel(
         }
     }
 
-    val state: StateFlow<ArtifactState> = combine(artifactRepository.getArtifactById(artifactId), photos, isDeleting) { artifact, photos, deleting ->
-        ArtifactState(isLoading = false, artifact = artifact, isDeleting = deleting, photos = photos.map { it.toPhotoUiItem() })
+    val state: StateFlow<ArtifactState> = combine(artifact, siteLabel, photos, isDeleting) { artifact, siteLabel, photos, deleting ->
+        ArtifactState(isLoading = false, artifact = artifact, siteLabel = siteLabel, isDeleting = deleting, photos = photos.map { it.toPhotoUiItem() })
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),

@@ -5,7 +5,7 @@ import com.app.archeonotex.presentation.ui.artifact.create.CreateArtifactState
 import kotlin.time.Instant
 
 data class NewArtifact(
-    val projectId: String,
+    val siteId: String,
     val artifactNumber: String,
     val name: String,
     val material: String?,
@@ -18,8 +18,8 @@ data class NewArtifact(
     val recordedAt: Instant,
 )
 
-fun CreateArtifactState.toNewArtifact(projectId: String): NewArtifact = NewArtifact(
-    projectId = projectId,
+fun CreateArtifactState.toNewArtifact(siteId: String): NewArtifact = NewArtifact(
+    siteId = siteId,
     artifactNumber = number.trim(),
     name = name.trim(),
     material = material.trim().ifBlank { null },
@@ -39,4 +39,3 @@ fun String.toDecimalOrNull(): Double? =
         .toDoubleOrNull()
         ?.takeIf { it.isFinite() && it >= 0.0 }
 fun String.isInvalidDecimal(): Boolean = isNotBlank() && toDecimalOrNull() == null
-

@@ -40,6 +40,15 @@ class NoteRepositoryImpl(
 
     private val queries = db.notesQueries
 
+    override fun getNotesForSite(siteId: String): Flow<List<Note>> =
+        preferences.withUserFlowList { userId ->
+            queries
+                .getNotesForSite(siteId = siteId, userId = userId)
+                .asFlow()
+                .mapToList(ioDispatcher)
+                .map { entities -> entities.map { it.toDomain() } }
+        }
+
     override fun getNotesForProject(projectId: String): Flow<List<Note>> =
         preferences.withUserFlowList { userId ->
             queries
@@ -62,9 +71,10 @@ class NoteRepositoryImpl(
         db.writeAsUser(preferences, ioDispatcher) { userId ->
             val id = newEntityId()
             val now = clock.now()
+            db.sitesQueries.getSiteById(id = newNote.siteId, userId = userId).executeAsOneOrNull() ?: notFound()
             queries.insertNote(
                 id = id,
-                projectId = newNote.projectId,
+                siteId = newNote.siteId,
                 userId = userId,
                 title = newNote.title,
                 content = newNote.content,
@@ -83,9 +93,11 @@ class NoteRepositoryImpl(
             val id = note.id.toString()
             val now = clock.now()
             queries.getNoteById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
+            db.sitesQueries.getSiteById(id = note.siteId.toString(), userId = userId).executeAsOneOrNull() ?: notFound()
             queries.updateNote(
                 id = id,
                 userId = userId,
+                siteId = note.siteId.toString(),
                 title = note.title,
                 content = note.content,
                 latitude = note.latitude,

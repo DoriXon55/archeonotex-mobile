@@ -18,6 +18,7 @@ import com.app.archeonotex.domain.repository.note.NoteRepository
 import com.app.archeonotex.domain.repository.project.ProjectRepository
 import com.app.archeonotex.domain.repository.reminder.ReminderRepository
 import com.app.archeonotex.domain.repository.report.ReportRepository
+import com.app.archeonotex.domain.repository.site.SiteRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -34,6 +35,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 class ConflictRepositoryImpl(
     private val db: ArcheoNoteX,
@@ -41,6 +43,7 @@ class ConflictRepositoryImpl(
     private val notes: NoteRepository,
     private val artifacts: ArtifactRepository,
     private val projects: ProjectRepository,
+    private val sites: SiteRepository,
     private val reminders: ReminderRepository,
     private val notePhotos: NotePhotoRepository,
     private val artifactPhotos: ArtifactPhotoRepository,
@@ -83,7 +86,6 @@ class ConflictRepositoryImpl(
         return closeAllFor(row)
     }
 
-    // --------------------------------------------------------------------------------------------- przywracanie
 
     private suspend fun deleteAgain(conflict: SyncConflict): EmptyResult<ConflictError> {
         val id = conflict.entityId
@@ -93,6 +95,7 @@ class ConflictRepositoryImpl(
             ConflictEntity.PROJECT -> projects.deleteProject(id).also {
                 if (it is Result.Success) reports.deleteReportsForProject(id)
             }
+            ConflictEntity.SITE -> sites.deleteSite(id)
             ConflictEntity.REMINDER -> reminders.deleteReminder(id)
             ConflictEntity.NOTE_PHOTO -> notePhotos.deleteNotePhoto(id)
             ConflictEntity.ARTIFACT_PHOTO -> artifactPhotos.deleteArtifactPhoto(id)
@@ -111,6 +114,7 @@ class ConflictRepositoryImpl(
                 val current = notes.getNoteById(id).first() ?: return Result.Error(ConflictError.DELETED_ON_SERVER)
                 notes.updateNote(
                     current.copy(
+                        siteId = l.uuid("siteId") ?: current.siteId,
                         title = l.string("title") ?: current.title,
                         content = l.string("content"),
                         latitude = l.double("latitude"),
@@ -124,6 +128,7 @@ class ConflictRepositoryImpl(
                 val current = artifacts.getArtifactById(id).first() ?: return Result.Error(ConflictError.DELETED_ON_SERVER)
                 artifacts.updateArtifact(
                     current.copy(
+                        siteId = l.uuid("siteId") ?: current.siteId,
                         artifactNumber = l.string("artifactNumber") ?: current.artifactNumber,
                         name = l.string("name") ?: current.name,
                         material = l.string("material"),
@@ -144,7 +149,6 @@ class ConflictRepositoryImpl(
                     current.copy(
                         name = l.string("name") ?: current.name,
                         description = l.string("description"),
-                        azpNumber = l.string("azpNumber"),
                         permitNumber = l.string("permitNumber"),
                         permitIssuedAt = l.date("permitIssuedAt"),
                         permitExpiresAt = l.date("permitExpiresAt"),
@@ -153,6 +157,21 @@ class ConflictRepositoryImpl(
                         longitude = l.double("longitude"),
                         locationName = l.string("locationName"),
                         isArchived = l.bool("isArchived") ?: current.isArchived,
+                    )
+                )
+            }
+            ConflictEntity.SITE -> {
+                val current = sites.getSiteById(id).first() ?: return Result.Error(ConflictError.DELETED_ON_SERVER)
+                sites.updateSite(
+                    current.copy(
+                        locality = l.string("locality") ?: current.locality,
+                        name = l.string("name"),
+                        localityNumber = l.string("localityNumber"),
+                        azpArea = l.string("azpArea"),
+                        azpNumber = l.string("azpNumber"),
+                        description = l.string("description"),
+                        latitude = l.double("latitude"),
+                        longitude = l.double("longitude"),
                     )
                 )
             }
@@ -176,7 +195,6 @@ class ConflictRepositoryImpl(
         }
     }
 
-    // ----------------------------------------------------------------------------------------------- pomocnicze
 
     private suspend fun findUnresolved(id: Long): Sync_conflicts? = withContext(ioDispatcher) {
         queries.selectUnresolved().executeAsList().firstOrNull { it.id == id }
@@ -220,6 +238,7 @@ class ConflictRepositoryImpl(
         ConflictEntity.NOTE -> db.notesQueries.getNoteForSync(id = id, userId = userId).executeAsOneOrNull()?.deleted_at
         ConflictEntity.ARTIFACT -> db.artifactsQueries.getArtifactForSync(id = id, userId = userId).executeAsOneOrNull()?.deleted_at
         ConflictEntity.PROJECT -> db.projectQueries.getProjectForSync(id = id, userId = userId).executeAsOneOrNull()?.deleted_at
+        ConflictEntity.SITE -> db.sitesQueries.getSiteForSync(id = id, userId = userId).executeAsOneOrNull()?.deleted_at
         ConflictEntity.REMINDER -> db.remindersQueries.getReminderForSync(id = id, userId = userId).executeAsOneOrNull()?.deleted_at
         ConflictEntity.NOTE_PHOTO -> db.note_photosQueries.getNotePhotoForSync(id = id, userId = userId).executeAsOneOrNull()?.deleted_at
         ConflictEntity.ARTIFACT_PHOTO -> db.artifact_photosQueries.getArtifactPhotoForSync(id = id, userId = userId).executeAsOneOrNull()?.deleted_at
@@ -245,5 +264,6 @@ class ConflictRepositoryImpl(
         fun bool(key: String): Boolean? = m[key]?.toBooleanStrictOrNull()
         fun instant(key: String): Instant? = m[key]?.let { runCatching { Instant.parse(it) }.getOrNull() }
         fun date(key: String): LocalDate? = m[key]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        fun uuid(key: String): Uuid? = m[key]?.let { runCatching { Uuid.parse(it) }.getOrNull() }
     }
 }

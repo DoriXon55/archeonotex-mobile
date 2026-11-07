@@ -34,6 +34,8 @@ import com.app.archeonotex.domain.repository.project.ProjectRepository
 import com.app.archeonotex.domain.repository.project.ProjectRepositoryImpl
 import com.app.archeonotex.domain.repository.reminder.ReminderRepository
 import com.app.archeonotex.domain.repository.reminder.ReminderRepositoryImpl
+import com.app.archeonotex.domain.repository.site.SiteRepository
+import com.app.archeonotex.domain.repository.site.SiteRepositoryImpl
 import com.app.archeonotex.domain.repository.report.ReportRepository
 import com.app.archeonotex.domain.repository.report.ReportRepositoryImpl
 import com.app.archeonotex.domain.repository.sync.ConflictRepository
@@ -56,6 +58,8 @@ import com.app.archeonotex.presentation.ui.project.details.ProjectDetailsViewMod
 import com.app.archeonotex.presentation.ui.reminder.create.CreateReminderViewModel
 import com.app.archeonotex.presentation.ui.report.ReportViewModel
 import com.app.archeonotex.presentation.ui.settings.SettingsViewModel
+import com.app.archeonotex.presentation.ui.site.details.SiteDetailsViewModel
+import com.app.archeonotex.presentation.ui.site.create.CreateSiteViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -123,6 +127,10 @@ val appModule = module {
         ProjectRepositoryImpl(db = get(), preferences = get())
     } bind ProjectRepository::class
 
+    single<SiteRepositoryImpl> {
+        SiteRepositoryImpl(db = get(), preferences = get())
+    } bind SiteRepository::class
+
     single<UserRepositoryImpl> {
         UserRepositoryImpl(db = get(), preferences = get(), authSession = get())
     } bind UserRepository::class
@@ -158,6 +166,7 @@ val appModule = module {
             notes = get(),
             artifacts = get(),
             projects = get(),
+            sites = get(),
             reminders = get(),
             notePhotos = get(),
             artifactPhotos = get(),
@@ -171,6 +180,8 @@ val appModule = module {
     viewModelOf(::ProjectViewModel)
     viewModelOf(::CreateProjectViewModel)
     viewModelOf(::ProjectDetailsViewModel)
+    viewModelOf(::SiteDetailsViewModel)
+    viewModelOf(::CreateSiteViewModel)
     viewModelOf(::CreateNoteViewModel)
     viewModelOf(::NoteViewModel)
     viewModelOf(::ArtifactViewModel)
