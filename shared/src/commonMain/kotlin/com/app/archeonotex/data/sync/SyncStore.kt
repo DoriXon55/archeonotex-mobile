@@ -199,8 +199,8 @@ class SqlDelightSyncStore(
     }
 
 
-    override suspend fun clearPullCursor(): Result<Unit, SyncError> {
-        TODO("Not yet implemented")
+    override suspend fun clearPullCursor(): Result<Unit, SyncError> = io {
+        state.deleteStateKey(key = cursorKey(activeUser()))
     }
 
     private fun contractProblem(entry: OutboxEntry, result: PushResult): String? = when (result.status) {
