@@ -21,4 +21,12 @@ sealed interface SettingsAction{
 
     data object OnOpenConflictsClick : SettingsAction
 
+    data object OnDeleteAccountClick : SettingsAction
+    data object OnDeleteAccountConfirm : SettingsAction
+    data object OnDeleteAccountDismiss : SettingsAction
+
+    data object OnDeleteLocalDataClick : SettingsAction
+    data object OnDeleteLocalDataConfirm : SettingsAction
+    data object OnDeleteLocalDataDismiss : SettingsAction
+
 }

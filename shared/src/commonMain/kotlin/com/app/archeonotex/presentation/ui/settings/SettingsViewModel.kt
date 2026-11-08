@@ -2,15 +2,20 @@ package com.app.archeonotex.presentation.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import archeonotex.shared.generated.resources.Res
+import archeonotex.shared.generated.resources.settings_delete_account_done
+import archeonotex.shared.generated.resources.settings_delete_local_done
 import com.app.archeonotex.domain.error.AccountError
 import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.EmptyResult
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.photo.DriveProblem
 import com.app.archeonotex.domain.photo.PhotoSyncRepository
+import com.app.archeonotex.domain.repository.account.AccountDataRepository
 import com.app.archeonotex.domain.repository.sync.SyncRepository
 import com.app.archeonotex.domain.repository.user.UserRepository
 import com.app.archeonotex.presentation.components.SnackbarController
+import com.app.archeonotex.presentation.components.UiEvent
 import com.app.archeonotex.presentation.components.showError
 import com.app.archeonotex.presentation.util.DriveConsentResult
 import com.app.archeonotex.presentation.util.GoogleSignInResult
@@ -30,13 +35,19 @@ class SettingsViewModel (
     private val syncRepository: SyncRepository,
     private val snackbar: SnackbarController,
     private val photoSync: PhotoSyncRepository,
+    private val accountData: AccountDataRepository,
 ) : ViewModel() {
 
 
     private data class AccountUi (
         val isSigningIn: Boolean = false,
         val problem: AccountError? = null,
-        val showSignOutDialog: Boolean = false
+        val showSignOutDialog: Boolean = false,
+        val showDeleteAccountDialog: Boolean = false,
+        val showDeleteLocalDataDialog: Boolean = false,
+        val isDeletingAccount: Boolean = false,
+        val isDeletingLocalData: Boolean = false,
+        val dataProblem: AccountError? = null,
     )
 
     private val accountUi = MutableStateFlow(AccountUi())
@@ -77,8 +88,12 @@ class SettingsViewModel (
             drive = driveStatus,
             isConnectingDrive = driveState.isConnecting,
             driveProblem = driveState.problem,
-
-            )
+            showDeleteAccountDialog = account.showDeleteAccountDialog,
+            showDeleteLocalDataDialog = account.showDeleteLocalDataDialog,
+            isDeletingAccount = account.isDeletingAccount,
+            isDeletingLocalData = account.isDeletingLocalData,
+            dataProblem = account.dataProblem,
+        )
 
     }.catch {
         snackbar.showError(DataError.Local.UNKNOWN)
@@ -107,6 +122,42 @@ class SettingsViewModel (
             SettingsAction.OnDisconnectDriveClick -> {
                 photoSync.disconnect()
                 driveUi.update { DriveUi() }
+            }
+
+            SettingsAction.OnDeleteAccountClick ->
+                accountUi.update { it.copy(showDeleteAccountDialog = true, dataProblem = null) }
+            SettingsAction.OnDeleteAccountDismiss -> accountUi.update { it.copy(showDeleteAccountDialog = false) }
+            SettingsAction.OnDeleteAccountConfirm -> deleteServerAccount()
+
+            SettingsAction.OnDeleteLocalDataClick ->
+                accountUi.update { it.copy(showDeleteLocalDataDialog = true, dataProblem = null) }
+            SettingsAction.OnDeleteLocalDataDismiss -> accountUi.update { it.copy(showDeleteLocalDataDialog = false) }
+            SettingsAction.OnDeleteLocalDataConfirm -> deleteLocalData()
+        }
+    }
+
+    private fun deleteServerAccount() {
+        if (accountUi.value.isDeletingAccount || accountUi.value.isDeletingLocalData) return
+        accountUi.update { it.copy(showDeleteAccountDialog = false, isDeletingAccount = true, dataProblem = null) }
+        viewModelScope.launch {
+            val outcome = accountData.deleteServerAccount()
+            accountUi.update { it.copy(isDeletingAccount = false, dataProblem = outcome.errorOrNull()) }
+            if (outcome is Result.Success) {
+                // Dysk odłączyło już repozytorium; tu czyścimy tylko stan ekranu.
+                driveUi.update { DriveUi() }
+                snackbar.send(UiEvent.ShowSnackbar(Res.string.settings_delete_account_done))
+            }
+        }
+    }
+
+    private fun deleteLocalData() {
+        if (accountUi.value.isDeletingAccount || accountUi.value.isDeletingLocalData) return
+        accountUi.update { it.copy(showDeleteLocalDataDialog = false, isDeletingLocalData = true, dataProblem = null) }
+        viewModelScope.launch {
+            val outcome = accountData.deleteLocalData()
+            accountUi.update { it.copy(isDeletingLocalData = false, dataProblem = outcome.errorOrNull()) }
+            if (outcome is Result.Success) {
+                snackbar.send(UiEvent.ShowSnackbar(Res.string.settings_delete_local_done))
             }
         }
     }

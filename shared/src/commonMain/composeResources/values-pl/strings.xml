@@ -400,4 +400,36 @@
     <string name="entry_site_label">Stanowisko: %1$s</string>
     <string name="dashboard_continue_title">Kontynuuj pracę</string>
     <string name="conflict_type_site">Stanowisko</string>
+
+
+
+    <!-- ========================================== -->
+    <!-- SETTINGS: DATA AND ACCOUNT                 -->
+    <!-- ========================================== -->
+    <string name="settings_section_data">Dane i konto</string>
+    <string name="settings_data_description">Usunięcie konta z serwera i usunięcie danych z telefonu to dwie osobne operacje. Jeśli chcesz usunąć wszystko, wykonaj obie.</string>
+    <string name="settings_delete_account">Usuń konto z serwera</string>
+    <string name="settings_delete_account_running">Usuwanie konta…</string>
+    <string name="settings_delete_account_needs_session">Aby usunąć konto z serwera, najpierw zaloguj się ponownie.</string>
+    <string name="settings_delete_account_title">Usunąć konto z serwera?</string>
+    <string name="settings_delete_account_message">Serwer usunie Twoje konto i wszystkie zsynchronizowane dane. Tego nie można cofnąć.</string>
+    <string name="settings_delete_account_keep_local">Dane na tym telefonie zostają. Aplikacja przełączy się na konto lokalne, a później możesz połączyć dowolne konto Google. Wtedy dane zostaną wysłane od nowa.</string>
+    <string name="settings_delete_account_drive">Zdjęcia w folderze ArcheoNoteX na Twoim Dysku Google zostają. Możesz je usunąć samodzielnie.</string>
+    <string name="settings_delete_account_confirm">Usuń konto</string>
+    <string name="settings_delete_account_done">Konto zostało usunięte z serwera. Dane zostały na telefonie.</string>
+    <string name="settings_delete_local">Usuń dane z telefonu</string>
+    <string name="settings_delete_local_running">Usuwanie danych…</string>
+    <string name="settings_delete_local_title">Usunąć dane z telefonu?</string>
+    <string name="settings_delete_local_message">Z telefonu znikną wszystkie projekty razem ze stanowiskami, notatkami, artefaktami, przypomnieniami, zdjęciami i sprawozdaniami. Konto zostaje.</string>
+    <string name="settings_delete_local_synced">Dane zapisane na serwerze wrócą przy następnej synchronizacji. Nie wrócą sprawozdania ani zdjęcia, których nie ma na Dysku Google.</string>
+    <string name="settings_delete_local_unsynced">Konto jest lokalne, więc tych danych nie da się odzyskać.</string>
+    <string name="settings_delete_local_pending">Zmiany, które nie zostały jeszcze wysłane (%1$s), przepadną.</string>
+    <string name="settings_delete_local_confirm">Usuń dane</string>
+    <string name="settings_delete_local_done">Dane zostały usunięte z telefonu.</string>
+    <string name="settings_data_cancel">Anuluj</string>
+    <string name="account_error_not_google">To konto nie jest połączone z serwerem, więc nie ma tam czego usuwać.</string>
+    <string name="account_error_session_expired">Sesja wygasła. Zaloguj się ponownie i spróbuj jeszcze raz.</string>
+    <string name="account_error_sync_running">Trwa synchronizacja. Poczekaj, aż się skończy, i spróbuj ponownie.</string>
+
+
 </resources>

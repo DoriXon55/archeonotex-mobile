@@ -4,12 +4,14 @@ import com.app.archeonotex.data.drive.DriveApi
 import com.app.archeonotex.data.drive.DrivePhotoSync
 import com.app.archeonotex.data.drive.DrivePreferences
 import com.app.archeonotex.data.drive.RawHttp
+import com.app.archeonotex.data.remote.AccountApi
 import com.app.archeonotex.data.remote.AuthApi
 import com.app.archeonotex.data.remote.AuthSession
 import com.app.archeonotex.data.remote.AuthTokenStore
 import com.app.archeonotex.data.remote.HttpTransport
 import com.app.archeonotex.data.remote.KtorHttpTransport
 import com.app.archeonotex.data.remote.KtorRawHttp
+import com.app.archeonotex.data.remote.RestAccountApi
 import com.app.archeonotex.data.remote.ServerConfig
 import com.app.archeonotex.data.remote.SettingsAuthTokenStore
 import com.app.archeonotex.data.remote.createHttpClient
@@ -22,6 +24,8 @@ import com.app.archeonotex.data.sync.SyncGate
 import com.app.archeonotex.data.sync.SyncStore
 import com.app.archeonotex.db.Database
 import com.app.archeonotex.domain.photo.PhotoSyncRepository
+import com.app.archeonotex.domain.repository.account.AccountDataRepository
+import com.app.archeonotex.domain.repository.account.AccountDataRepositoryImpl
 import com.app.archeonotex.domain.repository.artifact.ArtifactPhotoRepository
 import com.app.archeonotex.domain.repository.artifact.ArtifactPhotoRepositoryImpl
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
@@ -58,8 +62,8 @@ import com.app.archeonotex.presentation.ui.project.details.ProjectDetailsViewMod
 import com.app.archeonotex.presentation.ui.reminder.create.CreateReminderViewModel
 import com.app.archeonotex.presentation.ui.report.ReportViewModel
 import com.app.archeonotex.presentation.ui.settings.SettingsViewModel
-import com.app.archeonotex.presentation.ui.site.details.SiteDetailsViewModel
 import com.app.archeonotex.presentation.ui.site.create.CreateSiteViewModel
+import com.app.archeonotex.presentation.ui.site.details.SiteDetailsViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -117,6 +121,20 @@ val appModule = module {
             gate = get(),
             authSession = get(),
             photoSync = get(),
+        )
+    }
+
+    single<AccountApi> { RestAccountApi(transport = get(), session = get()) }
+    single<AccountDataRepository> {
+        AccountDataRepositoryImpl(
+            db = get(),
+            preferences = get(),
+            api = get(),
+            authSession = get(),
+            sync = get(),
+            photoSync = get(),
+            photoStorage = get(),
+            reportRenderer = get(),
         )
     }
 

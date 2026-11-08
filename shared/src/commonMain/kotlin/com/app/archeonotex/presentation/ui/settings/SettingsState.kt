@@ -26,4 +26,11 @@ data class SettingsState(
     val drive: DriveStatus = DriveStatus(),
     val isConnectingDrive: Boolean = false,
     val driveProblem: DriveProblem? = null,
-)
+    val showDeleteAccountDialog: Boolean = false,
+    val showDeleteLocalDataDialog: Boolean = false,
+    val isDeletingAccount: Boolean = false,
+    val isDeletingLocalData: Boolean = false,
+    val dataProblem: AccountError? = null,
+) {
+    val isDeletingData: Boolean get() = isDeletingAccount || isDeletingLocalData
+}

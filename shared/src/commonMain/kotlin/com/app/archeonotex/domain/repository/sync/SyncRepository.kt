@@ -8,4 +8,5 @@ interface SyncRepository {
     val overview : Flow<SyncOverview>
     val runState: Flow<SyncRun>
     fun syncNow()
+    suspend fun <T> whileNotSyncing(block: suspend () -> T): T?
 }

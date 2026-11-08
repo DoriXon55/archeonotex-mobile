@@ -398,4 +398,33 @@
     <string name="entry_site_label">Site: %1$s</string>
     <string name="dashboard_continue_title">Continue working</string>
     <string name="conflict_type_site">Site</string>
+
+
+    <!-- ========================================== -->
+    <!-- SETTINGS: DATA AND ACCOUNT                 -->
+    <!-- ========================================== -->
+    <string name="settings_section_data">Data and account</string>
+    <string name="settings_data_description">Deleting the account from the server and deleting the data from this phone are two separate operations. To delete everything, do both.</string>
+    <string name="settings_delete_account">Delete account from server</string>
+    <string name="settings_delete_account_running">Deleting account…</string>
+    <string name="settings_delete_account_needs_session">To delete the account from the server, sign in again first.</string>
+    <string name="settings_delete_account_title">Delete account from server?</string>
+    <string name="settings_delete_account_message">The server will delete your account and all synchronized data. This cannot be undone.</string>
+    <string name="settings_delete_account_keep_local">The data on this phone stays. The app will switch to a local account, and later you can connect any Google account. The data will then be sent again.</string>
+    <string name="settings_delete_account_drive">Photos in the ArcheoNoteX folder on your Google Drive stay there. You can delete them yourself.</string>
+    <string name="settings_delete_account_confirm">Delete account</string>
+    <string name="settings_delete_account_done">The account was deleted from the server. The data stays on this phone.</string>
+    <string name="settings_delete_local">Delete data from this phone</string>
+    <string name="settings_delete_local_running">Deleting data…</string>
+    <string name="settings_delete_local_title">Delete data from this phone?</string>
+    <string name="settings_delete_local_message">All projects will be removed from this phone together with their sites, notes, artifacts, reminders, photos and reports. The account stays.</string>
+    <string name="settings_delete_local_synced">Data saved on the server will come back with the next synchronization. Reports and photos that are not on Google Drive will not come back.</string>
+    <string name="settings_delete_local_unsynced">This is a local account, so this data cannot be recovered.</string>
+    <string name="settings_delete_local_pending">Changes that have not been sent yet (%1$s) will be lost.</string>
+    <string name="settings_delete_local_confirm">Delete data</string>
+    <string name="settings_delete_local_done">The data was deleted from this phone.</string>
+    <string name="settings_data_cancel">Cancel</string>
+    <string name="account_error_not_google">This account is not connected to the server, so there is nothing to delete there.</string>
+    <string name="account_error_session_expired">The session has expired. Sign in again and try once more.</string>
+    <string name="account_error_sync_running">Synchronization is in progress. Wait until it finishes and try again.</string>
 </resources>

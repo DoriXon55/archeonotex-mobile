@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -43,6 +44,8 @@ class SyncRepositoryImpl(
     private val conflicts = db.sync_conflictsQueries
     private val syncState = db.sync_stateQueries
     private val users = db.usersQueries
+
+    private val exclusive = Mutex()
 
     private val _runState = MutableStateFlow(SyncRun())
     override val runState: Flow<SyncRun> = _runState.asStateFlow()
@@ -69,11 +72,8 @@ class SyncRepositoryImpl(
     }
 
     override fun syncNow() {
-        while (true) {
-            val current = _runState.value
-            if (current.isRunning) return
-            if (_runState.compareAndSet(current, current.copy(isRunning = true))) break
-        }
+        if (!exclusive.tryLock()) return
+        _runState.update { it.copy(isRunning = true) }
         scope.launch {
             var report: SyncReport? = null
             try {
@@ -83,7 +83,17 @@ class SyncRepositoryImpl(
                     if (report == null) previous.copy(isRunning = false)
                     else SyncRun(isRunning = false, lastReport = report, finishedAt = clock.now())
                 }
+                exclusive.unlock()
             }
+        }
+    }
+
+    override suspend fun <T> whileNotSyncing(block: suspend () -> T): T? {
+        if (!exclusive.tryLock()) return null
+        try {
+            return block()
+        } finally {
+            exclusive.unlock()
         }
     }
 
