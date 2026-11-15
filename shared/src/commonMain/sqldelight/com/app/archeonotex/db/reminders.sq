@@ -19,7 +19,7 @@ CREATE TABLE RemindersEntity (
     updated_at INTEGER AS Instant NOT NULL,
 
     CONSTRAINT chk_reminders_type CHECK (type IN ('PERMIT_EXPIRY', 'REPORT_DEADLINE', 'CUSTOM')),
-    CONSTRAINT chk_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
+    CONSTRAINT chk_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING'))
 );
 
 CREATE INDEX idx_reminder_remind_at ON RemindersEntity(remind_at) WHERE is_dismissed = 0;

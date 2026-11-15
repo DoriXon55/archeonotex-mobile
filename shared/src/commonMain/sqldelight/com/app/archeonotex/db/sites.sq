@@ -18,7 +18,7 @@ CREATE TABLE SiteEntity (
     created_at      INTEGER AS Instant NOT NULL,
     updated_at      INTEGER AS Instant NOT NULL,
 
-    CONSTRAINT chk_site_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
+    CONSTRAINT chk_site_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING'))
 );
 
 CREATE INDEX idx_sites_project_id ON SiteEntity(project_id);

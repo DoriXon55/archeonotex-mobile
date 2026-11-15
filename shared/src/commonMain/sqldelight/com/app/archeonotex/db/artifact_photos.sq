@@ -18,7 +18,7 @@ CREATE TABLE ArtifactPhotosEntity (
     updated_at INTEGER AS Instant NOT NULL,
 
     CONSTRAINT chk_artifact_photos_upload_status CHECK (upload_status IN ('QUEUED', 'UPLOADING', 'UPLOADED', 'FAILED')),
-    CONSTRAINT chk_artifact_photos_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
+    CONSTRAINT chk_artifact_photos_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING'))
 );
 
 CREATE INDEX idx_artifact_photos_artifact_id ON ArtifactPhotosEntity(artifact_id);

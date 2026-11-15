@@ -21,7 +21,7 @@ CREATE TABLE ProjectEntity (
     created_at INTEGER AS Instant NOT NULL,
     updated_at INTEGER AS Instant NOT NULL,
 
-    CONSTRAINT chk_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
+    CONSTRAINT chk_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING'))
 );
 
 CREATE INDEX idx_projects_user_id ON ProjectEntity(user_id);
