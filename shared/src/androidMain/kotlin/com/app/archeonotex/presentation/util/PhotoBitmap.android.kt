@@ -8,7 +8,6 @@ import com.app.archeonotex.data.report.PhotoSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-// Pliki zdjęć w aplikacji są już obrócone przy imporcie, więc EXIF nie jest tu potrzebny.
 actual suspend fun loadPhotoBitmap(path: String, maxPx: Int): ImageBitmap? = withContext(Dispatchers.IO) {
     try {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

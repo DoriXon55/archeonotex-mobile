@@ -41,7 +41,7 @@ class ConflictResolutionTest {
     private val notes = NoteRepositoryImpl(db = env.db, ioDispatcher = io, preferences = env.preferences, clock = env.clock)
     private val store = SqlDelightSyncStore(db = env.db, preferences = env.preferences, ioDispatcher = io, clock = env.clock)
     private val server = FakeSyncServer()
-    private val engine = SyncEngine(api = server, store = store, deviceId = "device-A", gate = SyncGate { true }, clock = env.clock)
+    private val engine = SyncEngine(api = server, store = store, deviceId = "device-A", gate = SyncGate { true })
 
     private val conflicts = ConflictRepositoryImpl(
         db = env.db,

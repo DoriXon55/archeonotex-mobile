@@ -122,15 +122,14 @@ class MemorySyncStore : SyncStore {
         )
     }
 
-    override suspend fun readyBatch(limit: Int, ignoreBackoff: Boolean): Result<List<OutboxEntry>, SyncError> =
+    override suspend fun readyBatch(limit: Int): Result<List<OutboxEntry>, SyncError> =
         Result.Success(pending.take(limit))
 
     override suspend fun countPending(): Result<Int, SyncError> = Result.Success(pending.size)
 
     override suspend fun applyPushResults(
         entries: List<OutboxEntry>,
-        results: List<PushResult>,
-        retryAt: Instant,
+        results: List<PushResult>
     ): Result<PushOutcome, SyncError> {
         val applied = results.filter { it.status == PushStatus.APPLIED }.map { it.opId }.toSet()
         pending.removeAll { it.op.opId in applied }
@@ -139,7 +138,7 @@ class MemorySyncStore : SyncStore {
 
     override suspend fun pullCursor(): Result<String?, SyncError> = Result.Success(cursor)
 
-    override suspend fun recordPushFailure(entries: List<OutboxEntry>, error: String, retryAt: Instant): Result<Unit, SyncError> =
+    override suspend fun recordPushFailure(entries: List<OutboxEntry>, error: String): Result<Unit, SyncError> =
         Result.Success(Unit)
 
     override suspend fun applyPullPage(changes: List<SyncRecord>, nextCursor: String): Result<PullOutcome, SyncError> {

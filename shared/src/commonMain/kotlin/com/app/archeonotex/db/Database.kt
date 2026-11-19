@@ -30,7 +30,6 @@ internal class Database(databaseDriverFactory: DatabaseDriverFactory,
             resolved_atAdapter = instantAdapter
         ),
         sync_outboxAdapter = Sync_outbox.Adapter(
-            next_retry_atAdapter = instantAdapter,
             created_atAdapter = instantAdapter,
             updated_atAdapter = instantAdapter
         ),

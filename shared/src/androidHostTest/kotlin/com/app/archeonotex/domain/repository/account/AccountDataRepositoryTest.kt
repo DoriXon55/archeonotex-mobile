@@ -75,7 +75,7 @@ class AccountDataRepositoryTest {
 
     private val store = SqlDelightSyncStore(db = env.db, preferences = env.preferences, ioDispatcher = io, clock = env.clock)
     private val oldServer = FakeSyncServer()
-    private val engine = SyncEngine(api = oldServer, store = store, deviceId = "device-A", gate = SyncGate { true }, clock = env.clock)
+    private val engine = SyncEngine(api = oldServer, store = store, deviceId = "device-A", gate = SyncGate { true })
 
     private val tokens = MemoryTokenStore(AuthTokens(accessToken = "access-1", refreshToken = "refresh-1"))
     private val session = AuthSession(api = AuthApi(ScriptedTransport()), store = tokens)
@@ -143,7 +143,7 @@ class AccountDataRepositoryTest {
         assertEquals(1, drive.disconnectCalls)
 
         val newServer = FakeSyncServer()
-        val newEngine = SyncEngine(api = newServer, store = store, deviceId = "device-A", gate = SyncGate { true }, clock = env.clock)
+        val newEngine = SyncEngine(api = newServer, store = store, deviceId = "device-A", gate = SyncGate { true })
         assertIs<SyncReport.Done>(newEngine.sync())
         assertEquals(setOf(PROJECT_ID, SITE_ID, kept), newServer.records.keys)
         assertTrue(newServer.records.values.all { it.version == 1L })

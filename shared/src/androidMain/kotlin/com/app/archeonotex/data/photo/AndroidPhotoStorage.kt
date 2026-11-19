@@ -87,7 +87,7 @@ class AndroidPhotoStorage(
             if (!dir.exists() && !dir.mkdirs()) return@withContext null
             temp.writeBytes(bytes)
             if (target.exists()) target.delete()
-            if (!temp.renameTo(target)) throw IOException("Nie udało się przenieść pobranego pliku")
+            if (!temp.renameTo(target)) throw IOException("Failed to transfer the downloaded file")
             target.absolutePath
         } catch (_: IOException) {
             temp.delete()

@@ -9,7 +9,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
-import kotlin.time.Instant
 
 data class OutboxEntry(
     val outboxId: Long,
@@ -23,11 +22,11 @@ data class PushOutcome(val applied: Int, val conflicts: Int, val rejected: Int, 
 data class PullOutcome(val applied: Int, val skipped: Int)
 
 interface SyncStore {
-    suspend fun readyBatch(limit: Int, ignoreBackoff: Boolean = false) : Result<List<OutboxEntry>, SyncError>
+    suspend fun readyBatch(limit: Int) : Result<List<OutboxEntry>, SyncError>
     suspend fun countPending(): Result<Int, SyncError>
-    suspend fun applyPushResults(entries: List<OutboxEntry>, results: List<PushResult>, retryAt: Instant) : Result<PushOutcome, SyncError>
+    suspend fun applyPushResults(entries: List<OutboxEntry>, results: List<PushResult>) : Result<PushOutcome, SyncError>
     suspend fun pullCursor() : Result<String?, SyncError>
-    suspend fun recordPushFailure(entries: List<OutboxEntry>, error: String, retryAt: Instant) : Result<Unit, SyncError>
+    suspend fun recordPushFailure(entries: List<OutboxEntry>, error: String) : Result<Unit, SyncError>
     suspend fun applyPullPage(changes: List<SyncRecord>, nextCursor: String) : Result<PullOutcome, SyncError>
     suspend fun clearPullCursor(): Result<Unit, SyncError>
 }
@@ -67,18 +66,14 @@ class SqlDelightSyncStore(
 
 
     override suspend fun readyBatch(
-        limit: Int,
-        ignoreBackoff: Boolean
+        limit: Int
     ): Result<List<OutboxEntry>, SyncError> = io {
         val userId = activeUser()
-        val now = clock.now()
         val batch = ArrayList<OutboxEntry>()
         db.transaction {
             val pending = outbox.selectAll().executeAsList().filter { it.status == STATUS_PENDING }
             for (row in pending){
                 if (batch.size >= limit) break
-                val retryAt = row.next_retry_at
-                if (!ignoreBackoff && retryAt != null && retryAt > now) break
 
                 val adapter = adapters[row.entity_type]
                 val snapshot = adapter?.snapshot(row.entity_id, userId)
@@ -102,7 +97,7 @@ class SqlDelightSyncStore(
                         operation = wireOperation(row.operation, snapshot.version),
                         baseVersion = snapshot.version,
                         payload = snapshot.payload
-                ),
+                    ),
                 )
             }
         }
@@ -122,7 +117,6 @@ class SqlDelightSyncStore(
     override suspend fun applyPushResults(
         entries: List<OutboxEntry>,
         results: List<PushResult>,
-        retryAt: Instant,
     ): Result<PushOutcome, SyncError> = io {
         val byOp = HashMap<String, PushResult>()
         results.forEach { byOp[it.opId] = it }
@@ -135,7 +129,7 @@ class SqlDelightSyncStore(
                 val result = byOp[entry.op.opId]
                 val problem = if (result == null) "NO_RESULT" else contractProblem(entry, result)
                 if (result == null || problem != null) {
-                    failEntry(entry, problem ?: "NO_RESULT", retryAt)
+                    failEntry(entry, problem ?: "NO_RESULT")
                     failed++
                     continue
                 }
@@ -161,19 +155,18 @@ class SqlDelightSyncStore(
     override suspend fun recordPushFailure(
         entries: List<OutboxEntry>,
         error: String,
-        retryAt: Instant
     ): Result<Unit, SyncError> = io {
         db.transaction {
             entries.forEach {
-                failEntry(it, error, retryAt)
+                failEntry(it, error)
             }
         }
     }
 
-    private fun failEntry(entry: OutboxEntry, error: String, retryAt: Instant) {
+    private fun failEntry(entry: OutboxEntry, error: String) {
         val row = outbox.selectById(entry.outboxId).executeAsOneOrNull() ?: return
         if (row.op_id != entry.op.opId) return
-        outbox.recordFailure(error = error, nextRetryAt = retryAt, id = row.id)
+        outbox.recordFailure(error = error, id = row.id)
     }
 
 

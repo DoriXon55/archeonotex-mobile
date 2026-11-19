@@ -21,7 +21,6 @@ import java.io.File
 import java.io.IOException
 import kotlin.uuid.Uuid
 
-/** Ile zdjęć naraz można wybrać z galerii. */
 private const val MAX_GALLERY_PHOTOS = 10
 
 @Composable
@@ -33,8 +32,6 @@ actual fun rememberPhotoPicker(
     val currentOnPicked by rememberUpdatedState(onPicked)
     val currentOnError by rememberUpdatedState(onError)
 
-    // Ścieżka pliku, do którego aparat zapisuje zdjęcie. rememberSaveable: system może zamknąć aplikację, gdy
-    // aparat jest otwarty (mało pamięci). Po powrocie ekran odtworzy się z tą ścieżką i wynik nie przepadnie.
     var pendingCapture by rememberSaveable { mutableStateOf<String?>(null) }
 
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
@@ -47,7 +44,6 @@ actual fun rememberPhotoPicker(
         }
     }
 
-    // Systemowy wybór zdjęć (Photo Picker). Na starszych telefonach biblioteka sama przechodzi na ACTION_OPEN_DOCUMENT.
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_GALLERY_PHOTOS)) { uris ->
         if (uris.isNotEmpty()) currentOnPicked(uris.map { PickedPhoto(uri = it.toString()) })
     }
@@ -72,7 +68,6 @@ actual fun rememberPhotoPicker(
                         file.delete()
                         currentOnError(PhotoError.NO_APP)
                     } catch (_: SecurityException) {
-                        // Np. gdy jakaś biblioteka dopisze do manifestu uprawnienie CAMERA, a nie zostało ono przyznane.
                         pendingCapture = null
                         file.delete()
                         currentOnError(PhotoError.NO_APP)
@@ -90,9 +85,8 @@ actual fun rememberPhotoPicker(
     }
 }
 
-/** Pusty plik w cache/camera. Ten katalog jest udostępniony aparatowi w report_paths.xml (cache-path "camera"). */
 private fun newCaptureFile(context: Context): File {
     val dir = File(context.cacheDir, AndroidPhotoStorage.CAMERA_DIR)
-    if (!dir.exists() && !dir.mkdirs()) throw IOException("Nie można utworzyć katalogu aparatu")
+    if (!dir.exists() && !dir.mkdirs()) throw IOException("Unable to create camera directory")
     return File(dir, "capture_${Uuid.random()}.jpg").apply { createNewFile() }
 }

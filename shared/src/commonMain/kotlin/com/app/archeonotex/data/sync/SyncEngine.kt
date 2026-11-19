@@ -3,7 +3,6 @@ package com.app.archeonotex.data.sync
 import com.app.archeonotex.domain.error.Result
 import kotlinx.coroutines.sync.Mutex
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Clock
 
 data class SyncStats(
     val pushed: Int = 0,
@@ -26,21 +25,19 @@ class SyncEngine(
     private val store: SyncStore,
     private val deviceId: String,
     private val gate: SyncGate = SyncGate {true},
-    private val clock: Clock = Clock.System,
-    private val backoff: Backoff = Backoff(),
     private val pushBatchSize: Int = DEFAULT_PUSH_BATCH,
     private val pullPageSize: Int = DEFAULT_PULL_PAGE
 ){
     private val running = Mutex()
 
-    suspend fun sync(ignoreBackoff: Boolean = false) : SyncReport{
+    suspend fun sync() : SyncReport{
         if(!running.tryLock()) return SyncReport.Busy
         var stats = SyncStats()
 
         try {
             if (!gate.canSync()) return SyncReport.Skipped
             repeat(MAX_ROUNDS){
-                val push = push(stats, ignoreBackoff)
+                val push = push(stats)
                 stats = push.stats
                 push.error?.let {return SyncReport.Failed(it, stats) }
 
@@ -52,8 +49,7 @@ class SyncEngine(
                     is Result.Success -> r.data
                     is Result.Error -> return SyncReport.Failed(r.error, stats)
                 }
-
-                if (waiting == 0 || !hasReady(ignoreBackoff)) return SyncReport.Done(stats)
+                if (waiting == 0) return SyncReport.Done(stats)
             }
             return SyncReport.Done(stats)
 
@@ -67,15 +63,14 @@ class SyncEngine(
 
 
     }
-    private suspend fun hasReady(ignoreBackoff: Boolean = false) : Boolean{return true}
     private class Step(val stats: SyncStats, val error: SyncError? = null)
 
 
-    private suspend fun push(start: SyncStats, ignoreBackoff: Boolean) : Step {
+    private suspend fun push(start: SyncStats) : Step {
         var stats = start
 
         repeat(MAX_PUSH_BATCHES) {
-            val entries = when (val r = store.readyBatch(pushBatchSize, ignoreBackoff)) {
+            val entries = when (val r = store.readyBatch(pushBatchSize)) {
                 is Result.Success -> r.data
                 is Result.Error -> return Step(stats, r.error)
             }
@@ -92,13 +87,13 @@ class SyncEngine(
                 is Result.Success -> r.data
                 is Result.Error -> {
                     if (r.error != SyncError.UNAUTHORIZED && r.error != SyncError.UPGRADE_REQUIRED){
-                        val failure = store.recordPushFailure(entries, r.error.name, retryAt(entries))
+                        val failure = store.recordPushFailure(entries, r.error.name)
                         if (failure is Result.Error) return Step(stats, failure.error)
                     }
                     return Step(stats, r.error)
                 }
             }
-            val outcome = when(val r = store.applyPushResults(entries, response.results, retryAt(entries))){
+            val outcome = when(val r = store.applyPushResults(entries, response.results)){
                 is Result.Success -> r.data
                 is Result.Error -> return Step(stats, r.error)
             }
@@ -109,11 +104,10 @@ class SyncEngine(
                 retryLater = stats.retryLater + outcome.failed
             )
             if (outcome.failed > 0) return Step(stats, SyncError.PROTOCOL)
-            }
-        return Step(stats)
         }
+        return Step(stats)
+    }
 
-    private fun retryAt(entries: List<OutboxEntry>) = clock.now() + backoff.delay((entries.maxOfOrNull { it.attemptCount } ?: 0) + 1)
 
     private suspend fun pull(start: SyncStats): Step {
         var stats = start

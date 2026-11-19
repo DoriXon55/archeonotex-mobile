@@ -38,10 +38,10 @@ class DocxReportWriter(private val photos: PhotoEncoder) {
         val entries = readZip(template)
         val session = Session(data, photos)
 
-        val documentXml = entries[DOCUMENT] ?: throw ReportTemplateException("Szablon nie ma $DOCUMENT")
+        val documentXml = entries[DOCUMENT] ?: throw ReportTemplateException("The template does not have $DOCUMENT")
         val doc = parse(documentXml)
         val body = doc.documentElement.childElements().firstOrNull { it.isW("body") }
-            ?: throw ReportTemplateException("Szablon nie ma <w:body>")
+            ?: throw ReportTemplateException("The template does not have <w:body>")
         session.processSegment(body, body.childElements(), Scope(data.values, data.lists))
         entries[DOCUMENT] = serialize(doc)
 
@@ -54,7 +54,7 @@ class DocxReportWriter(private val photos: PhotoEncoder) {
         }
 
         if (session.missingKeys.isNotEmpty()) {
-            throw ReportTemplateException("W szablonie są klucze, których nie ma w danych: " + session.missingKeys.sorted().joinToString())
+            throw ReportTemplateException("There are keys in the template that are not in the data: " + session.missingKeys.sorted().joinToString())
         }
         session.addImageRelations(entries)
 
@@ -102,7 +102,7 @@ class DocxReportWriter(private val photos: PhotoEncoder) {
                 }
                 val endMarker = "{{/$name}}"
                 val end = (i + 1 until nodes.size).firstOrNull { j -> nodes[j].isW("p") && paragraphText(nodes[j]).trim() == endMarker }
-                    ?: throw ReportTemplateException("Pętla {{#$name}} nie ma zamknięcia $endMarker")
+                    ?: throw ReportTemplateException("{{#$name}} loop has no closure $endMarker")
                 val block = nodes.subList(i + 1, end)
                 val anchor = nodes[end]
                 for (item in listItems(scope, name)) {
@@ -228,10 +228,10 @@ class DocxReportWriter(private val photos: PhotoEncoder) {
         fun addImageRelations(entries: MutableMap<String, ByteArray>) {
             if (images.isEmpty()) return
             val relsName = "word/_rels/document.xml.rels"
-            val rels = parse(entries[relsName] ?: throw ReportTemplateException("Szablon nie ma $relsName"))
+            val rels = parse(entries[relsName] ?: throw ReportTemplateException("The template does not have $relsName"))
             val existingIds = rels.documentElement.childElements().map { it.getAttribute("Id") }.toSet()
             for (image in images) {
-                if (image.relationId in existingIds) throw ReportTemplateException("Identyfikator ${image.relationId} jest już zajęty w szablonie")
+                if (image.relationId in existingIds) throw ReportTemplateException("ID ${image.relationId} jest już zajęty w szablonie")
                 val rel = rels.createElementNS(REL_NS, "Relationship")
                 rel.setAttribute("Id", image.relationId)
                 rel.setAttribute("Type", IMAGE_REL)
@@ -241,7 +241,7 @@ class DocxReportWriter(private val photos: PhotoEncoder) {
             entries[relsName] = serialize(rels)
 
             val ctName = "[Content_Types].xml"
-            val ct = parse(entries[ctName] ?: throw ReportTemplateException("Szablon nie ma $ctName"))
+            val ct = parse(entries[ctName] ?: throw ReportTemplateException("The template does not have $ctName"))
             val hasJpg = ct.documentElement.childElements().any { it.localName == "Default" && it.getAttribute("Extension").equals("jpg", ignoreCase = true) }
             if (!hasJpg) {
                 val d = ct.createElementNS(CT_NS, "Default")
@@ -286,7 +286,7 @@ private fun readZip(bytes: ByteArray): LinkedHashMap<String, ByteArray> {
             result[entry.name] = zip.readBytes()
         }
     }
-    if (result.isEmpty()) throw ReportTemplateException("Szablon nie jest plikiem DOCX (pusty ZIP)")
+    if (result.isEmpty()) throw ReportTemplateException("The template is not a DOCX file (empty ZIP)")
     return result
 }
 

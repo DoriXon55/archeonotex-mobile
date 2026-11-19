@@ -21,12 +21,10 @@ private const val TAG = "DriveConsent"
 
 @Composable
 actual fun rememberDriveConsent(onResult: (DriveConsentResult) -> Unit): () -> Unit {
-    // Okno zgody musi wystartować z Activity. W setContent LocalContext to właśnie ona.
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val currentOnResult by rememberUpdatedState(onResult)
 
-    // Wynik okna zgody: token wyciągamy z intencji. Wg dokumentacji AuthorizationClient: getAuthorizationResultFromIntent.
     val consentWindow = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { activityResult ->
         if (activityResult.resultCode != Activity.RESULT_OK) {
             currentOnResult(DriveConsentResult.Cancelled)
@@ -51,7 +49,6 @@ actual fun rememberDriveConsent(onResult: (DriveConsentResult) -> Unit): () -> U
                     currentOnResult(DriveConsentResult.Cancelled)
                     throw e
                 } catch (e: Exception) {
-                    // Typ i opis błędu w logcat: tak najłatwiej znaleźć błąd konfiguracji (Drive API, ekran zgody).
                     Log.w(TAG, "Drive authorization failed: ${e.message}")
                     currentOnResult(DriveConsentResult.Failed)
                     return@launch

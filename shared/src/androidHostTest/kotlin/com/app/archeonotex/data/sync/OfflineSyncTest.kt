@@ -17,7 +17,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.ExperimentalTime
 
 
@@ -27,7 +26,7 @@ class OfflineSyncTest {
     private val notes = NoteRepositoryImpl(db = env.db, ioDispatcher = Dispatchers.Unconfined, preferences = env.preferences, clock = env.clock)
     private val store = SqlDelightSyncStore(db = env.db, preferences = env.preferences, ioDispatcher = Dispatchers.Unconfined, clock = env.clock)
     private val server = FakeSyncServer()
-    private val engine = SyncEngine(api = server, store = store, deviceId = "device-A", gate = SyncGate { true }, clock = env.clock)
+    private val engine = SyncEngine(api = server, store = store, deviceId = "device-A", gate = SyncGate { true })
 
     @AfterTest
     fun tearDown() = env.close()
@@ -51,7 +50,6 @@ class OfflineSyncTest {
         assertEquals(opIdBefore, row.op_id)
         assertEquals(1L, row.attempt_count)
         assertEquals("NO_INTERNET", row.last_error)
-        assertTrue(assertNotNull(row.next_retry_at) > T0)
         assertEquals("PENDING", env.note(id).sync_status)
     }
 
@@ -62,7 +60,6 @@ class OfflineSyncTest {
         server.failNext = SyncError.NO_INTERNET
         engine.sync()
 
-        env.clock.now = T0 + 1.hours // po czasie oczekiwania
         val report = engine.sync()
 
         assertIs<SyncReport.Done>(report)
@@ -83,7 +80,6 @@ class OfflineSyncTest {
         assertEquals(SyncError.TIMEOUT, first.error)
         assertEquals("PENDING", env.note(id).sync_status)
 
-        env.clock.now = T0 + 1.hours
         val second = engine.sync()
 
         assertIs<SyncReport.Done>(second)

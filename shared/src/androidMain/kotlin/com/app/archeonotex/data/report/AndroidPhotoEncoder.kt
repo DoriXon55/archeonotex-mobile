@@ -22,10 +22,10 @@ class AndroidPhotoEncoder(private val context: Context) : PhotoEncoder {
     }
 
     override fun encodeJpeg(path: String, maxPx: Int, out: OutputStream) {
-        val bounds = readBounds(path) ?: throw IOException("Nie da się odczytać zdjęcia: $path")
+        val bounds = readBounds(path) ?: throw IOException("Can't read photo: $path")
         val options = BitmapFactory.Options().apply { inSampleSize = PhotoMath.sampleSize(bounds, maxPx) }
         val decoded = open(path)?.use { BitmapFactory.decodeStream(it, null, options) }
-            ?: throw IOException("Nie da się zdekodować zdjęcia: $path")
+            ?: throw IOException("Unable to decode photo: $path")
 
         val scale = PhotoMath.scaleFactor(PhotoSize(decoded.width, decoded.height), maxPx)
         val rotation = rotationDegrees(path)

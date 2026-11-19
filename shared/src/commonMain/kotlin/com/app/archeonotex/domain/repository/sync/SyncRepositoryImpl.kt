@@ -77,7 +77,7 @@ class SyncRepositoryImpl(
         scope.launch {
             var report: SyncReport? = null
             try {
-                report = photoSync?.syncAround { engine.sync(ignoreBackoff = true) } ?: engine.sync(ignoreBackoff = true)
+                report = photoSync?.syncAround { engine.sync() } ?: engine.sync()
             } finally {
                 _runState.update { previous ->
                     if (report == null) previous.copy(isRunning = false)

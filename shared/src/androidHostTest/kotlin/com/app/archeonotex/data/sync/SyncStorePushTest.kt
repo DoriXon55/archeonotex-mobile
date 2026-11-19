@@ -51,7 +51,6 @@ class SyncStorePushTest {
         store.applyPushResults(
             entries = listOf(entry),
             results = listOf(PushResult(opId = entry.op.opId, status = PushStatus.APPLIED, version = 1)),
-            retryAt = T0,
         )
 
         assertTrue(env.outboxRows().isEmpty())
@@ -67,7 +66,6 @@ class SyncStorePushTest {
         store.applyPushResults(
             entries = listOf(entry),
             results = listOf(PushResult(opId = entry.op.opId, status = PushStatus.REJECTED, reason = "PARENT_MISSING")),
-            retryAt = T0,
         )
 
         val row = env.outboxRows().single()
@@ -93,7 +91,6 @@ class SyncStorePushTest {
             results = listOf(
                 PushResult(opId = entry.op.opId, status = PushStatus.CONFLICT, reason = "VERSION_CONFLICT", serverRecord = server),
             ),
-            retryAt = T0,
         )
 
         val note = env.note(entry.op.entityId)
