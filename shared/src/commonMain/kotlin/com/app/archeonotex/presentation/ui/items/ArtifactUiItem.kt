@@ -1,8 +1,7 @@
 package com.app.archeonotex.presentation.ui.items
 
 import com.app.archeonotex.domain.model.Artifact
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import com.app.archeonotex.presentation.util.toListDateText
 import kotlin.uuid.Uuid
 
 data class ArtifactUiItem(
@@ -18,11 +17,7 @@ fun Artifact.toUiItem(): ArtifactUiItem {
     return ArtifactUiItem(
         id = this.id,
         name = this.name,
-        formattedDate = "${this.updatedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date} ${
-            this.updatedAt.toLocalDateTime(
-                TimeZone.currentSystemDefault()
-            ).month
-        } ${this.updatedAt.toLocalDateTime(TimeZone.currentSystemDefault()).year}",
+        formattedDate = this.updatedAt.toListDateText(),
         context = this.context,
         artifactNumber = this.artifactNumber
     )

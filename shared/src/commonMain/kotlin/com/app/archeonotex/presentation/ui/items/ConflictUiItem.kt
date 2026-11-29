@@ -174,7 +174,7 @@ private fun formatValue(value: String, tz: TimeZone): String =
         ?: runCatching { LocalDate.parse(value).toDisplayDate() }.getOrNull()
         ?: value
 
-private fun LocalDate.toDisplayDate(): String {
+fun LocalDate.toDisplayDate(): String {
     val parts = toString().split('-')
     return if (parts.size == 3) "${parts[2]}.${parts[1]}.${parts[0]}" else toString()
 }

@@ -6,18 +6,14 @@
     <string name="onboarding_finish_button">Rozpocznij</string>
 
     <string name="onboarding_title_1">Terminy pod kontrolą</string>
-    <string name="onboarding_desc_1">Automatyczne przypomnienia o wygasających pozwoleniach i zbliżających się terminach sprawozdań. Zero kar, zero stresu, zero problemów. Aplikacja pilnuje tego za Ciebie.</string>
-
+    <string name="onboarding_desc_1">Aplikacja sama tworzy przypomnienia o końcu ważności pozwolenia i terminie złożenia sprawozdania. Widzisz je na pulpicie i w projekcie.</string>
     <string name="onboarding_title_2">Działa tam, gdzie nie ma zasięgu</string>
-    <string name="onboarding_desc_2">Wszystkie dane zapisują się lokalnie na urządzeniu. Synchronizacja z chmurą jest opcją, nie wymogiem. Twoja baza działa i bez sygnału, i bez chmury.</string>
-
+    <string name="onboarding_desc_2">Wszystkie dane zapisują się najpierw w telefonie, więc aplikacja działa bez zasięgu. Synchronizację z serwerem uruchamiasz sam, gdy wrócisz do sieci.</string>
     <string name="onboarding_title_3">Szybkie zbieranie danych</string>
-    <string name="onboarding_desc_3">Kategorie, szablony, geolokalizacja GPS. Wprowadzanie jednym kliknięciem zamiast wielu stron. Dokumentowanie artefaktu w parę sekund na wykopie.</string>
-
+    <string name="onboarding_desc_3">Notatki, zabytki i zdjęcia zapisujesz przy stanowisku, a współrzędne GPS dodajesz jednym przyciskiem. Z zebranych danych aplikacja przygotuje szkielet sprawozdania DOCX.</string>
     <string name="onboarding_title_4">Kilka uprawnień na start</string>
     <string name="onboarding_perm_camera">Robienie zdjęć znalezisk i dokumentacja stanowiska bezpośrednio z aplikacji.</string>
-    <string name="onboarding_perm_location">Automatyczne pobieranie współrzędnych GPS i oznaczanie lokalizacji artefaktu na mapie podczas tworzenia nowej notatki.</string>
-    <string name="onboarding_perm_mic">Dyktowanie notatek głosem w terenie, aby nie tracić w wykopie cennych sekund na pisanie.</string>
+    <string name="onboarding_perm_location">Dodawanie współrzędnych GPS do notatek i zabytków.</string>    <string name="onboarding_perm_mic">Dyktowanie notatek głosem w terenie, aby nie tracić w wykopie cennych sekund na pisanie.</string>
     <string name="onboarding_perm_hint">Zapytamy dopiero wtedy, gdy skorzystasz z danej funkcji. Zmienisz to w każdej chwili w ustawieniach systemu.</string>
 
     <string name="onboarding_title_5">Gotowy do pracy</string>
@@ -53,7 +49,7 @@
     <string name="reminder_type_permit_expiry">Wygaśnięcie pozwolenia</string>
     <string name="reminder_type_report_deadline">Termin sprawozdania</string>
     <string name="reminder_type_custom">Przypomnienie</string>
-
+    <string name="reminder_overdue">po terminie</string>
     <!-- ========================================== -->
     <!-- CREATE PROJECT                             -->
     <!-- ========================================== -->
@@ -113,6 +109,7 @@
     <string name="common_more_options">Więcej opcji</string>
     <string name="common_speech_start">Dyktuj</string>
     <string name="common_speech_stop">Zatrzymaj dyktowanie</string>
+    <string name="project_no_location">Brak lokalizacji</string>
 
     <!-- ========================================== -->
     <!-- BOTTOM NAV BAR                             -->
@@ -154,7 +151,6 @@
     <string name="project_details_tab_reports">Sprawozdania</string>
 
     <string name="project_details_menu_edit">Edytuj projekt</string>
-    <string name="project_details_menu_archive">Archiwizuj projekt</string>
     <string name="project_details_menu_delete">Usuń projekt</string>
 
     <string name="project_details_delete_title">Usunąć projekt?</string>
@@ -217,14 +213,16 @@
 
 
     <!-- ========================================== -->
-    <!-- ARCHIVE AND LIST OF PROJECTS               -->
+    <!--  LIST OF PROJECTS               -->
     <!-- ========================================== -->
-    <string name="project_details_menu_unarchive">Przywróć z archiwum</string>
     <string name="project_filter_active">Aktywne</string>
-    <string name="project_filter_archived">Archiwum</string>
     <string name="project_empty_active">Brak projektów. Dodaj pierwszy przyciskiem +.</string>
+    <string name="project_archived_message">Projekt przeniesiono do archiwum.</string>
+    <string name="project_unarchived_message">Projekt przywrócono z archiwum.</string>
+    <string name="project_details_menu_archive">Archiwizuj projekt</string>
+    <string name="project_details_menu_unarchive">Przywróć z archiwum</string>
+    <string name="project_filter_archived">Archiwum</string>
     <string name="project_empty_archived">Brak zarchiwizowanych projektów.</string>
-
 
     <!-- ========================================== -->
     <!-- SYNC ERRORS               -->

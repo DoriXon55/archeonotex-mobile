@@ -6,18 +6,14 @@
     <string name="onboarding_finish_button">Start</string>
 
     <string name="onboarding_title_1">Deadlines under control</string>
-    <string name="onboarding_desc_1">Automated reminders for expiring permits and upcoming excavation reports. Zero penalties, zero stress, zero hassle. The app keeps track for you.</string>
-
+    <string name="onboarding_desc_1">The app creates reminders for permit expiry and the report deadline on its own. You will see them on the dashboard and in the project.</string>
     <string name="onboarding_title_2">Works without network</string>
-    <string name="onboarding_desc_2">All data is stored locally on your device. Cloud sync is optional, not required. Your database works with no signal and no cloud.</string>
-
+    <string name="onboarding_desc_2">Everything is saved on your phone first, so the app works without signal. You start the sync with the server yourself when you are back online.</string>
     <string name="onboarding_title_3">Fast data collection</string>
-    <string name="onboarding_desc_3">Categories, templates and GPS coordinates. One-tap entry instead of paperwork. Document an artifact in seconds, right in the trench.</string>
-
+    <string name="onboarding_desc_3">Notes, finds and photos are saved per site, and GPS coordinates take one tap. From the collected data the app prepares a DOCX report skeleton.</string>
     <string name="onboarding_title_4">A few permissions to start</string>
     <string name="onboarding_perm_camera">Taking photos of findings and documenting the site directly from the app.</string>
-    <string name="onboarding_perm_location">Automatically capturing GPS coordinates and pinning artifact locations on the map when creating a new note.</string>
-    <string name="onboarding_perm_mic">Dictating notes by voice in the field, so you don't waste precious seconds typing in the trench.</string>
+    <string name="onboarding_perm_location">Adding GPS coordinates to notes and finds.</string>    <string name="onboarding_perm_mic">Dictating notes by voice in the field, so you don't waste precious seconds typing in the trench.</string>
     <string name="onboarding_perm_hint">We'll only ask when you use a feature. You can change this anytime in your system settings.</string>
 
     <string name="onboarding_title_5">Ready to work</string>
@@ -52,6 +48,7 @@
     <string name="reminder_type_permit_expiry">Permit expires</string>
     <string name="reminder_type_report_deadline">Report due</string>
     <string name="reminder_type_custom">Reminder</string>
+    <string name="reminder_overdue">overdue</string>
 
     <!-- ========================================== -->
     <!-- CREATE PROJECT                             -->
@@ -112,6 +109,7 @@
     <string name="common_more_options">More options</string>
     <string name="common_speech_start">Dictate</string>
     <string name="common_speech_stop">Stop dictation</string>
+    <string name="project_no_location">No location</string>
 
     <!-- ========================================== -->
     <!-- BOTTOM NAV BAR                             -->
@@ -153,7 +151,6 @@
     <string name="project_details_tab_reports">Reports</string>
 
     <string name="project_details_menu_edit">Edit project</string>
-    <string name="project_details_menu_archive">Archive project</string>
     <string name="project_details_menu_delete">Delete project</string>
 
     <string name="project_details_delete_title">Delete project?</string>
@@ -214,15 +211,18 @@
 
 
     <!-- ========================================== -->
-    <!-- ARCHIVE AND LIST OF PROJECTS               -->
+    <!--  LIST OF PROJECTS               -->
     <!-- ========================================== -->
-    <string name="project_details_menu_unarchive">Unarchive project</string>
     <string name="project_filter_active">Active</string>
-    <string name="project_filter_archived">Archived</string>
     <string name="project_empty_active">No projects yet. Add the first one with the + button.</string>
+    <string name="project_archived_message">Project moved to the archive.</string>
+    <string name="project_unarchived_message">Project restored from the archive.</string>
+
+
+    <string name="project_details_menu_archive">Archive project</string>
+    <string name="project_details_menu_unarchive">Unarchive project</string>
+    <string name="project_filter_archived">Archived</string>
     <string name="project_empty_archived">No archived projects.</string>
-
-
     <!-- ========================================== -->
     <!-- SYNC ERRORS               -->
     <!-- ========================================== -->
@@ -235,7 +235,6 @@
     <string name="sync_error_protocol">The server sent an unexpected response. Synchronization was stopped.</string>
     <string name="sync_error_local_storage">Could not save data on this device. Check the free storage space.</string>
     <string name="sync_error_unknown">Synchronization failed.</string>
-
 
     <!-- ========================================== -->
     <!-- SETTINGS                        -->

@@ -4,6 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import archeonotex.shared.generated.resources.Res
+import archeonotex.shared.generated.resources.project_archived_message
+import archeonotex.shared.generated.resources.project_unarchived_message
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
 import com.app.archeonotex.domain.repository.note.NoteRepository
@@ -13,6 +16,7 @@ import com.app.archeonotex.domain.repository.report.ReportRepository
 import com.app.archeonotex.domain.repository.site.SiteRepository
 import com.app.archeonotex.navigation.Route
 import com.app.archeonotex.presentation.components.SnackbarController
+import com.app.archeonotex.presentation.components.UiEvent
 import com.app.archeonotex.presentation.components.showError
 import com.app.archeonotex.presentation.ui.items.toUiItem
 import com.app.archeonotex.presentation.ui.items.toUiItems
@@ -79,13 +83,14 @@ class ProjectDetailsViewModel(
     val events: Flow<ProjectDetailsEvent> = _events.receiveAsFlow()
 
     private var isDeleting = false
+    private var isArchiving = false
 
     fun onAction(action: ProjectDetailsAction)
     {
         when(action){
-            ProjectDetailsAction.OnArchiveClick -> {} // TODO
             ProjectDetailsAction.OnDeleteConfirm -> deleteProject()
             ProjectDetailsAction.OnGenerateReportClick -> generateReport()
+            ProjectDetailsAction.OnArchiveToggle -> toggleArchive()
             is ProjectDetailsAction.OnReminderDismiss -> dismissReminder(action.reminderId)
         }
     }
@@ -116,6 +121,26 @@ class ProjectDetailsViewModel(
                     snackbar.showError(result.error)
                 }
             }
+        }
+    }
+
+
+    private fun toggleArchive() {
+        val project = state.value.project ?: return
+        if (isArchiving) return
+        isArchiving = true
+        viewModelScope.launch {
+            val archive = !project.isArchived
+            when (val result = projectRepository.updateProject(project.copy(isArchived = archive))) {
+                is Result.Success -> snackbar.send(
+                    UiEvent.ShowSnackbar(
+                        if (archive) Res.string.project_archived_message
+                        else Res.string.project_unarchived_message
+                    )
+                )
+                is Result.Error -> snackbar.showError(result.error)
+            }
+            isArchiving = false
         }
     }
 

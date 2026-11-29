@@ -8,8 +8,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -43,8 +45,10 @@ import archeonotex.shared.generated.resources.project_details_delete_message
 import archeonotex.shared.generated.resources.project_details_delete_title
 import archeonotex.shared.generated.resources.project_details_fab_add_site
 import archeonotex.shared.generated.resources.project_details_fab_add_reminder
+import archeonotex.shared.generated.resources.project_details_menu_archive
 import archeonotex.shared.generated.resources.project_details_menu_delete
 import archeonotex.shared.generated.resources.project_details_menu_edit
+import archeonotex.shared.generated.resources.project_details_menu_unarchive
 import archeonotex.shared.generated.resources.project_details_tab_overview
 import archeonotex.shared.generated.resources.project_details_tab_reports
 import archeonotex.shared.generated.resources.project_details_tab_sites
@@ -109,7 +113,8 @@ fun PreviewProjectDetailsScreen(){
                     ReminderUiItem(
                         id = Uuid.random(),
                         title = "Sprawozdanie",
-                        type = ReminderType.CUSTOM
+                        type = ReminderType.CUSTOM,
+                        dateText = "03.12.2026"
                     )
                 )
             ),
@@ -212,6 +217,29 @@ fun ProjectDetailsScreen(
                             onClick = {
                                 expanded = false
                                 onEditProject()
+                            }
+                        )
+
+                        val isArchived = state.project?.isArchived == true
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    stringResource(
+                                        if (isArchived) Res.string.project_details_menu_unarchive
+                                        else Res.string.project_details_menu_archive
+                                    )
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = if (isArchived) Icons.Outlined.Unarchive else Icons.Outlined.Archive,
+                                    contentDescription = null
+                                )
+                            },
+                            enabled = state.project != null,
+                            onClick = {
+                                expanded = false
+                                onAction(ProjectDetailsAction.OnArchiveToggle)
                             }
                         )
 

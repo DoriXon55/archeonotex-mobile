@@ -2,14 +2,22 @@ package com.app.archeonotex.presentation.ui.onboarding
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +34,7 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,19 +43,27 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.onboarding_btn_login_existing
@@ -58,21 +75,26 @@ import com.app.archeonotex.presentation.components.AppPrimaryButton
 import com.app.archeonotex.presentation.components.AppTextButton
 import com.app.archeonotex.presentation.theme.AppTheme
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.PI
 import kotlin.math.absoluteValue
+import kotlin.math.sin
 
-private val HeroSize = 208.dp
-private val HeroDiskSize = 128.dp
-private val HeroIconSize = 64.dp
-
+/** Część ekranu (od góry) zajęta przez ilustrację warstw. */
+private const val HeroFraction = 0.46f
+private val SkipRowHeight = 56.dp
+private val CardIconSize = 52.dp
+private val PermissionIconSize = 30.dp
 private val ContentMaxWidth = 480.dp
 
+/** Udział koloru głównego w kolejnych warstwach (od najpłytszej do najgłębszej). */
+private val LayerShades = listOf(0.12f, 0.22f, 0.34f, 0.48f)
+
 /**
- * @param onFinish    onboarding end (switch to application - user ghost).
- * @param onSignIn    login for existing account
+ * @param onFinish    koniec onboardingu (przejście do aplikacji bez konta).
+ * @param onSignIn    logowanie na istniejące konto.
  */
 @Composable
 fun OnboardingScreen(
@@ -85,46 +107,134 @@ fun OnboardingScreen(
     val isLastPage = pagerState.currentPage == lastIndex
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            SkipRow(
-                visible = !isLastPage,
-                onSkip = { scope.launch { pagerState.animateScrollToPage(lastIndex) } }
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val heroHeight = maxHeight * HeroFraction
+            val cardAreaHeight = (heroHeight - innerPadding.calculateTopPadding() - SkipRowHeight)
+                .coerceAtLeast(140.dp)
+
+            StrataBackground(
+                pagerState = pagerState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(heroHeight)
             )
 
-            HorizontalPager(
-                state = pagerState,
+            Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-            ) { index ->
-                OnboardingPageContent(
-                    page = onboardingPages[index],
-                    index = index,
-                    pagerState = pagerState
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                SkipRow(
+                    visible = !isLastPage,
+                    onSkip = { scope.launch { pagerState.animateScrollToPage(lastIndex) } }
+                )
+
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) { index ->
+                    OnboardingPageContent(
+                        page = onboardingPages[index],
+                        index = index,
+                        pageCount = onboardingPages.size,
+                        pagerState = pagerState,
+                        cardAreaHeight = cardAreaHeight
+                    )
+                }
+
+                OnboardingFooter(
+                    pageCount = onboardingPages.size,
+                    currentPage = pagerState.currentPage,
+                    isLastPage = isLastPage,
+                    onPrimaryClick = {
+                        if (isLastPage) {
+                            onFinish()
+                        } else {
+                            scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                        }
+                    },
+                    onSignIn = onSignIn
                 )
             }
-
-            OnboardingFooter(
-                pageCount = onboardingPages.size,
-                currentPage = pagerState.currentPage,
-                isLastPage = isLastPage,
-                onPrimaryClick = {
-                    if (isLastPage) {
-                        onFinish()
-                    } else {
-                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
-                    }
-                },
-                onSignIn = onSignIn
-            )
         }
     }
 }
 
+
+@Composable
+private fun StrataBackground(
+    pagerState: PagerState,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val base = colors.background
+    val earth = colors.primary
+    val ink = colors.onSurface
+    val layerColors = remember(base, earth) { LayerShades.map { lerp(base, earth, it) } }
+    val pebbleColor = remember(earth, ink) { lerp(earth, ink, 0.4f).copy(alpha = 0.22f) }
+    val gridColor = ink.copy(alpha = 0.05f)
+
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val progress = pagerState.currentPage + pagerState.currentPageOffsetFraction
+        val twoPi = 2f * PI.toFloat()
+
+        val gridStep = 28.dp.toPx()
+        var gx = 0f
+        while (gx <= w) {
+            drawLine(gridColor, Offset(gx, 0f), Offset(gx, h), strokeWidth = 1f)
+            gx += gridStep
+        }
+        var gy = 0f
+        while (gy <= h) {
+            drawLine(gridColor, Offset(0f, gy), Offset(w, gy), strokeWidth = 1f)
+            gy += gridStep
+        }
+
+        layerColors.forEachIndexed { i, color ->
+            val top = h * (0.36f + i * 0.15f)
+            val amplitude = h * (0.022f + 0.006f * i)
+            val shift = progress * w * (0.20f - 0.04f * i)
+            fun boundary(x: Float): Float =
+                top + amplitude * sin((x + shift) / w * twoPi * 1.3f + i * 1.7f)
+
+            val path = Path().apply {
+                moveTo(0f, h)
+                var x = 0f
+                while (x < w) {
+                    lineTo(x, boundary(x))
+                    x += 8f
+                }
+                lineTo(w, boundary(w))
+                lineTo(w, h)
+                close()
+            }
+            drawPath(path = path, color = color)
+
+            repeat(6) { j ->
+                val xFraction = (j * 0.173f + i * 0.29f) % 1f
+                val px = ((xFraction * w + shift * 0.5f) % w + w) % w
+                val py = top + amplitude + h * 0.03f * ((j % 3) + 1)
+                val radius = (1.5f + (i + j) % 3).dp.toPx()
+                drawCircle(color = pebbleColor, radius = radius, center = Offset(px, py))
+            }
+        }
+
+        val fadeTop = h * 0.88f
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color.Transparent, base),
+                startY = fadeTop,
+                endY = h
+            ),
+            topLeft = Offset(0f, fadeTop),
+            size = Size(w, h - fadeTop)
+        )
+    }
+}
 
 @Composable
 private fun SkipRow(
@@ -134,7 +244,7 @@ private fun SkipRow(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = SkipRowHeight)
             .padding(horizontal = AppTheme.spacing.small),
         contentAlignment = Alignment.CenterEnd
     ) {
@@ -147,51 +257,78 @@ private fun SkipRow(
     }
 }
 
-
 @Composable
 private fun OnboardingPageContent(
     page: OnboardingPage,
     index: Int,
-    pagerState: PagerState
+    pageCount: Int,
+    pagerState: PagerState,
+    cardAreaHeight: Dp
 ) {
     val spacing = AppTheme.spacing
+    val primary = MaterialTheme.colorScheme.primary
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = spacing.screenHorizontal, vertical = spacing.large)
-            .graphicsLayer { alpha = 1f - pagerState.offsetFor(index).coerceIn(0f, 1f) },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(cardAreaHeight),
+            contentAlignment = Alignment.Center
+        ) {
+            FindCard(modifier = Modifier.heroScale(pagerState, index)) {
+                when (page) {
+                    is OnboardingPage.Feature -> Image(
+                        painter = painterResource(page.icon),
+                        contentDescription = null,
+                        modifier = Modifier.size(CardIconSize),
+                        colorFilter = ColorFilter.tint(primary)
+                    )
+
+                    is OnboardingPage.Permissions -> Row(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.large),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        page.items.forEach { item ->
+                            Icon(
+                                imageVector = item.icon,
+                                contentDescription = null,
+                                tint = primary,
+                                modifier = Modifier.size(PermissionIconSize)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         Column(
             modifier = Modifier
                 .widthIn(max = ContentMaxWidth)
-                .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .fillMaxWidth()
+                .padding(horizontal = spacing.screenHorizontal)
+                .padding(top = spacing.large, bottom = spacing.large)
+                .graphicsLayer { alpha = 1f - pagerState.offsetFor(index).coerceIn(0f, 1f) }
         ) {
+            StepLabel(number = index + 1, total = pageCount)
+            Spacer(modifier = Modifier.height(spacing.small))
+            PageTitle(page.title)
+            Spacer(modifier = Modifier.height(spacing.medium))
+
             when (page) {
-                is OnboardingPage.Feature -> {
-                    IconHero(
-                        icon = page.icon,
-                        modifier = Modifier.heroScale(pagerState, index)
-                    )
-                    Spacer(modifier = Modifier.height(spacing.huge))
-                    PageTitle(page.title)
-                    Spacer(modifier = Modifier.height(spacing.medium))
-                    PageDescription(page.description)
-                }
+                is OnboardingPage.Feature -> PageDescription(page.description)
 
                 is OnboardingPage.Permissions -> {
-                    PageTitle(page.title)
-                    Spacer(modifier = Modifier.height(spacing.xxl))
                     Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
                         page.items.forEach { item ->
                             PermissionRow(icon = item.icon, description = item.description)
                         }
                     }
-                    Spacer(modifier = Modifier.height(spacing.xxl))
+                    Spacer(modifier = Modifier.height(spacing.large))
                     PageDescription(page.hint, small = true)
                 }
             }
@@ -200,12 +337,53 @@ private fun OnboardingPageContent(
 }
 
 @Composable
+private fun FindCard(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val transition = rememberInfiniteTransition(label = "findCard")
+    val lift = transition.animateFloat(
+        initialValue = -4f,
+        targetValue = 4f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "findCardLift"
+    )
+
+    Surface(
+        modifier = modifier.graphicsLayer { translationY = lift.value.dp.toPx() },
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 8.dp
+    ) {
+        Box(
+            modifier = Modifier.padding(28.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun StepLabel(number: Int, total: Int) {
+    Text(
+        text = "${number.toString().padStart(2, '0')} / ${total.toString().padStart(2, '0')}",
+        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+        color = MaterialTheme.colorScheme.primary
+    )
+}
+
+@Composable
 private fun PageTitle(title: StringResource) {
     Text(
         text = stringResource(title),
         style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center
+        textAlign = TextAlign.Start
     )
 }
 
@@ -218,44 +396,8 @@ private fun PageDescription(
         text = stringResource(description),
         style = if (small) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.padding(horizontal = AppTheme.spacing.small)
+        textAlign = TextAlign.Start
     )
-}
-
-
-@Composable
-private fun IconHero(
-    icon: DrawableResource,
-    modifier: Modifier = Modifier
-) {
-    val primary = MaterialTheme.colorScheme.primary
-
-    Box(
-        modifier = modifier
-            .size(HeroSize)
-            .drawBehind {
-                val outerRadius = size.minDimension / 2f
-                drawCircle(color = primary.copy(alpha = 0.05f), radius = outerRadius)
-                drawCircle(color = primary.copy(alpha = 0.08f), radius = outerRadius * 0.78f)
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .size(HeroDiskSize)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                painter = painterResource(icon),
-                contentDescription = null,
-                modifier = Modifier.size(HeroIconSize),
-                colorFilter = ColorFilter.tint(primary)
-            )
-        }
-    }
 }
 
 @Composable
@@ -299,7 +441,6 @@ private fun PermissionRow(
         }
     }
 }
-
 
 @Composable
 private fun OnboardingFooter(
@@ -388,7 +529,6 @@ private fun PageIndicator(
         }
     }
 }
-
 
 private fun PagerState.offsetFor(page: Int): Float =
     ((currentPage - page) + currentPageOffsetFraction).absoluteValue
