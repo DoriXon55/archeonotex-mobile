@@ -15,12 +15,24 @@ import com.app.archeonotex.domain.location.LocationProvider
 import com.app.archeonotex.domain.model.Artifact
 import com.app.archeonotex.domain.model.dtos.artifact.isInvalidDecimal
 import com.app.archeonotex.domain.model.dtos.artifact.toNewArtifact
+import com.app.archeonotex.domain.photo.PhotoError
+import com.app.archeonotex.domain.photo.PhotoStorage
+import com.app.archeonotex.domain.photo.PhotoSyncRepository
+import com.app.archeonotex.domain.photo.PickedPhoto
+import com.app.archeonotex.domain.repository.artifact.ArtifactPhotoRepository
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
+import com.app.archeonotex.domain.repository.site.SiteRepository
 import com.app.archeonotex.domain.speech.SpeechEvent
 import com.app.archeonotex.domain.speech.SpeechToText
 import com.app.archeonotex.navigation.Route
 import com.app.archeonotex.presentation.components.SnackbarController
+import com.app.archeonotex.presentation.components.UiEvent
+import com.app.archeonotex.presentation.components.photos.toUiText
 import com.app.archeonotex.presentation.components.showError
+import com.app.archeonotex.presentation.ui.items.toPhotoRef
+import com.app.archeonotex.presentation.ui.items.toOption
+import com.app.archeonotex.presentation.ui.items.toPhotoUiItem
+import com.app.archeonotex.presentation.util.PhotoFormDrafts
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -40,7 +52,6 @@ import kotlinx.datetime.toLocalDateTime
 sealed interface CreateArtifactEvent {
     data object Saved : CreateArtifactEvent
 
-    // Edytowanego artefaktu nie ma w bazie (np. został usunięty) - zamykamy formularz.
     data object Close : CreateArtifactEvent
 }
 
@@ -48,12 +59,15 @@ class CreateArtifactViewModel(
     savedStateHandle: SavedStateHandle,
     private val locationProvider: LocationProvider,
     private val artifactRepository: ArtifactRepository,
+    private val siteRepository: SiteRepository,
     private val snackbar: SnackbarController,
     private val speechToText: SpeechToText,
+    private val artifactPhotoRepository: ArtifactPhotoRepository,
+    private val photoStorage: PhotoStorage,
+    private val photoSync: PhotoSyncRepository,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Route.CreateArtifactScreen>()
-    private val projectId = route.projectId
 
     private val editedArtifactId = route.artifactId
 
@@ -61,6 +75,7 @@ class CreateArtifactViewModel(
 
     private val _state = MutableStateFlow(
         CreateArtifactState(
+            siteId = route.siteId,
             isSpeechAvailable = speechToText.isAvailable(),
             isEditMode = editedArtifactId != null,
             isLoading = editedArtifactId != null,
@@ -71,11 +86,14 @@ class CreateArtifactViewModel(
     private val _events = Channel<CreateArtifactEvent>(Channel.BUFFERED)
     val events: Flow<CreateArtifactEvent> = _events.receiveAsFlow()
 
+    private val photoDrafts = PhotoFormDrafts(photoStorage)
+
     private var listenJob: Job? = null
     private var contextBeforeDictation = ""
 
     init {
         editedArtifactId?.let(::loadArtifact)
+        loadSites(route.siteId)
     }
 
     fun onAction(action: CreateArtifactAction) {
@@ -113,6 +131,12 @@ class CreateArtifactViewModel(
             CreateArtifactAction.OnAddLocationClick -> addLocation()
             CreateArtifactAction.OnRemoveLocationClick -> _state.update { it.copy(location = null) }
             CreateArtifactAction.OnSaveClick -> save()
+            is CreateArtifactAction.OnSiteSelect -> _state.update { it.copy(siteId = action.siteId) }
+
+            CreateArtifactAction.OnTakePhotoClick, CreateArtifactAction.OnPickPhotosClick -> Unit
+            is CreateArtifactAction.OnPhotosPicked -> importPhotos(action.photos)
+            is CreateArtifactAction.OnPhotoPickFailed -> showPhotoError(action.error)
+            is CreateArtifactAction.OnRemovePhotoClick -> removePhoto(action.photoId)
         }
     }
 
@@ -127,7 +151,7 @@ class CreateArtifactViewModel(
     private fun save() {
         stopDictation()
         val current = _state.value
-        if (current.isSaving || current.isLoading) return
+        if (current.isSaving || current.isLoading || current.isAddingPhoto) return
 
         val numberError = Res.string.create_artifact_number_required
             .takeIf { current.number.isBlank() }
@@ -153,16 +177,28 @@ class CreateArtifactViewModel(
         _state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             val artifact = editedArtifact
+            val photoChanges = photoDrafts.changes()
             val result = if (artifact != null) {
-                artifactRepository.updateArtifact(current.applyTo(artifact))
+                artifactRepository.updateArtifact(current.applyTo(artifact), photoChanges)
             } else {
-                artifactRepository.createArtifact(current.toNewArtifact(projectId))
+                artifactRepository.createArtifact(current.toNewArtifact(current.siteId), photoChanges.added)
             }
             _state.update { it.copy(isSaving = false) }
             when (result) {
-                is Result.Success -> _events.send(CreateArtifactEvent.Saved)
+                is Result.Success -> {
+                    photoDrafts.onSaved()
+                    _events.send(CreateArtifactEvent.Saved)
+                }
                 is Result.Error -> snackbar.showError(result.error)
             }
+        }
+    }
+
+    private fun loadSites(siteId: String) {
+        viewModelScope.launch {
+            val site = siteRepository.getSiteById(siteId).first() ?: return@launch
+            val options = siteRepository.getSitesForProject(site.projectId.toString()).first().map { it.toOption() }
+            _state.update { it.copy(sites = options) }
         }
     }
 
@@ -176,7 +212,58 @@ class CreateArtifactViewModel(
             }
             editedArtifact = artifact
             _state.update { artifact.toFormState(it) }
+            loadPhotos(id)
         }
+    }
+
+    private suspend fun loadPhotos(artifactId: String) {
+        val photos = artifactPhotoRepository.getPhotosForArtifact(artifactId).first()
+        _state.update { state -> state.copy(photos = photos.map { it.toPhotoUiItem() } + state.photos) }
+        photos.filter { it.driveFileId != null }.forEach { photo ->
+            viewModelScope.launch {
+                val path = photoSync.ensureLocal(photo.toPhotoRef()) ?: return@launch
+                if (path == photo.localPath) return@launch
+                _state.update { state ->
+                    state.copy(photos = state.photos.map { if (it.id == photo.id.toString()) it.copy(localPath = path) else it })
+                }
+            }
+        }
+    }
+
+    private fun importPhotos(picked: List<PickedPhoto>) {
+        if (picked.isEmpty()) return
+        _state.update { it.copy(addingPhotos = it.addingPhotos + picked.size) }
+        viewModelScope.launch {
+            for (photo in picked) {
+                when (val result = photoStorage.import(photo)) {
+                    is Result.Success -> {
+                        photoDrafts.add(result.data)
+                        _state.update {
+                            it.copy(photos = it.photos + result.data.toPhotoUiItem(), addingPhotos = it.addingPhotos - 1)
+                        }
+                    }
+                    is Result.Error -> {
+                        _state.update { it.copy(addingPhotos = it.addingPhotos - 1) }
+                        showPhotoError(result.error)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun removePhoto(photoId: String) {
+        val photo = _state.value.photos.firstOrNull { it.id == photoId } ?: return
+        photoDrafts.remove(photo)
+        _state.update { state -> state.copy(photos = state.photos.filterNot { it.id == photoId }) }
+    }
+
+    private fun showPhotoError(error: PhotoError) {
+        viewModelScope.launch { snackbar.send(UiEvent.ShowSnackbar(error.toUiText(), isError = true)) }
+    }
+
+    override fun onCleared() {
+        photoDrafts.onDiscarded()
+        super.onCleared()
     }
 
     private fun toggleDictation() {

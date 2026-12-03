@@ -6,7 +6,6 @@ import kotlinx.datetime.LocalDate
 data class NewProject(
     val name: String,
     val description: String? = null,
-    val azpNumber: String? = null,
     val permitNumber: String? = null,
     val permitIssuedAt: LocalDate? = null,
     val permitExpiresAt: LocalDate? = null,
@@ -20,13 +19,11 @@ data class NewProject(
 fun CreateProjectState.toNewProject() = NewProject(
     name = name.trim(),
     description = description.trimmedOrNull(),
-    azpNumber = azpNumber.trimmedOrNull(),
     permitNumber = permitNumber.trimmedOrNull(),
     permitIssuedAt = permitIssuedAt,
     permitExpiresAt = permitExpiresAt,
     reportDeadlineAt = reportDeadlineAt,
     locationName = locationName.trimmedOrNull()
-    // TODO: longitude and latitude when gps added
 )
 
 fun CreateProjectState.hasExpiryBeforeIssue(): Boolean {

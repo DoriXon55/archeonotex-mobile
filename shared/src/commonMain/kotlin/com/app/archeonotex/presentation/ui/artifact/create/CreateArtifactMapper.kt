@@ -3,9 +3,11 @@ package com.app.archeonotex.presentation.ui.artifact.create
 import com.app.archeonotex.domain.model.Artifact
 import com.app.archeonotex.domain.model.GeoPoint
 import com.app.archeonotex.domain.model.dtos.artifact.toDecimalOrNull
+import kotlin.uuid.Uuid
 
 
 internal fun CreateArtifactState.applyTo(artifact: Artifact): Artifact = artifact.copy(
+    siteId = Uuid.parse(siteId),
     artifactNumber = number.trim(),
     name = name.trim(),
     material = material.trim().ifBlank { null },
@@ -23,6 +25,7 @@ internal fun Artifact.toFormState(current: CreateArtifactState): CreateArtifactS
     val lat = latitude
     val lon = longitude
     return current.copy(
+        siteId = siteId.toString(),
         number = artifactNumber,
         name = name,
         context = context.orEmpty(),

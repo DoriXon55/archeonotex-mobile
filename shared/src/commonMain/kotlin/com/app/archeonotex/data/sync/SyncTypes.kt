@@ -2,6 +2,7 @@ package com.app.archeonotex.data.sync
 
 enum class SyncEntityType(val wire: String) {
     PROJECT("project"),
+    SITE("site"),
     NOTE("note"),
     ARTIFACT("artifact"),
     REMINDER("reminder"),

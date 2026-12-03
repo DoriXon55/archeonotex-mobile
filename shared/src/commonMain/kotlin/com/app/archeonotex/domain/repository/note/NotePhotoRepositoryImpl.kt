@@ -6,9 +6,9 @@ import com.app.archeonotex.data.AppPreferences
 import com.app.archeonotex.data.sync.OutboxRecorder
 import com.app.archeonotex.data.sync.SyncEntityType
 import com.app.archeonotex.data.sync.SyncOperation
-import com.app.archeonotex.data.util.newEntityId
 import com.app.archeonotex.data.util.notFound
 import com.app.archeonotex.data.util.readAsUser
+import com.app.archeonotex.data.util.softDeleteNotePhoto
 import com.app.archeonotex.data.util.withUserFlowList
 import com.app.archeonotex.data.util.writeAsUser
 import com.app.archeonotex.db.ArcheoNoteX
@@ -17,7 +17,6 @@ import com.app.archeonotex.domain.error.EmptyResult
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.model.NotePhoto
 import com.app.archeonotex.domain.model.UploadStatus
-import com.app.archeonotex.domain.model.dtos.note.NewNotePhoto
 import com.app.archeonotex.domain.model.toDomain
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -56,34 +55,10 @@ class NotePhotoRepositoryImpl(
             queries.selectNotePhotosToTrash(userId = userId).executeAsList().map { it.toDomain() }
         }
 
-
-    override suspend fun createNotePhoto(newPhoto: NewNotePhoto): EmptyResult<DataError.Local> =
-        db.writeAsUser(preferences, ioDispatcher) { userId ->
-            val sortOrder = (queries
-                .getPhotosForNote(noteId = newPhoto.noteId, userId = userId)
-                .executeAsList()
-                .maxOfOrNull { it.sort_order } ?: -1L) + 1L
-            queries.insertNotePhoto(
-                id = newEntityId(),
-                noteId = newPhoto.noteId,
-                userId = userId,
-                localPath = newPhoto.localPath,
-                fileName = newPhoto.fileName,
-                fileSize = newPhoto.fileSize,
-                mimeType = newPhoto.mimeType,
-                sortOrder = sortOrder,
-                now = clock.now(),
-            )
-        }
-
     override suspend fun deleteNotePhoto(id: String): EmptyResult<DataError.Local> =
         db.writeAsUser(preferences, ioDispatcher) { userId ->
-            val photo = queries.getNotePhotoById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
-            val now = clock.now()
-            queries.softDeleteNotePhoto(deletedAt = now, updatedAt = now, id = id, userId = userId)
-            if (photo.drive_file_id != null) {
-                outbox.record(SyncEntityType.NOTE_PHOTO, id, SyncOperation.DELETE)
-            }
+            queries.getNotePhotoById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
+            db.softDeleteNotePhoto(userId = userId, photoId = id, now = clock.now(), outbox = outbox)
         }
 
     override suspend fun completeNotePhotoUpload(id: String, driveFileId: String): EmptyResult<DataError.Local> =
@@ -106,5 +81,11 @@ class NotePhotoRepositoryImpl(
         db.writeAsUser(preferences, ioDispatcher) { userId ->
             queries.getNotePhotoForSync(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
             queries.markNotePhotoTrashed(trashedAt = clock.now(), id = id, userId = userId)
+        }
+
+    override suspend fun setNotePhotoLocalPath(id: String, localPath: String): EmptyResult<DataError.Local> =
+        db.writeAsUser(preferences, ioDispatcher) { userId ->
+            queries.getNotePhotoForSync(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
+            queries.setNotePhotoLocalPath(localPath = localPath, id = id, userId = userId)
         }
 }

@@ -40,6 +40,7 @@ import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.common_back
 import archeonotex.shared.generated.resources.common_cancel
 import archeonotex.shared.generated.resources.common_delete
+import archeonotex.shared.generated.resources.entry_site_label
 import archeonotex.shared.generated.resources.common_edit
 import archeonotex.shared.generated.resources.note_details_altitude
 import archeonotex.shared.generated.resources.note_details_delete_message
@@ -49,6 +50,8 @@ import archeonotex.shared.generated.resources.note_details_no_content
 import archeonotex.shared.generated.resources.note_details_not_found
 import com.app.archeonotex.domain.model.Note
 import com.app.archeonotex.domain.model.SyncStatus
+import com.app.archeonotex.presentation.components.photos.PhotoGallerySection
+import com.app.archeonotex.presentation.components.photos.PhotoViewerDialog
 import com.app.archeonotex.presentation.theme.AppTheme
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -69,7 +72,7 @@ private fun NoteScreenPreview() {
                 isLoading = false,
                 note = Note(
                     id = Uuid.random(),
-                    projectId = Uuid.random(),
+                    siteId = Uuid.random(),
                     userId = Uuid.random(),
                     title = "Sonda 2, warstwa 3",
                     content = "Warstwa brązowa z fragmentami ceramiki i węgla drzewnego.",
@@ -102,6 +105,7 @@ fun NoteScreen(
     val spacing = AppTheme.spacing
     val note = state.note
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var previewPhotoId by rememberSaveable { mutableStateOf<String?>(null) }
     val actionsEnabled = note != null && !state.isDeleting
 
     Scaffold(
@@ -160,7 +164,11 @@ fun NoteScreen(
                     .padding(horizontal = spacing.screenHorizontal, vertical = spacing.screenVertical),
                 verticalArrangement = Arrangement.spacedBy(spacing.large),
             ) {
-                NoteHeader(title = note.title, subtitle = note.recordedAt.toDisplayDateTime())
+                val siteText = state.siteLabel?.let { stringResource(Res.string.entry_site_label, it) }
+                NoteHeader(
+                    title = note.title,
+                    subtitle = listOfNotNull(note.recordedAt.toDisplayDateTime(), siteText).joinToString("  ·  "),
+                )
 
                 NoteSection {
                     val content = note.content
@@ -171,6 +179,8 @@ fun NoteScreen(
                         else MaterialTheme.colorScheme.onSurface,
                     )
                 }
+
+                PhotoGallerySection(photos = state.photos, onPhotoClick = { previewPhotoId = it })
 
                 val latitude = note.latitude
                 val longitude = note.longitude
@@ -196,6 +206,17 @@ fun NoteScreen(
                 }
             }
         }
+    }
+
+    state.photos.firstOrNull { it.id == previewPhotoId }?.let { photo ->
+        PhotoViewerDialog(
+            photo = photo,
+            onDismiss = { previewPhotoId = null },
+            onDelete = {
+                previewPhotoId = null
+                onAction(NoteAction.OnDeletePhotoConfirm(photo.id))
+            },
+        )
     }
 
     if (showDeleteDialog) {

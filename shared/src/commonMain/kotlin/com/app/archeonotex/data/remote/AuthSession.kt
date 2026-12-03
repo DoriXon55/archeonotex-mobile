@@ -56,6 +56,9 @@ class AuthSession(
         api.logout(tokens.refreshToken)
     }
 
+
+    suspend fun endAfterAccountDeleted() = mutex.withLock { endLocally() }
+
     private fun endLocally() {
         store.clear()
         _isActive.value = false

@@ -8,7 +8,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun NoteRootScreen(
-    onEditNote: (noteId: String, projectId: String) -> Unit,
+    onEditNote: (noteId: String, siteId: String) -> Unit,
     onNavigateBack: () -> Unit,
     viewModel: NoteViewModel = koinViewModel()
 ) {
@@ -26,7 +26,7 @@ fun NoteRootScreen(
         state = state,
         onAction = viewModel::onAction,
         onEditClick = {
-            state.note?.let { note -> onEditNote(note.id.toString(), note.projectId.toString()) }
+            state.note?.let { note -> onEditNote(note.id.toString(), note.siteId.toString()) }
         },
         onNavigateBack = onNavigateBack,
     )

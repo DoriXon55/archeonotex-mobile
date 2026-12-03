@@ -6,7 +6,6 @@ import org.jetbrains.compose.resources.StringResource
 data class CreateProjectState(
     val name: String = "",
     val locationName: String = "",
-    val azpNumber: String = "",
     val permitNumber: String = "",
     val description: String = "",
     val permitIssuedAt: LocalDate? = null,

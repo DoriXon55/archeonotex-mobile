@@ -145,7 +145,6 @@ private fun Long.toLocalDate(): LocalDate =
     EpochDate.plus(floorDiv(MillisPerDay).toInt(), DateTimeUnit.DAY)
 
 private fun LocalDate.toDisplayString(): String {
-    val day = day.toString().padStart(2, '0')
-    val month = month.toString().padStart(2, '0')
-    return "$day.$month.$year"
+    val parts = toString().split('-')
+    return if (parts.size == 3) "${parts[2]}.${parts[1]}.${parts[0]}" else toString()
 }

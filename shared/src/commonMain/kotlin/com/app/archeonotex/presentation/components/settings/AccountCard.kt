@@ -72,7 +72,7 @@ fun AccountCard(
         if (!state.isGoogleAccount || state.sessionExpired) {
             Button(
                 onClick = onSignInClick,
-                enabled = !state.isSigningIn,
+                enabled = !state.isSigningIn && !state.isDeletingData,
                 modifier = Modifier.fillMaxWidth().height(spacing.buttonHeight),
             ) {
                 if (state.isSigningIn) {
@@ -92,7 +92,7 @@ fun AccountCard(
         if (state.isGoogleAccount) {
             OutlinedButton(
                 onClick = onSignOutClick,
-                enabled = !state.isSyncing,
+                enabled = !state.isSyncing && !state.isDeletingData,
                 modifier = Modifier.fillMaxWidth().height(spacing.buttonHeight),
             ) {
                 Text(stringResource(Res.string.settings_sign_out))

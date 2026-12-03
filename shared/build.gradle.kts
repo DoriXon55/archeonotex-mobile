@@ -51,6 +51,7 @@ kotlin {
             implementation(libs.credentials.play.services.auth)
             implementation(libs.googleid)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.play.services.auth)
 
         }
         commonMain.dependencies {
@@ -73,10 +74,16 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.material.icons.extended)
             implementation(libs.ktor.client.core)
+            implementation(libs.androidx.exifinterface)
         }
 
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+        }
+
+        getByName("androidHostTest").dependencies {
+            implementation(libs.sqldelight.sqlite.driver)
+            implementation(libs.multiplatform.settings.test)
         }
 
         iosMain.dependencies {

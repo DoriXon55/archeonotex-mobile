@@ -1,6 +1,7 @@
 package com.app.archeonotex.data.report
 
 import com.app.archeonotex.domain.report.ReportTemplateData
+import com.app.archeonotex.domain.report.TemplateItem
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import org.w3c.dom.Node
@@ -37,13 +38,11 @@ class DocxReportWriter(private val photos: PhotoEncoder) {
         val entries = readZip(template)
         val session = Session(data, photos)
 
-        val documentXml = entries[DOCUMENT] ?: throw ReportTemplateException("Szablon nie ma $DOCUMENT")
+        val documentXml = entries[DOCUMENT] ?: throw ReportTemplateException("The template does not have $DOCUMENT")
         val doc = parse(documentXml)
         val body = doc.documentElement.childElements().firstOrNull { it.isW("body") }
-            ?: throw ReportTemplateException("Szablon nie ma <w:body>")
-        session.runBlockLoops(body)
-        session.runRowLoops(body)
-        session.fillTree(body, data.values)
+            ?: throw ReportTemplateException("The template does not have <w:body>")
+        session.processSegment(body, body.childElements(), Scope(data.values, data.lists))
         entries[DOCUMENT] = serialize(doc)
 
         for (name in entries.keys.toList()) {
@@ -55,7 +54,7 @@ class DocxReportWriter(private val photos: PhotoEncoder) {
         }
 
         if (session.missingKeys.isNotEmpty()) {
-            throw ReportTemplateException("W szablonie są klucze, których nie ma w danych: " + session.missingKeys.sorted().joinToString())
+            throw ReportTemplateException("There are keys in the template that are not in the data: " + session.missingKeys.sorted().joinToString())
         }
         session.addImageRelations(entries)
 
@@ -78,6 +77,11 @@ class DocxReportWriter(private val photos: PhotoEncoder) {
 
     private class PendingImage(val relationId: String, val target: String, val path: String)
 
+
+    private class Scope(val values: Map<String, String>, val lists: Map<String, List<TemplateItem>>) {
+        fun child(item: TemplateItem) = Scope(values + item.values, lists + item.lists)
+    }
+
     private class Session(val data: ReportTemplateData, val photos: PhotoEncoder) {
         val missingKeys = linkedSetOf<String>()
         val images = mutableListOf<PendingImage>()
@@ -85,42 +89,43 @@ class DocxReportWriter(private val photos: PhotoEncoder) {
 
         private val filled = Collections.newSetFromMap(IdentityHashMap<Element, Boolean>())
 
-        fun runBlockLoops(body: Element) {
-            while (true) {
-                val kids = body.childElements()
-                var start = -1
-                var name = ""
-                for ((i, child) in kids.withIndex()) {
-                    if (child.isW("p")) {
-                        val m = LOOP_START.matchEntire(paragraphText(child).trim())
-                        if (m != null) {
-                            start = i
-                            name = m.groupValues[1]
-                            break
-                        }
-                    }
-                }
-                if (start < 0) return
 
+        fun processSegment(parent: Element, nodes: List<Element>, scope: Scope) {
+            var i = 0
+            while (i < nodes.size) {
+                val node = nodes[i]
+                val name = if (node.isW("p")) LOOP_START.matchEntire(paragraphText(node).trim())?.groupValues?.get(1) else null
+                if (name == null) {
+                    processElement(node, scope)
+                    i++
+                    continue
+                }
                 val endMarker = "{{/$name}}"
-                val end = (start + 1 until kids.size).firstOrNull { j -> kids[j].isW("p") && paragraphText(kids[j]).trim() == endMarker }
-                    ?: throw ReportTemplateException("Pętla {{#$name}} nie ma zamknięcia $endMarker")
-                val block = kids.subList(start + 1, end)
-                val anchor = kids[end]
-
-                for (item in listItems(name)) {
-                    val scope = data.values + item
-                    for (node in block) {
-                        val clone = node.cloneNode(true) as Element
-                        body.insertBefore(clone, anchor)
-                        if (clone.isW("p")) fillParagraph(clone, scope) else fillTree(clone, scope)
+                val end = (i + 1 until nodes.size).firstOrNull { j -> nodes[j].isW("p") && paragraphText(nodes[j]).trim() == endMarker }
+                    ?: throw ReportTemplateException("{{#$name}} loop has no closure $endMarker")
+                val block = nodes.subList(i + 1, end)
+                val anchor = nodes[end]
+                for (item in listItems(scope, name)) {
+                    val clones = block.map { original ->
+                        (original.cloneNode(true) as Element).also { parent.insertBefore(it, anchor) }
                     }
+                    processSegment(parent, clones, scope.child(item))
                 }
-                for (node in kids.subList(start, end + 1)) body.removeChild(node)
+                for (n in nodes.subList(i, end + 1)) parent.removeChild(n)
+                i = end + 1
             }
         }
 
-        fun runRowLoops(root: Element) {
+        private fun processElement(node: Element, scope: Scope) {
+            if (node.isW("p")) {
+                if (node !in filled) fillParagraph(node, scope.values)
+                return
+            }
+            runRowLoops(node, scope)
+            fillTree(node, scope.values)
+        }
+
+        private fun runRowLoops(root: Element, scope: Scope) {
             for (row in root.descendants("tr")) {
                 val firstCell = row.childElements().firstOrNull { it.isW("tc") } ?: continue
                 val m = ROW_LOOP.find(firstCell.descendants("p").joinToString("") { paragraphText(it) }) ?: continue
@@ -128,12 +133,12 @@ class DocxReportWriter(private val photos: PhotoEncoder) {
                 val name = m.groupValues[1]
                 val marker = "{{#$name}}"
                 val parent = row.parentNode
-                for (item in listItems(name)) {
+                for (item in listItems(scope, name)) {
                     val clone = row.cloneNode(true) as Element
                     for (t in clone.descendants("t")) {
                         if (t.textContent.contains(marker)) t.textContent = t.textContent.replace(marker, "")
                     }
-                    fillTree(clone, data.values + item)
+                    fillTree(clone, scope.child(item).values)
                     parent.insertBefore(clone, row)
                 }
                 parent.removeChild(row)
@@ -146,8 +151,8 @@ class DocxReportWriter(private val photos: PhotoEncoder) {
             }
         }
 
-        private fun listItems(name: String): List<Map<String, String>> =
-            data.lists[name] ?: run {
+        private fun listItems(scope: Scope, name: String): List<TemplateItem> =
+            scope.lists[name] ?: run {
                 missingKeys += "#$name"
                 emptyList()
             }
@@ -223,10 +228,10 @@ class DocxReportWriter(private val photos: PhotoEncoder) {
         fun addImageRelations(entries: MutableMap<String, ByteArray>) {
             if (images.isEmpty()) return
             val relsName = "word/_rels/document.xml.rels"
-            val rels = parse(entries[relsName] ?: throw ReportTemplateException("Szablon nie ma $relsName"))
+            val rels = parse(entries[relsName] ?: throw ReportTemplateException("The template does not have $relsName"))
             val existingIds = rels.documentElement.childElements().map { it.getAttribute("Id") }.toSet()
             for (image in images) {
-                if (image.relationId in existingIds) throw ReportTemplateException("Identyfikator ${image.relationId} jest już zajęty w szablonie")
+                if (image.relationId in existingIds) throw ReportTemplateException("ID ${image.relationId} jest już zajęty w szablonie")
                 val rel = rels.createElementNS(REL_NS, "Relationship")
                 rel.setAttribute("Id", image.relationId)
                 rel.setAttribute("Type", IMAGE_REL)
@@ -236,7 +241,7 @@ class DocxReportWriter(private val photos: PhotoEncoder) {
             entries[relsName] = serialize(rels)
 
             val ctName = "[Content_Types].xml"
-            val ct = parse(entries[ctName] ?: throw ReportTemplateException("Szablon nie ma $ctName"))
+            val ct = parse(entries[ctName] ?: throw ReportTemplateException("The template does not have $ctName"))
             val hasJpg = ct.documentElement.childElements().any { it.localName == "Default" && it.getAttribute("Extension").equals("jpg", ignoreCase = true) }
             if (!hasJpg) {
                 val d = ct.createElementNS(CT_NS, "Default")
@@ -281,7 +286,7 @@ private fun readZip(bytes: ByteArray): LinkedHashMap<String, ByteArray> {
             result[entry.name] = zip.readBytes()
         }
     }
-    if (result.isEmpty()) throw ReportTemplateException("Szablon nie jest plikiem DOCX (pusty ZIP)")
+    if (result.isEmpty()) throw ReportTemplateException("The template is not a DOCX file (empty ZIP)")
     return result
 }
 

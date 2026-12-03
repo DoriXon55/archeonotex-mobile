@@ -19,6 +19,8 @@ import com.app.archeonotex.data.util.writeAsUser
 import com.app.archeonotex.db.ArcheoNoteX
 import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.EmptyResult
+import com.app.archeonotex.domain.error.Result
+import com.app.archeonotex.domain.error.map
 import com.app.archeonotex.domain.model.dtos.project.NewProject
 import com.app.archeonotex.domain.model.Project
 import com.app.archeonotex.domain.model.toDomain
@@ -86,17 +88,16 @@ class ProjectRepositoryImpl(
 
 
 
-    override suspend fun createProject(newProject: NewProject): EmptyResult<DataError.Local> {
+    override suspend fun createProject(newProject: NewProject): Result<String, DataError.Local> {
         val titles = deadlineTitles()
+        val id = newEntityId()
         return db.writeAsUser(preferences, ioDispatcher) { userId ->
-            val id = newEntityId()
             val now = clock.now()
             queries.insertProject(
                 id = id,
                 userId = userId,
                 name = newProject.name,
                 description = newProject.description,
-                azpNumber = newProject.azpNumber,
                 permitNumber = newProject.permitNumber,
                 permitIssuedAt = newProject.permitIssuedAt,
                 permitExpiresAt = newProject.permitExpiresAt,
@@ -116,7 +117,7 @@ class ProjectRepositoryImpl(
                 now = now,
                 outbox = outbox,
             )
-        }
+        }.map { id }
     }
 
     override suspend fun updateProject(project: Project): EmptyResult<DataError.Local> {
@@ -130,7 +131,6 @@ class ProjectRepositoryImpl(
                 userId = userId,
                 name = project.name,
                 description = project.description,
-                azpNumber = project.azpNumber,
                 permitNumber = project.permitNumber,
                 permitIssuedAt = project.permitIssuedAt,
                 permitExpiresAt = project.permitExpiresAt,

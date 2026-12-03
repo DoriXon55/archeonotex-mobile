@@ -28,7 +28,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.common_back
-import archeonotex.shared.generated.resources.create_project_azp
 import archeonotex.shared.generated.resources.create_project_description
 import archeonotex.shared.generated.resources.create_project_location
 import archeonotex.shared.generated.resources.create_project_name
@@ -113,17 +112,6 @@ fun CreateProjectScreen(
                 label = stringResource(Res.string.create_project_location),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Words,
-                    imeAction = ImeAction.Next
-                ),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            ArcheoTextField(
-                value = state.azpNumber,
-                onValueChange = { onAction(CreateProjectAction.OnAzpNumberChange(it)) },
-                label = stringResource(Res.string.create_project_azp),
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Characters,
                     imeAction = ImeAction.Next
                 ),
                 modifier = Modifier.fillMaxWidth()

@@ -7,6 +7,8 @@ import com.app.archeonotex.data.AppPreferences
 import com.app.archeonotex.data.sync.OutboxRecorder
 import com.app.archeonotex.data.sync.SyncEntityType
 import com.app.archeonotex.data.sync.SyncOperation
+import com.app.archeonotex.data.util.applyArtifactPhotoChanges
+import com.app.archeonotex.data.util.insertArtifactPhotos
 import com.app.archeonotex.data.util.newEntityId
 import com.app.archeonotex.data.util.notFound
 import com.app.archeonotex.data.util.softDeleteArtifactWithPhotos
@@ -19,6 +21,8 @@ import com.app.archeonotex.domain.error.EmptyResult
 import com.app.archeonotex.domain.model.Artifact
 import com.app.archeonotex.domain.model.dtos.artifact.NewArtifact
 import com.app.archeonotex.domain.model.toDomain
+import com.app.archeonotex.domain.photo.PhotoChanges
+import com.app.archeonotex.domain.photo.StoredPhoto
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -35,6 +39,15 @@ class ArtifactRepositoryImpl(
 ) : ArtifactRepository {
     private val queries = db.artifactsQueries
 
+
+    override fun getArtifactsForSite(siteId: String): Flow<List<Artifact>> =
+        preferences.withUserFlowList { userId ->
+            queries
+                .getArtifactsForSite(siteId = siteId, userId = userId)
+                .asFlow()
+                .mapToList(ioDispatcher)
+                .map { entities -> entities.map { it.toDomain() } }
+        }
 
     override fun getArtifactsForProject(projectId: String): Flow<List<Artifact>> =
         preferences.withUserFlowList { userId ->
@@ -54,12 +67,14 @@ class ArtifactRepositoryImpl(
                 .map { entity -> entity?.toDomain() }
         }
 
-    override suspend fun createArtifact(newArtifact: NewArtifact): EmptyResult<DataError.Local> =
+    override suspend fun createArtifact(newArtifact: NewArtifact, photos: List<StoredPhoto>): EmptyResult<DataError.Local> =
         db.writeAsUser(preferences, ioDispatcher) { userId ->
             val id = newEntityId()
+            val now = clock.now()
+            db.sitesQueries.getSiteById(id = newArtifact.siteId, userId = userId).executeAsOneOrNull() ?: notFound()
             queries.insertArtifact(
                 id = id,
-                projectId = newArtifact.projectId,
+                siteId = newArtifact.siteId,
                 userId = userId,
                 artifactNumber = newArtifact.artifactNumber,
                 name = newArtifact.name,
@@ -72,19 +87,23 @@ class ArtifactRepositoryImpl(
                 latitude = newArtifact.location?.latitude,
                 longitude = newArtifact.location?.longitude,
                 recordedAt = newArtifact.recordedAt,
-                now = clock.now(),
+                now = now,
             )
             outbox.record(SyncEntityType.ARTIFACT, id, SyncOperation.CREATE)
+            db.insertArtifactPhotos(userId = userId, artifactId = id, photos = photos, now = now)
         }
 
-    override suspend fun updateArtifact(artifact: Artifact): EmptyResult<DataError.Local> =
+    override suspend fun updateArtifact(artifact: Artifact, photoChanges: PhotoChanges): EmptyResult<DataError.Local> =
         db.writeAsUser(preferences, ioDispatcher) { userId ->
             val id = artifact.id.toString()
+            val now = clock.now()
             queries.getArtifactById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
+            db.sitesQueries.getSiteById(id = artifact.siteId.toString(), userId = userId).executeAsOneOrNull() ?: notFound()
 
             queries.updateArtifact(
                 id = id,
                 userId = userId,
+                siteId = artifact.siteId.toString(),
                 artifactNumber = artifact.artifactNumber,
                 name = artifact.name,
                 material = artifact.material,
@@ -96,9 +115,10 @@ class ArtifactRepositoryImpl(
                 latitude = artifact.latitude,
                 longitude = artifact.longitude,
                 recordedAt = artifact.recordedAt,
-                updatedAt = clock.now(),
+                updatedAt = now,
             )
             outbox.record(SyncEntityType.ARTIFACT, id, SyncOperation.UPDATE)
+            db.applyArtifactPhotoChanges(userId = userId, artifactId = id, changes = photoChanges, now = now, outbox = outbox)
         }
 
     override suspend fun deleteArtifact(id: String): EmptyResult<DataError.Local> =
@@ -106,5 +126,4 @@ class ArtifactRepositoryImpl(
             queries.getArtifactById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
             db.softDeleteArtifactWithPhotos(userId = userId, artifactId = id, now = clock.now(), outbox = outbox)
         }
-
 }

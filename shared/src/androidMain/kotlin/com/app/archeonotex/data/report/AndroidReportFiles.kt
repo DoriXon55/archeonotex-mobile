@@ -27,13 +27,13 @@ class AndroidReportRenderer(
     override suspend fun render(reportId: String, fileTitle: String, template: ByteArray, data: ReportTemplateData): String =
         withContext(Dispatchers.IO) {
             val dir = File(File(context.filesDir, REPORTS_DIR), reportId)
-            if (!dir.isDirectory && !dir.mkdirs()) throw IOException("Nie da się utworzyć katalogu ${dir.path}")
+            if (!dir.isDirectory && !dir.mkdirs()) throw IOException("Unable to create directory ${dir.path}")
             val target = File(dir, ReportFileNames.fileName(fileTitle))
             val temp = File(dir, target.name + ".part")
             try {
                 temp.outputStream().buffered().use { writer.write(template, data, it) }
                 if (target.exists()) target.delete()
-                if (!temp.renameTo(target)) throw IOException("Nie da się zapisać ${target.path}")
+                if (!temp.renameTo(target)) throw IOException("Unable to write ${target.path}")
             } catch (e: Exception) {
                 temp.delete()
                 throw e

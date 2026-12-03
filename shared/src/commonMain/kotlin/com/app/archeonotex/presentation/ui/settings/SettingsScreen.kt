@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -12,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,12 +22,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import archeonotex.shared.generated.resources.Res
+import archeonotex.shared.generated.resources.conflicts_open
 import archeonotex.shared.generated.resources.nav_settings
 import archeonotex.shared.generated.resources.settings_section_account
+import archeonotex.shared.generated.resources.settings_section_drive
 import archeonotex.shared.generated.resources.settings_section_sync
 import com.app.archeonotex.data.sync.SyncReport
 import com.app.archeonotex.data.sync.SyncStats
 import com.app.archeonotex.presentation.components.settings.AccountCard
+import com.app.archeonotex.presentation.components.settings.DrivePhotosCard
 import com.app.archeonotex.presentation.components.settings.SettingsSection
 import com.app.archeonotex.presentation.components.settings.SignOutDialog
 import com.app.archeonotex.presentation.components.settings.SyncCard
@@ -104,6 +109,22 @@ fun SettingsScreen(
                     SyncCard(
                         state = state,
                         onSyncClick = { onAction(SettingsAction.OnSyncNowClick) })
+                    if (state.conflictCount > 0) {
+                        OutlinedButton(
+                            onClick = { onAction(SettingsAction.OnOpenConflictsClick) },
+                            modifier = Modifier.fillMaxWidth().padding(top = spacing.small),
+                        ) {
+                            Text(stringResource(Res.string.conflicts_open, state.conflictCount.toString()))
+                        }
+                    }
+                }
+
+                SettingsSection(title = stringResource(Res.string.settings_section_drive)) {
+                    DrivePhotosCard(
+                        state = state,
+                        onConnectClick = { onAction(SettingsAction.OnConnectDriveClick) },
+                        onDisconnectClick = { onAction(SettingsAction.OnDisconnectDriveClick) },
+                    )
                 }
 
                 Spacer(Modifier.height(spacing.large))

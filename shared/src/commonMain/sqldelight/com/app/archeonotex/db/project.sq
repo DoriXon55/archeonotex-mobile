@@ -7,7 +7,6 @@ CREATE TABLE ProjectEntity (
     user_id TEXT NOT NULL REFERENCES UserEntity (id),
     name TEXT NOT NULL,
     description TEXT,
-    azp_number TEXT,
     permit_number TEXT,
     permit_issued_at TEXT AS LocalDate,
     permit_expires_at TEXT AS LocalDate,
@@ -22,7 +21,7 @@ CREATE TABLE ProjectEntity (
     created_at INTEGER AS Instant NOT NULL,
     updated_at INTEGER AS Instant NOT NULL,
 
-    CONSTRAINT chk_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
+    CONSTRAINT chk_sync_status CHECK (sync_status IN ('SYNCED', 'PENDING'))
 );
 
 CREATE INDEX idx_projects_user_id ON ProjectEntity(user_id);
@@ -33,7 +32,7 @@ WHERE permit_expires_at IS NOT NULL AND is_archived = 0;
 getRecentProjects:
 SELECT *
 FROM ProjectEntity
-WHERE user_id = :userId AND deleted_at IS NULL
+WHERE user_id = :userId AND deleted_at IS NULL AND is_archived = 0
 ORDER BY updated_at DESC
 LIMIT 5;
 
@@ -57,23 +56,21 @@ AND is_archived = 1;
 
 insertProject:
 INSERT INTO ProjectEntity (
-    id, user_id, name, description, azp_number, permit_number,
+    id, user_id, name, description, permit_number,
     permit_issued_at, permit_expires_at, report_deadline_at,
     latitude, longitude, location_name, is_archived,
     version, sync_status, deleted_at, created_at, updated_at
 ) VALUES (
-    :id, :userId, :name, :description, :azpNumber, :permitNumber,
+    :id, :userId, :name, :description, :permitNumber,
     :permitIssuedAt, :permitExpiresAt, :reportDeadlineAt,
     :latitude, :longitude, :locationName, 0,
     0, 'PENDING', NULL, :now, :now
 );
 
--- Brak "version = ?": wersję nadaje wyłącznie serwer.
 updateProject:
 UPDATE ProjectEntity
 SET name = :name,
     description = :description,
-    azp_number = :azpNumber,
     permit_number = :permitNumber,
     permit_issued_at = :permitIssuedAt,
     permit_expires_at = :permitExpiresAt,
@@ -113,7 +110,6 @@ applyRemoteProject:
 UPDATE ProjectEntity
 SET name = :name,
     description = :description,
-    azp_number = :azpNumber,
     permit_number = :permitNumber,
     permit_issued_at = :permitIssuedAt,
     permit_expires_at = :permitExpiresAt,
@@ -134,12 +130,12 @@ WHERE id = :id
 
 insertRemoteProject:
 INSERT OR IGNORE INTO ProjectEntity (
-    id, user_id, name, description, azp_number, permit_number,
+    id, user_id, name, description, permit_number,
     permit_issued_at, permit_expires_at, report_deadline_at,
     latitude, longitude, location_name, is_archived,
     version, sync_status, deleted_at, created_at, updated_at
 ) VALUES (
-    :id, :userId, :name, :description, :azpNumber, :permitNumber,
+    :id, :userId, :name, :description, :permitNumber,
     :permitIssuedAt, :permitExpiresAt, :reportDeadlineAt,
     :latitude, :longitude, :locationName, :isArchived,
     :version, 'SYNCED', :deletedAt, :createdAt, :updatedAt

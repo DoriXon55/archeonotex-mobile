@@ -16,7 +16,8 @@ fun ProjectRootScreen(
     ProjectScreen(
         state = state,
         onProjectClick = onNavigateToProjectDetailsScreen,
-        onAddProjectClick = onNavigateToCreateProject
+        onAddProjectClick = onNavigateToCreateProject,
+        onFilterChange = { archived -> viewModel.onAction(ProjectAction.OnFilterChange(archived)) }
     )
 
 

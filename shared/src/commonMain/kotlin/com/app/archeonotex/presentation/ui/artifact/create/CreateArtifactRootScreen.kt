@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.app.archeonotex.presentation.util.AppPermission
+import com.app.archeonotex.presentation.util.rememberPhotoPicker
 import com.app.archeonotex.presentation.util.rememberPermissionRequester
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -22,6 +23,11 @@ fun CreateArtifactRootScreen(
         viewModel.onAction(CreateArtifactAction.OnMicClick)
     }
 
+    val photoPicker = rememberPhotoPicker(
+        onPicked = { viewModel.onAction(CreateArtifactAction.OnPhotosPicked(it)) },
+        onError = { viewModel.onAction(CreateArtifactAction.OnPhotoPickFailed(it)) },
+    )
+
     LaunchedEffect(Unit)
     {
         viewModel.events.collect {
@@ -37,6 +43,8 @@ fun CreateArtifactRootScreen(
             when (action) {
                 CreateArtifactAction.OnAddLocationClick -> requestLocationPermission()
                 CreateArtifactAction.OnMicClick -> requestMicPermission()
+                CreateArtifactAction.OnTakePhotoClick -> photoPicker.takePhoto()
+                CreateArtifactAction.OnPickPhotosClick -> photoPicker.pickFromGallery()
                 else -> viewModel.onAction(action)
             }
         },

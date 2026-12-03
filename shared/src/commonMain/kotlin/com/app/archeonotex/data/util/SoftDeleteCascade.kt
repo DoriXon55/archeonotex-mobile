@@ -8,11 +8,8 @@ import kotlin.time.Instant
 
 
 internal fun ArcheoNoteX.softDeleteProjectChildren(userId: String, projectId: String, now: Instant, outbox: OutboxRecorder) {
-    notesQueries.getNotesForProject(projectId = projectId, userId = userId).executeAsList().forEach { note ->
-        softDeleteNoteWithPhotos(userId, note.id, now, outbox)
-    }
-    artifactsQueries.getArtifactsForProject(projectId = projectId, userId = userId).executeAsList().forEach { artifact ->
-        softDeleteArtifactWithPhotos(userId, artifact.id, now, outbox)
+    sitesQueries.getSitesForProject(projectId = projectId, userId = userId).executeAsList().forEach { site ->
+        softDeleteSiteWithChildren(userId, site.id, now, outbox)
     }
     remindersQueries.getRemindersForProject(projectId = projectId, userId = userId).executeAsList().forEach { reminder ->
         remindersQueries.softDeleteReminder(deletedAt = now, updatedAt = now, id = reminder.id, userId = userId)
@@ -36,4 +33,15 @@ internal fun ArcheoNoteX.softDeleteArtifactWithPhotos(userId: String, artifactId
     }
     artifactsQueries.softDeleteArtifact(deletedAt = now, updatedAt = now, id = artifactId, userId = userId)
     outbox.record(SyncEntityType.ARTIFACT, artifactId, SyncOperation.DELETE)
+}
+
+internal fun ArcheoNoteX.softDeleteSiteWithChildren(userId: String, siteId: String, now: Instant, outbox: OutboxRecorder) {
+    sitesQueries.softDeleteSite(deletedAt = now, updatedAt = now, id = siteId, userId = userId)
+    outbox.record(SyncEntityType.SITE, siteId, SyncOperation.DELETE)
+    notesQueries.getNotesForSite(siteId = siteId, userId = userId).executeAsList().forEach { note ->
+        softDeleteNoteWithPhotos(userId, note.id, now, outbox)
+    }
+    artifactsQueries.getArtifactsForSite(siteId = siteId, userId = userId).executeAsList().forEach { artifact ->
+        softDeleteArtifactWithPhotos(userId, artifact.id, now, outbox)
+    }
 }

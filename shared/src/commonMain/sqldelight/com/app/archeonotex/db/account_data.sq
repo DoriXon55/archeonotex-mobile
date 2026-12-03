@@ -1,0 +1,136 @@
+
+deleteOutboxOfUser:
+DELETE FROM sync_outbox
+WHERE (entity_type = 'project'        AND entity_id IN (SELECT id FROM ProjectEntity        WHERE user_id = :userId))
+   OR (entity_type = 'site'           AND entity_id IN (SELECT id FROM SiteEntity           WHERE user_id = :userId))
+   OR (entity_type = 'note'           AND entity_id IN (SELECT id FROM NotesEntity          WHERE user_id = :userId))
+   OR (entity_type = 'artifact'       AND entity_id IN (SELECT id FROM ArtifactsEntity      WHERE user_id = :userId))
+   OR (entity_type = 'reminder'       AND entity_id IN (SELECT id FROM RemindersEntity      WHERE user_id = :userId))
+   OR (entity_type = 'note_photo'     AND entity_id IN (SELECT id FROM NotePhotosEntity     WHERE user_id = :userId))
+   OR (entity_type = 'artifact_photo' AND entity_id IN (SELECT id FROM ArtifactPhotosEntity WHERE user_id = :userId));
+
+deleteConflictsOfUser:
+DELETE FROM sync_conflicts
+WHERE (entity_type = 'project'        AND entity_id IN (SELECT id FROM ProjectEntity        WHERE user_id = :userId))
+   OR (entity_type = 'site'           AND entity_id IN (SELECT id FROM SiteEntity           WHERE user_id = :userId))
+   OR (entity_type = 'note'           AND entity_id IN (SELECT id FROM NotesEntity          WHERE user_id = :userId))
+   OR (entity_type = 'artifact'       AND entity_id IN (SELECT id FROM ArtifactsEntity      WHERE user_id = :userId))
+   OR (entity_type = 'reminder'       AND entity_id IN (SELECT id FROM RemindersEntity      WHERE user_id = :userId))
+   OR (entity_type = 'note_photo'     AND entity_id IN (SELECT id FROM NotePhotosEntity     WHERE user_id = :userId))
+   OR (entity_type = 'artifact_photo' AND entity_id IN (SELECT id FROM ArtifactPhotosEntity WHERE user_id = :userId));
+
+selectReportsOfDeletedProjects:
+SELECT * FROM ReportsEntity
+WHERE user_id = :userId
+  AND project_id IN (SELECT id FROM ProjectEntity WHERE user_id = :userId AND deleted_at IS NOT NULL);
+
+deleteReportsOfDeletedProjects:
+DELETE FROM ReportsEntity
+WHERE user_id = :userId
+  AND project_id IN (SELECT id FROM ProjectEntity WHERE user_id = :userId AND deleted_at IS NOT NULL);
+
+deleteDeletedProjects:
+DELETE FROM ProjectEntity WHERE user_id = :userId AND deleted_at IS NOT NULL;
+
+deleteDeletedSites:
+DELETE FROM SiteEntity WHERE user_id = :userId AND deleted_at IS NOT NULL;
+
+deleteDeletedNotes:
+DELETE FROM NotesEntity WHERE user_id = :userId AND deleted_at IS NOT NULL;
+
+deleteDeletedArtifacts:
+DELETE FROM ArtifactsEntity WHERE user_id = :userId AND deleted_at IS NOT NULL;
+
+deleteDeletedReminders:
+DELETE FROM RemindersEntity WHERE user_id = :userId AND deleted_at IS NOT NULL;
+
+deleteDeletedNotePhotos:
+DELETE FROM NotePhotosEntity WHERE user_id = :userId AND deleted_at IS NOT NULL;
+
+deleteDeletedArtifactPhotos:
+DELETE FROM ArtifactPhotosEntity WHERE user_id = :userId AND deleted_at IS NOT NULL;
+
+resetProjectsOfUser:
+UPDATE ProjectEntity SET version = 0, sync_status = 'PENDING' WHERE user_id = :userId AND deleted_at IS NULL;
+
+resetSitesOfUser:
+UPDATE SiteEntity SET version = 0, sync_status = 'PENDING' WHERE user_id = :userId AND deleted_at IS NULL;
+
+resetNotesOfUser:
+UPDATE NotesEntity SET version = 0, sync_status = 'PENDING' WHERE user_id = :userId AND deleted_at IS NULL;
+
+resetArtifactsOfUser:
+UPDATE ArtifactsEntity SET version = 0, sync_status = 'PENDING' WHERE user_id = :userId AND deleted_at IS NULL;
+
+resetRemindersOfUser:
+UPDATE RemindersEntity SET version = 0, sync_status = 'PENDING' WHERE user_id = :userId AND deleted_at IS NULL;
+
+resetNotePhotosOfUser:
+UPDATE NotePhotosEntity SET version = 0, sync_status = 'PENDING' WHERE user_id = :userId AND deleted_at IS NULL;
+
+resetArtifactPhotosOfUser:
+UPDATE ArtifactPhotosEntity SET version = 0, sync_status = 'PENDING' WHERE user_id = :userId AND deleted_at IS NULL;
+
+selectLiveProjectIds:
+SELECT id FROM ProjectEntity WHERE user_id = :userId AND deleted_at IS NULL ORDER BY created_at, id;
+
+selectLiveSiteIds:
+SELECT id FROM SiteEntity WHERE user_id = :userId AND deleted_at IS NULL ORDER BY created_at, id;
+
+selectLiveNoteIds:
+SELECT id FROM NotesEntity WHERE user_id = :userId AND deleted_at IS NULL ORDER BY created_at, id;
+
+selectLiveArtifactIds:
+SELECT id FROM ArtifactsEntity WHERE user_id = :userId AND deleted_at IS NULL ORDER BY created_at, id;
+
+selectLiveReminderIds:
+SELECT id FROM RemindersEntity WHERE user_id = :userId AND deleted_at IS NULL ORDER BY created_at, id;
+
+selectLiveNotePhotos:
+SELECT * FROM NotePhotosEntity WHERE user_id = :userId AND deleted_at IS NULL ORDER BY created_at, id;
+
+selectLiveArtifactPhotos:
+SELECT * FROM ArtifactPhotosEntity WHERE user_id = :userId AND deleted_at IS NULL ORDER BY created_at, id;
+
+requeueNotePhotoUpload:
+UPDATE NotePhotosEntity SET drive_file_id = NULL, upload_status = 'QUEUED' WHERE id = :id AND user_id = :userId;
+
+requeueArtifactPhotoUpload:
+UPDATE ArtifactPhotosEntity SET drive_file_id = NULL, upload_status = 'QUEUED' WHERE id = :id AND user_id = :userId;
+
+
+detachUserFromGoogle:
+UPDATE UserEntity SET provider = 'LOCAL', provider_id = NULL, updated_at = :updatedAt WHERE id = :id;
+
+selectAllNotePhotosOfUser:
+SELECT * FROM NotePhotosEntity WHERE user_id = :userId;
+
+selectAllArtifactPhotosOfUser:
+SELECT * FROM ArtifactPhotosEntity WHERE user_id = :userId;
+
+selectAllReportsOfUser:
+SELECT * FROM ReportsEntity WHERE user_id = :userId;
+
+deleteAllNotePhotosOfUser:
+DELETE FROM NotePhotosEntity WHERE user_id = :userId;
+
+deleteAllArtifactPhotosOfUser:
+DELETE FROM ArtifactPhotosEntity WHERE user_id = :userId;
+
+deleteAllNotesOfUser:
+DELETE FROM NotesEntity WHERE user_id = :userId;
+
+deleteAllArtifactsOfUser:
+DELETE FROM ArtifactsEntity WHERE user_id = :userId;
+
+deleteAllRemindersOfUser:
+DELETE FROM RemindersEntity WHERE user_id = :userId;
+
+deleteAllReportsOfUser:
+DELETE FROM ReportsEntity WHERE user_id = :userId;
+
+deleteAllSitesOfUser:
+DELETE FROM SiteEntity WHERE user_id = :userId;
+
+deleteAllProjectsOfUser:
+DELETE FROM ProjectEntity WHERE user_id = :userId;

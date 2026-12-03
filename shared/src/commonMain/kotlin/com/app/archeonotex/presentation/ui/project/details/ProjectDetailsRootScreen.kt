@@ -8,10 +8,8 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ProjectDetailsRootScreen(
-    onNavigateToArtifactScreen: (String) -> Unit,
-    onNavigateToNoteScreen: (String) -> Unit,
-    onNavigateToCreateArtifactScreen: () -> Unit,
-    onNavigateToCreateNoteScreen: () -> Unit,
+    onNavigateToSiteScreen: (String) -> Unit,
+    onNavigateToCreateSiteScreen: () -> Unit,
     onNavigateToCreateReminderScreen: () -> Unit,
     onEditReminder: (String) -> Unit,
     onEditProject: () -> Unit,
@@ -32,10 +30,8 @@ fun ProjectDetailsRootScreen(
         state = state,
         onAction = viewModel::onAction,
         onEditProject = onEditProject,
-        onArtifactClick = onNavigateToArtifactScreen,
-        onNoteClick = onNavigateToNoteScreen,
-        onAddArtifact = onNavigateToCreateArtifactScreen,
-        onAddNote = onNavigateToCreateNoteScreen,
+        onSiteClick = onNavigateToSiteScreen,
+        onAddSite = onNavigateToCreateSiteScreen,
         onAddReminder = onNavigateToCreateReminderScreen,
         onEditReminder = onEditReminder,
         onReportClick = onNavigateToReportScreen,

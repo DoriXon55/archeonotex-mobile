@@ -4,16 +4,22 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import archeonotex.shared.generated.resources.Res
+import archeonotex.shared.generated.resources.project_archived_message
+import archeonotex.shared.generated.resources.project_unarchived_message
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.repository.artifact.ArtifactRepository
 import com.app.archeonotex.domain.repository.note.NoteRepository
 import com.app.archeonotex.domain.repository.project.ProjectRepository
 import com.app.archeonotex.domain.repository.reminder.ReminderRepository
 import com.app.archeonotex.domain.repository.report.ReportRepository
+import com.app.archeonotex.domain.repository.site.SiteRepository
 import com.app.archeonotex.navigation.Route
 import com.app.archeonotex.presentation.components.SnackbarController
+import com.app.archeonotex.presentation.components.UiEvent
 import com.app.archeonotex.presentation.components.showError
 import com.app.archeonotex.presentation.ui.items.toUiItem
+import com.app.archeonotex.presentation.ui.items.toUiItems
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +39,7 @@ sealed interface ProjectDetailsEvent {
 class ProjectDetailsViewModel(
     savedStateHandle: SavedStateHandle,
     artifactRepository: ArtifactRepository,
+    siteRepository: SiteRepository,
     private val projectRepository: ProjectRepository,
     private val reminderRepository: ReminderRepository,
     noteRepository: NoteRepository,
@@ -43,18 +50,22 @@ class ProjectDetailsViewModel(
 
     private val isGeneratingReport = MutableStateFlow(false)
 
+    private val sites = combine(
+        siteRepository.getSitesForProject(projectId),
+        noteRepository.getNotesForProject(projectId),
+        artifactRepository.getArtifactsForProject(projectId),
+    ) { sites, notes, artifacts -> sites.toUiItems(notes, artifacts) }
+
     private val content = combine(
         flow = projectRepository.getProjectById(projectId),
-        flow2 = noteRepository.getNotesForProject(projectId),
-        flow3 = artifactRepository.getArtifactsForProject(projectId),
-        flow4 = reminderRepository.getActiveRemindersForProject(projectId),
-        flow5 = reportRepository.getReportsForProject(projectId),
-    ) { project, notes, artifacts, reminder, reports ->
+        flow2 = sites,
+        flow3 = reminderRepository.getActiveRemindersForProject(projectId),
+        flow4 = reportRepository.getReportsForProject(projectId),
+    ) { project, sites, reminder, reports ->
         ProjectDetailsState(
             isLoading = false,
             project = project,
-            notes = notes.map { it.toUiItem() },
-            artifacts = artifacts.map { it.toUiItem() },
+            sites = sites,
             reminders = reminder.map { it.toUiItem() },
             reports = reports.map { it.toUiItem() },
         )
@@ -72,13 +83,14 @@ class ProjectDetailsViewModel(
     val events: Flow<ProjectDetailsEvent> = _events.receiveAsFlow()
 
     private var isDeleting = false
+    private var isArchiving = false
 
     fun onAction(action: ProjectDetailsAction)
     {
         when(action){
-            ProjectDetailsAction.OnArchiveClick -> {} // TODO
             ProjectDetailsAction.OnDeleteConfirm -> deleteProject()
             ProjectDetailsAction.OnGenerateReportClick -> generateReport()
+            ProjectDetailsAction.OnArchiveToggle -> toggleArchive()
             is ProjectDetailsAction.OnReminderDismiss -> dismissReminder(action.reminderId)
         }
     }
@@ -109,6 +121,26 @@ class ProjectDetailsViewModel(
                     snackbar.showError(result.error)
                 }
             }
+        }
+    }
+
+
+    private fun toggleArchive() {
+        val project = state.value.project ?: return
+        if (isArchiving) return
+        isArchiving = true
+        viewModelScope.launch {
+            val archive = !project.isArchived
+            when (val result = projectRepository.updateProject(project.copy(isArchived = archive))) {
+                is Result.Success -> snackbar.send(
+                    UiEvent.ShowSnackbar(
+                        if (archive) Res.string.project_archived_message
+                        else Res.string.project_unarchived_message
+                    )
+                )
+                is Result.Error -> snackbar.showError(result.error)
+            }
+            isArchiving = false
         }
     }
 

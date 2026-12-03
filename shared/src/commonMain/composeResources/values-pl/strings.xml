@@ -6,18 +6,14 @@
     <string name="onboarding_finish_button">Rozpocznij</string>
 
     <string name="onboarding_title_1">Terminy pod kontrolą</string>
-    <string name="onboarding_desc_1">Automatyczne przypomnienia o wygasających pozwoleniach i zbliżających się terminach sprawozdań. Zero kar, zero stresu, zero problemów. Aplikacja pilnuje tego za Ciebie.</string>
-
+    <string name="onboarding_desc_1">Aplikacja sama tworzy przypomnienia o końcu ważności pozwolenia i terminie złożenia sprawozdania. Widzisz je na pulpicie i w projekcie.</string>
     <string name="onboarding_title_2">Działa tam, gdzie nie ma zasięgu</string>
-    <string name="onboarding_desc_2">Wszystkie dane zapisują się lokalnie na urządzeniu. Synchronizacja z chmurą jest opcją, nie wymogiem. Twoja baza działa i bez sygnału, i bez chmury.</string>
-
+    <string name="onboarding_desc_2">Wszystkie dane zapisują się najpierw w telefonie, więc aplikacja działa bez zasięgu. Synchronizację z serwerem uruchamiasz sam, gdy wrócisz do sieci.</string>
     <string name="onboarding_title_3">Szybkie zbieranie danych</string>
-    <string name="onboarding_desc_3">Kategorie, szablony, geolokalizacja GPS. Wprowadzanie jednym kliknięciem zamiast wielu stron. Dokumentowanie artefaktu w parę sekund na wykopie.</string>
-
+    <string name="onboarding_desc_3">Notatki, zabytki i zdjęcia zapisujesz przy stanowisku, a współrzędne GPS dodajesz jednym przyciskiem. Z zebranych danych aplikacja przygotuje szkielet sprawozdania DOCX.</string>
     <string name="onboarding_title_4">Kilka uprawnień na start</string>
     <string name="onboarding_perm_camera">Robienie zdjęć znalezisk i dokumentacja stanowiska bezpośrednio z aplikacji.</string>
-    <string name="onboarding_perm_location">Automatyczne pobieranie współrzędnych GPS i oznaczanie lokalizacji artefaktu na mapie podczas tworzenia nowej notatki.</string>
-    <string name="onboarding_perm_mic">Dyktowanie notatek głosem w terenie, aby nie tracić w wykopie cennych sekund na pisanie.</string>
+    <string name="onboarding_perm_location">Dodawanie współrzędnych GPS do notatek i zabytków.</string>    <string name="onboarding_perm_mic">Dyktowanie notatek głosem w terenie, aby nie tracić w wykopie cennych sekund na pisanie.</string>
     <string name="onboarding_perm_hint">Zapytamy dopiero wtedy, gdy skorzystasz z danej funkcji. Zmienisz to w każdej chwili w ustawieniach systemu.</string>
 
     <string name="onboarding_title_5">Gotowy do pracy</string>
@@ -53,7 +49,7 @@
     <string name="reminder_type_permit_expiry">Wygaśnięcie pozwolenia</string>
     <string name="reminder_type_report_deadline">Termin sprawozdania</string>
     <string name="reminder_type_custom">Przypomnienie</string>
-
+    <string name="reminder_overdue">po terminie</string>
     <!-- ========================================== -->
     <!-- CREATE PROJECT                             -->
     <!-- ========================================== -->
@@ -61,7 +57,6 @@
     <string name="create_project_name">Nazwa projektu</string>
     <string name="create_project_name_required">Podaj nazwę projektu</string>
     <string name="create_project_location">Lokalizacja</string>
-    <string name="create_project_azp">Numer AZP</string>
     <string name="create_project_permit">Numer pozwolenia</string>
     <string name="create_project_description">Opis (opcjonalnie)</string>
     <string name="create_project_section_dates">Daty i terminy</string>
@@ -114,6 +109,7 @@
     <string name="common_more_options">Więcej opcji</string>
     <string name="common_speech_start">Dyktuj</string>
     <string name="common_speech_stop">Zatrzymaj dyktowanie</string>
+    <string name="project_no_location">Brak lokalizacji</string>
 
     <!-- ========================================== -->
     <!-- BOTTOM NAV BAR                             -->
@@ -155,11 +151,10 @@
     <string name="project_details_tab_reports">Sprawozdania</string>
 
     <string name="project_details_menu_edit">Edytuj projekt</string>
-    <string name="project_details_menu_archive">Archiwizuj projekt</string>
     <string name="project_details_menu_delete">Usuń projekt</string>
 
     <string name="project_details_delete_title">Usunąć projekt?</string>
-    <string name="project_details_delete_message">Projekt oraz jego artefakty, notatki i przypomnienia zostaną usunięte.</string>
+    <string name="project_details_delete_message">Projekt oraz jego stanowiska, artefakty, notatki i przypomnienia zostaną usunięte.</string>
     <string name="project_details_delete_confirm">Usuń</string>
 
     <string name="project_details_permit_title">Pozwolenie</string>
@@ -218,14 +213,16 @@
 
 
     <!-- ========================================== -->
-    <!-- ARCHIVE AND LIST OF PROJECTS               -->
+    <!--  LIST OF PROJECTS               -->
     <!-- ========================================== -->
-    <string name="project_details_menu_unarchive">Przywróć z archiwum</string>
     <string name="project_filter_active">Aktywne</string>
-    <string name="project_filter_archived">Archiwum</string>
     <string name="project_empty_active">Brak projektów. Dodaj pierwszy przyciskiem +.</string>
+    <string name="project_archived_message">Projekt przeniesiono do archiwum.</string>
+    <string name="project_unarchived_message">Projekt przywrócono z archiwum.</string>
+    <string name="project_details_menu_archive">Archiwizuj projekt</string>
+    <string name="project_details_menu_unarchive">Przywróć z archiwum</string>
+    <string name="project_filter_archived">Archiwum</string>
     <string name="project_empty_archived">Brak zarchiwizowanych projektów.</string>
-
 
     <!-- ========================================== -->
     <!-- SYNC ERRORS               -->
@@ -248,10 +245,6 @@
     <string name="settings_account_google">Zalogowano przez Google</string>
     <string name="settings_account_local">Konto lokalne. Dane są tylko na tym telefonie.</string>
 
-    <string name="settings_account_session_expired">Sesja wygasła. Zaloguj się ponownie, aby synchronizować.</string>
-    <string name="account_error_server_unreachable">Nie udało się połączyć z serwerem. Sprawdź internet i spróbuj ponownie.</string>
-    <string name="account_error_server_rejected">Serwer nie przyjął logowania Google. Spróbuj ponownie, a jeśli to się powtarza, sprawdź konfigurację logowania.</string>
-    <string name="account_error_server">Błąd serwera podczas logowania. Spróbuj ponownie później.</string>
     <string name="settings_section_sync">Synchronizacja</string>
     <string name="settings_sync_pending">Zmiany do wysłania</string>
     <string name="settings_sync_last">Ostatnia synchronizacja</string>
@@ -289,7 +282,10 @@
     <string name="account_error_no_active_user">Nie znaleziono konta w aplikacji. Uruchom ją ponownie.</string>
     <string name="account_error_unknown">Operacja na koncie nie powiodła się. Spróbuj ponownie.</string>
 
-
+    <string name="settings_account_session_expired">Sesja wygasła. Zaloguj się ponownie, aby synchronizować.</string>
+    <string name="account_error_server_unreachable">Nie udało się połączyć z serwerem. Sprawdź internet i spróbuj ponownie.</string>
+    <string name="account_error_server_rejected">Serwer nie przyjął logowania Google. Spróbuj ponownie, a jeśli to się powtarza, sprawdź konfigurację logowania.</string>
+    <string name="account_error_server">Błąd serwera podczas logowania. Spróbuj ponownie później.</string>
     <string name="report_generate">Wygeneruj sprawozdanie</string>
     <string name="report_status_generating">Generowanie…</string>
     <string name="report_status_failed">Nie udało się wygenerować</string>
@@ -304,6 +300,134 @@
     <string name="report_delete_message">Plik sprawozdania zostanie usunięty z telefonu. Dane projektu zostają.</string>
     <string name="report_error_no_app">Brak aplikacji do otwierania plików Word. Zainstaluj Worda albo Dokumenty Google.</string>
     <string name="report_error_file_missing">Nie znaleziono pliku sprawozdania. Wygeneruj je ponownie.</string>
+
+    <string name="photos_section_title">Zdjęcia</string>
+    <string name="photos_take">Aparat</string>
+    <string name="photos_pick">Galeria</string>
+    <string name="photos_remove">Usuń zdjęcie</string>
+    <string name="photos_form_hint">Zmiany zdjęć zapiszą się po naciśnięciu „Zapisz”.</string>
+    <string name="photos_count">Zdjęcia (%1$s)</string>
+    <string name="photo_description">Zdjęcie</string>
+    <string name="photo_viewer_close">Zamknij</string>
+    <string name="photo_delete_title">Usunąć zdjęcie?</string>
+    <string name="photo_delete_message">Zdjęcie zostanie usunięte. Jeśli jest na Dysku Google, po najbliższej synchronizacji trafi do kosza na Dysku.</string>
+    <string name="photo_not_on_phone">Tego zdjęcia nie ma jeszcze na tym telefonie. Pobierze się z Dysku Google, gdy połączysz Dysk w Ustawieniach.</string>
+    <string name="photo_error_unreadable">Nie udało się odczytać zdjęcia.</string>
+    <string name="photo_error_no_space">Za mało miejsca w pamięci telefonu na zdjęcie.</string>
+    <string name="photo_error_no_app">Brak aplikacji aparatu albo galerii.</string>
+    <string name="photo_error_unknown">Nie udało się dodać zdjęcia.</string>
+    <string name="artifact_details_no_details">Brak szczegółów</string>
+    <string name="settings_section_drive">Zdjęcia na Dysku Google</string>
+    <string name="drive_needs_google">Zaloguj się kontem Google, żeby wysyłać zdjęcia na swój Dysk Google.</string>
+    <string name="drive_off_description">Zdjęcia są tylko na tym telefonie. Połącz Dysk Google, żeby wysyłać je do folderu ArcheoNoteX i widzieć je na innych urządzeniach.</string>
+    <string name="drive_on_description">Zdjęcia trafiają do folderu ArcheoNoteX na Twoim Dysku Google przy synchronizacji.</string>
+    <string name="drive_pending">Czeka na wysłanie: %1$s</string>
+    <string name="drive_all_uploaded">Wszystkie zdjęcia są na Dysku.</string>
+    <string name="drive_uploading">Wysyłanie zdjęć…</string>
+    <string name="drive_last_uploaded">Wysłane przy ostatniej synchronizacji: %1$s</string>
+    <string name="drive_last_failed">Nie udało się wysłać zdjęć: %1$s. Spróbujemy przy następnej synchronizacji.</string>
+    <string name="drive_connect">Połącz z Dyskiem Google</string>
+    <string name="drive_connecting">Łączenie…</string>
+    <string name="drive_reconnect">Zezwól ponownie</string>
+    <string name="drive_disconnect">Odłącz Dysk Google</string>
+    <string name="drive_problem_needs_consent">Dostęp do Dysku Google wygasł albo został cofnięty. Zezwól ponownie.</string>
+    <string name="drive_problem_wrong_account">Dostęp do Dysku dano innym kontem Google niż to, którym zalogowano się w aplikacji.</string>
+    <string name="drive_problem_no_internet">Brak połączenia z Dyskiem Google. Zdjęcia wyślą się następnym razem.</string>
+    <string name="drive_problem_storage_full">Twój Dysk Google jest pełny. Zwolnij miejsce i zsynchronizuj ponownie.</string>
+    <string name="drive_problem_rate_limited">Dysk Google chwilowo ogranicza liczbę zapytań. Spróbuj za kilka minut.</string>
+    <string name="drive_problem_server">Błąd Dysku Google. Spróbuj później.</string>
+    <string name="drive_problem_unavailable">Usługi Google są niedostępne na tym telefonie.</string>
+    <string name="drive_problem_unknown">Coś poszło nie tak z Dyskiem Google. Spróbuj ponownie.</string>
+
+    <string name="conflicts_title">Konflikty synchronizacji</string>
+    <string name="conflicts_open">Rozwiąż konflikty (%1$s)</string>
+    <string name="conflicts_empty">Brak konfliktów. Wszystko jest spójne.</string>
+    <string name="conflicts_hint_actions">Zostaw wersję z serwera albo przywróć swoją. Przywrócona wersja wyjdzie przy najbliższej synchronizacji.</string>
+    <string name="conflict_type_note">Notatka</string>
+    <string name="conflict_type_artifact">Artefakt</string>
+    <string name="conflict_type_project">Projekt</string>
+    <string name="conflict_type_reminder">Przypomnienie</string>
+    <string name="conflict_type_photo">Zdjęcie</string>
+    <string name="conflict_type_other">Rekord</string>
+    <string name="conflict_reason_edited">W tym samym czasie zmieniono to na innym urządzeniu.</string>
+    <string name="conflict_reason_server_deleted">Na innym urządzeniu to usunięto. Poniżej jest Twoja wersja, ale nie da się jej przywrócić.</string>
+    <string name="conflict_reason_local_deleted">Usunąłeś to na tym telefonie, a na innym urządzeniu zostało zmienione.</string>
+    <string name="conflict_mine">Twoja</string>
+    <string name="conflict_server">Serwer</string>
+    <string name="conflict_keep_server">Zostaw wersję z serwera</string>
+    <string name="conflict_restore_mine">Przywróć moją wersję</string>
+    <string name="conflict_delete_anyway">Usuń mimo to</string>
+    <string name="conflict_no_differences">Brak widocznych różnic.</string>
+    <string name="conflict_value_empty">—</string>
+    <string name="conflict_value_yes">Tak</string>
+    <string name="conflict_value_no">Nie</string>
+    <string name="conflict_field_location_name">Nazwa miejsca</string>
+    <string name="conflict_field_dismissed">Odhaczone</string>
+    <string name="conflict_field_days_before">Dni wcześniej</string>
+    <string name="conflict_field_photo">Zdjęcie</string>
+    <string name="conflict_field_photo_order">Pozycja</string>
+    <string name="conflict_restored">Twoja wersja wyjdzie przy najbliższej synchronizacji.</string>
+    <string name="conflict_error_deleted">To zostało usunięte na innym urządzeniu, więc nie da się przywrócić Twojej wersji.</string>
+    <string name="conflict_error_unknown">Nie udało się rozwiązać konfliktu. Spróbuj ponownie.</string>
+
+    <string name="project_details_tab_sites">Stanowiska</string>
+    <string name="project_details_fab_add_site">Dodaj stanowisko</string>
+    <string name="project_details_empty_sites_title">Brak stanowisk</string>
+    <string name="project_details_empty_sites_description">Dodaj stanowisko, na którym prowadzisz badania. Przy nadzorze bez znanego stanowiska wpisz samą miejscowość – numery dodasz, gdy nada je WKZ.</string>
+    <string name="site_card_counts">Notatki: %1$s · Artefakty: %2$s</string>
+    <string name="site_card_last_entry">Ostatni wpis: %1$s</string>
+    <string name="site_no_azp">Bez numeru AZP</string>
+    <string name="site_details_not_found">Nie znaleziono stanowiska</string>
+    <string name="site_details_menu_edit">Edytuj stanowisko</string>
+    <string name="site_details_menu_delete">Usuń stanowisko</string>
+    <string name="site_details_delete_title">Usunąć stanowisko?</string>
+    <string name="site_details_delete_message">Stanowisko %1$s zostanie usunięte razem z notatkami (%2$s), artefaktami (%3$s) i ich zdjęciami.</string>
+    <string name="create_site_title">Nowe stanowisko</string>
+    <string name="edit_site_title">Edytuj stanowisko</string>
+    <string name="create_site_section_numbers">Numeracja</string>
+    <string name="create_site_numbers_hint">Numery są opcjonalne – nowo odkryte stanowisko dostaje je od WKZ później.</string>
+    <string name="create_site_locality_required">Podaj miejscowość</string>
+    <string name="create_site_save">Zapisz stanowisko</string>
+    <string name="site_field_locality">Miejscowość</string>
+    <string name="site_field_name">Nazwa stanowiska (opcjonalnie)</string>
+    <string name="site_field_locality_number">Nr stanowiska w miejscowości</string>
+    <string name="site_field_azp_area">Obszar AZP (np. 17-45)</string>
+    <string name="site_field_azp_number">Nr stanowiska na obszarze AZP</string>
+    <string name="site_field_description">Opis (opcjonalnie)</string>
+    <string name="entry_field_site">Stanowisko</string>
+    <string name="entry_site_label">Stanowisko: %1$s</string>
+    <string name="dashboard_continue_title">Kontynuuj pracę</string>
+    <string name="conflict_type_site">Stanowisko</string>
+
+
+
+    <!-- ========================================== -->
+    <!-- SETTINGS: DATA AND ACCOUNT                 -->
+    <!-- ========================================== -->
+    <string name="settings_section_data">Dane i konto</string>
+    <string name="settings_data_description">Usunięcie konta z serwera i usunięcie danych z telefonu to dwie osobne operacje. Jeśli chcesz usunąć wszystko, wykonaj obie.</string>
+    <string name="settings_delete_account">Usuń konto z serwera</string>
+    <string name="settings_delete_account_running">Usuwanie konta…</string>
+    <string name="settings_delete_account_needs_session">Aby usunąć konto z serwera, najpierw zaloguj się ponownie.</string>
+    <string name="settings_delete_account_title">Usunąć konto z serwera?</string>
+    <string name="settings_delete_account_message">Serwer usunie Twoje konto i wszystkie zsynchronizowane dane. Tego nie można cofnąć.</string>
+    <string name="settings_delete_account_keep_local">Dane na tym telefonie zostają. Aplikacja przełączy się na konto lokalne, a później możesz połączyć dowolne konto Google. Wtedy dane zostaną wysłane od nowa.</string>
+    <string name="settings_delete_account_drive">Zdjęcia w folderze ArcheoNoteX na Twoim Dysku Google zostają. Możesz je usunąć samodzielnie.</string>
+    <string name="settings_delete_account_confirm">Usuń konto</string>
+    <string name="settings_delete_account_done">Konto zostało usunięte z serwera. Dane zostały na telefonie.</string>
+    <string name="settings_delete_local">Usuń dane z telefonu</string>
+    <string name="settings_delete_local_running">Usuwanie danych…</string>
+    <string name="settings_delete_local_title">Usunąć dane z telefonu?</string>
+    <string name="settings_delete_local_message">Z telefonu znikną wszystkie projekty razem ze stanowiskami, notatkami, artefaktami, przypomnieniami, zdjęciami i sprawozdaniami. Konto zostaje.</string>
+    <string name="settings_delete_local_synced">Dane zapisane na serwerze wrócą przy następnej synchronizacji. Nie wrócą sprawozdania ani zdjęcia, których nie ma na Dysku Google.</string>
+    <string name="settings_delete_local_unsynced">Konto jest lokalne, więc tych danych nie da się odzyskać.</string>
+    <string name="settings_delete_local_pending">Zmiany, które nie zostały jeszcze wysłane (%1$s), przepadną.</string>
+    <string name="settings_delete_local_confirm">Usuń dane</string>
+    <string name="settings_delete_local_done">Dane zostały usunięte z telefonu.</string>
+    <string name="settings_data_cancel">Anuluj</string>
+    <string name="account_error_not_google">To konto nie jest połączone z serwerem, więc nie ma tam czego usuwać.</string>
+    <string name="account_error_session_expired">Sesja wygasła. Zaloguj się ponownie i spróbuj jeszcze raz.</string>
+    <string name="account_error_sync_running">Trwa synchronizacja. Poczekaj, aż się skończy, i spróbuj ponownie.</string>
 
 
 </resources>

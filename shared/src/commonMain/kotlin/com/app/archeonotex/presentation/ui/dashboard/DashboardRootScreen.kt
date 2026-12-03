@@ -8,6 +8,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun DashboardRootScreen(
     onNavigateToProject: (String) -> Unit,
+    onNavigateToSite: (String) -> Unit,
     onNavigateToCreateProject: () -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
@@ -17,6 +18,7 @@ fun DashboardRootScreen(
         state = state,
         onAction = viewModel::onAction,
         onProjectClick = onNavigateToProject,
+        onSiteClick = onNavigateToSite,
         onCreateProjectClick = onNavigateToCreateProject,
     )
 

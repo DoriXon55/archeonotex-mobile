@@ -19,6 +19,7 @@ import com.app.archeonotex.domain.model.NotePhoto
 import com.app.archeonotex.domain.model.Project
 import com.app.archeonotex.domain.model.Report
 import com.app.archeonotex.domain.model.ReportStatus
+import com.app.archeonotex.domain.model.Site
 import com.app.archeonotex.domain.model.User
 import com.app.archeonotex.domain.model.toDomain
 import com.app.archeonotex.domain.report.ReportModelBuilder
@@ -46,6 +47,7 @@ class ReportRepositoryImpl(
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
     private val newId: () -> String = { newEntityId() },
+    private val prepareProjectPhotos: suspend (projectId: String) -> Unit = {},
 ) : ReportRepository {
 
     private val queries = db.reportsQueries
@@ -70,6 +72,12 @@ class ReportRepositoryImpl(
     override suspend fun generateReport(projectId: String): Result<Report, DataError.Local> =
         withContext(ioDispatcher + NonCancellable) {
             val userId = preferences.activeUserId ?: return@withContext Result.Error(DataError.Local.NOT_FOUND)
+
+            try {
+                prepareProjectPhotos(projectId)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
 
             val snapshot = try {
                 readSnapshot(userId, projectId)
@@ -104,6 +112,7 @@ class ReportRepositoryImpl(
                     generatedAt = startedAt,
                     project = snapshot.project,
                     author = snapshot.author,
+                    sites = snapshot.sites,
                     notes = snapshot.notes,
                     notePhotos = snapshot.notePhotos,
                     artifacts = snapshot.artifacts,
@@ -149,8 +158,6 @@ class ReportRepositoryImpl(
             try {
                 val row = queries.getReportById(id = id, userId = userId).executeAsOneOrNull()
                     ?: return@withContext Result.Error(DataError.Local.NOT_FOUND)
-                // Najpierw wpis, potem plik: gdyby usunięcie pliku się nie udało, zostaje osierocony plik,
-                // a nie wpis wskazujący na nieistniejący plik.
                 queries.deleteReport(id = id, userId = userId)
                 row.local_path?.let { renderer.deleteFile(it) }
                 Result.Success(Unit)
@@ -183,6 +190,7 @@ class ReportRepositoryImpl(
     private class Snapshot(
         val project: Project,
         val author: User?,
+        val sites: List<Site>,
         val notes: List<Note>,
         val notePhotos: List<NotePhoto>,
         val artifacts: List<Artifact>,
@@ -196,11 +204,13 @@ class ReportRepositoryImpl(
                 null
             } else {
                 val author = db.usersQueries.getUserById(id = userId).executeAsOneOrNull()?.toDomain()
+                val sites = db.sitesQueries.getSitesForProject(projectId = projectId, userId = userId).executeAsList()
                 val noteRows = db.notesQueries.getNotesForProject(projectId = projectId, userId = userId).executeAsList()
                 val artifactRows = db.artifactsQueries.getArtifactsForProject(projectId = projectId, userId = userId).executeAsList()
                 Snapshot(
                     project = project,
                     author = author,
+                    sites = sites.map { it.toDomain() },
                     notes = noteRows.map { it.toDomain() },
                     notePhotos = noteRows.flatMap { note ->
                         db.note_photosQueries.getPhotosForNote(noteId = note.id, userId = userId).executeAsList().map { it.toDomain() }

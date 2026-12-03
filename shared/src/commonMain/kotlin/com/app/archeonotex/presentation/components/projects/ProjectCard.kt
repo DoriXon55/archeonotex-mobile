@@ -20,8 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import archeonotex.shared.generated.resources.Res
+import archeonotex.shared.generated.resources.project_no_location
 import com.app.archeonotex.presentation.theme.AppTheme
 import com.app.archeonotex.presentation.ui.items.ProjectUiItem
+import org.jetbrains.compose.resources.stringResource
 
 
 @Composable
@@ -64,7 +67,7 @@ fun ProjectCard(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = projectUiItem.location,
+                    text = projectUiItem.location ?: stringResource(Res.string.project_no_location),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

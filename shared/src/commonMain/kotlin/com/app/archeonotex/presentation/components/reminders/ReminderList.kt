@@ -18,7 +18,7 @@ fun LazyListScope.reminderItems(
             reminderUiItem = reminder,
             onDismiss = { onDismiss(reminder.id.toString()) },
             onClick = onReminderClick?.let { click -> { click(reminder.id.toString()) } },
-            modifier = itemModifier
+            modifier = itemModifier.animateItem()
         )
     }
 }

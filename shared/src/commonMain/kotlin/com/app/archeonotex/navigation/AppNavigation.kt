@@ -20,6 +20,7 @@ import com.app.archeonotex.presentation.components.NavBar
 import com.app.archeonotex.presentation.components.rememberAppSnackbarHostState
 import com.app.archeonotex.presentation.ui.artifact.ArtifactRootScreen
 import com.app.archeonotex.presentation.ui.artifact.create.CreateArtifactRootScreen
+import com.app.archeonotex.presentation.ui.conflicts.ConflictsRootScreen
 import com.app.archeonotex.presentation.ui.dashboard.DashboardRootScreen
 import com.app.archeonotex.presentation.ui.note.NoteRootScreen
 import com.app.archeonotex.presentation.ui.note.create.CreateNoteRootScreen
@@ -30,7 +31,8 @@ import com.app.archeonotex.presentation.ui.project.details.ProjectDetailsRootScr
 import com.app.archeonotex.presentation.ui.reminder.create.CreateReminderRootScreen
 import com.app.archeonotex.presentation.ui.report.ReportRootScreen
 import com.app.archeonotex.presentation.ui.settings.SettingsRootScreen
-import com.app.archeonotex.presentation.ui.settings.SettingsScreen
+import com.app.archeonotex.presentation.ui.site.details.SiteDetailsRootScreen
+import com.app.archeonotex.presentation.ui.site.create.CreateSiteRootScreen
 import org.koin.compose.koinInject
 
 @Composable
@@ -89,6 +91,7 @@ fun AppNavigation() {
             composable<Route.DashboardScreen> {
                 DashboardRootScreen(
                     onNavigateToProject = { navController.navigate(Route.ProjectDetailsScreen(it)) },
+                    onNavigateToSite = { navController.navigate(Route.SiteDetailsScreen(it)) },
                     onNavigateToCreateProject = { navController.navigate(Route.CreateProjectScreen()) }
                 )
             }
@@ -106,25 +109,11 @@ fun AppNavigation() {
                 val projectId = backStackEntry.toRoute<Route.ProjectDetailsScreen>().projectId
                 ProjectDetailsRootScreen(
                     onEditProject = { navController.navigate(Route.CreateProjectScreen(projectId)) },
-                    onNavigateToCreateArtifactScreen = {
-                        navController.navigate(
-                            Route.CreateArtifactScreen(
-                                projectId = projectId
-                            )
-                        )
+                    onNavigateToSiteScreen = { siteId ->
+                        navController.navigate(Route.SiteDetailsScreen(siteId))
                     },
-                    onNavigateToCreateNoteScreen = {
-                        navController.navigate(
-                            Route.CreateNoteScreen(
-                                projectId = projectId
-                            )
-                        )
-                    },
-                    onNavigateToArtifactScreen = { artifactId ->
-                        navController.navigate(Route.ArtifactScreen(artifactId))
-                    },
-                    onNavigateToNoteScreen = { noteId ->
-                        navController.navigate(Route.NoteScreen(noteId))
+                    onNavigateToCreateSiteScreen = {
+                        navController.navigate(Route.CreateSiteScreen(projectId = projectId))
                     },
                     onNavigateToCreateReminderScreen = {
                         navController.navigate(
@@ -149,8 +138,42 @@ fun AppNavigation() {
             }
 
 
+            composable<Route.SiteDetailsScreen> { backStackEntry ->
+                val siteId = backStackEntry.toRoute<Route.SiteDetailsScreen>().siteId
+                SiteDetailsRootScreen(
+                    onNavigateToNoteScreen = { noteId -> navController.navigate(Route.NoteScreen(noteId)) },
+                    onNavigateToArtifactScreen = { artifactId -> navController.navigate(Route.ArtifactScreen(artifactId)) },
+                    onNavigateToCreateNoteScreen = { navController.navigate(Route.CreateNoteScreen(siteId = siteId)) },
+                    onNavigateToCreateArtifactScreen = { navController.navigate(Route.CreateArtifactScreen(siteId = siteId)) },
+                    onEditSite = { projectId ->
+                        navController.navigate(Route.CreateSiteScreen(siteId = siteId, projectId = projectId))
+                    },
+                    onNavigateBack = { navController.popBackStack() },
+                )
+            }
+
+            composable<Route.CreateSiteScreen> {
+                CreateSiteRootScreen(
+                    onSiteCreated = { siteId ->
+                        navController.navigate(Route.SiteDetailsScreen(siteId)) {
+                            popUpTo<Route.CreateSiteScreen> { inclusive = true }
+                        }
+                    },
+                    onNavigateBack = { navController.popBackStack() },
+                )
+            }
+
             composable<Route.CreateProjectScreen> {
-                CreateProjectRootScreen(onNavigateBack = { navController.popBackStack() })
+                CreateProjectRootScreen(
+                    // Po utworzeniu projektu: ekran projektu, a na nim formularz pierwszego stanowiska.
+                    onProjectCreated = { projectId ->
+                        navController.navigate(Route.ProjectDetailsScreen(projectId)) {
+                            popUpTo<Route.CreateProjectScreen> { inclusive = true }
+                        }
+                        navController.navigate(Route.CreateSiteScreen(projectId = projectId))
+                    },
+                    onNavigateBack = { navController.popBackStack() },
+                )
             }
 
             composable<Route.CreateNoteScreen> {
@@ -172,8 +195,8 @@ fun AppNavigation() {
 
             composable<Route.NoteScreen> {
                 NoteRootScreen(
-                    onEditNote = { noteId, projectId ->
-                        navController.navigate(Route.CreateNoteScreen(noteId = noteId, projectId = projectId))
+                    onEditNote = { noteId, siteId ->
+                        navController.navigate(Route.CreateNoteScreen(noteId = noteId, siteId = siteId))
                     },
                     onNavigateBack = { navController.popBackStack() }
                 )
@@ -181,9 +204,9 @@ fun AppNavigation() {
 
             composable<Route.ArtifactScreen> {
                 ArtifactRootScreen(
-                    onEditArtifact = { artifactId, projectId ->
+                    onEditArtifact = { artifactId, siteId ->
                         navController.navigate(
-                            Route.CreateArtifactScreen(artifactId = artifactId, projectId = projectId)
+                            Route.CreateArtifactScreen(artifactId = artifactId, siteId = siteId)
                         )
                     },
                     onNavigateBack = { navController.popBackStack() }
@@ -198,7 +221,13 @@ fun AppNavigation() {
 
 
             composable<Route.SettingsScreen> {
-                SettingsRootScreen()
+                SettingsRootScreen(
+                    onNavigateToConflicts = { navController.navigate(Route.ConflictsScreen) }
+                )
+            }
+
+            composable<Route.ConflictsScreen> {
+                ConflictsRootScreen(onNavigateBack = { navController.popBackStack() })
             }
         }
     }
