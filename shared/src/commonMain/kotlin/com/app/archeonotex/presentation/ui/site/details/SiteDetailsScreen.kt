@@ -3,7 +3,9 @@ package com.app.archeonotex.presentation.ui.site.details
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -14,13 +16,11 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -34,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import archeonotex.shared.generated.resources.Res
@@ -53,6 +52,8 @@ import archeonotex.shared.generated.resources.site_details_menu_edit
 import archeonotex.shared.generated.resources.site_details_not_found
 import com.app.archeonotex.domain.model.Site
 import com.app.archeonotex.domain.model.SyncStatus
+import com.app.archeonotex.presentation.components.AppPrimaryButton
+import com.app.archeonotex.presentation.components.AppSegmentedControl
 import com.app.archeonotex.presentation.components.artifacts.ArtifactTab
 import com.app.archeonotex.presentation.components.notes.NoteTab
 import com.app.archeonotex.presentation.components.projects.ProjectDetailsCard
@@ -107,6 +108,7 @@ fun SiteDetailsScreen(
     onEditSite: () -> Unit,
     onNavigateBack: () -> Unit,
 ) {
+    val spacing = AppTheme.spacing
     var selectedTab by rememberSaveable { mutableStateOf(SiteDetailsTab.NOTES) }
     var expanded by remember { mutableStateOf(false) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
@@ -115,40 +117,13 @@ fun SiteDetailsScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        floatingActionButton = {
-            if (site != null) {
-                when (selectedTab) {
-                    SiteDetailsTab.NOTES -> FloatingActionButton(onClick = onAddNote) {
-                        Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.project_details_fab_add_note))
-                    }
-                    SiteDetailsTab.ARTIFACTS -> FloatingActionButton(onClick = onAddArtifact) {
-                        Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.project_details_fab_add_artifact))
-                    }
-                }
-            }
-        },
         topBar = {
             TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = site?.label.orEmpty(),
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        state.projectName?.let { name ->
-                            Text(
-                                text = name,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                },
-                colors = topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                title = { },
+                colors = topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.background
+                ),
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
@@ -176,8 +151,19 @@ fun SiteDetailsScreen(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.site_details_menu_delete)) },
-                            leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
+                            text = {
+                                Text(
+                                    text = stringResource(Res.string.site_details_menu_delete),
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Delete,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error
+                                )
+                            },
                             onClick = {
                                 expanded = false
                                 showDeleteDialog = true
@@ -186,6 +172,16 @@ fun SiteDetailsScreen(
                     }
                 }
             )
+        },
+        bottomBar = {
+            if (site != null) {
+                SiteBottomBar(
+                    selectedTab = selectedTab,
+                    enabled = !state.isDeleting,
+                    onAddNote = onAddNote,
+                    onAddArtifact = onAddArtifact
+                )
+            }
         }
     ) { innerPadding ->
         when {
@@ -203,42 +199,40 @@ fun SiteDetailsScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(AppTheme.spacing.large),
+                    modifier = Modifier.padding(spacing.large),
                 )
             }
 
             else -> Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
                 ProjectDetailsCard(
                     title = site.fullLabel,
+                    subtitle = state.projectName,
                     latitude = site.latitude,
                     longitude = site.longitude,
-                    modifier = Modifier.padding(horizontal = AppTheme.spacing.screenHorizontal)
-                        .padding(bottom = AppTheme.spacing.medium),
+                    modifier = Modifier.padding(horizontal = spacing.screenHorizontal),
                 )
                 site.description?.takeIf { it.isNotBlank() }?.let { description ->
                     Text(
                         text = description,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = AppTheme.spacing.screenHorizontal)
-                            .padding(bottom = AppTheme.spacing.medium),
+                        modifier = Modifier
+                            .padding(horizontal = spacing.screenHorizontal)
+                            .padding(top = spacing.small),
                     )
                 }
 
-                PrimaryScrollableTabRow(
-                    selectedTabIndex = selectedTab.ordinal,
-                    containerColor = MaterialTheme.colorScheme.background,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    edgePadding = 0.dp
-                ) {
-                    SiteDetailsTab.entries.forEach { tab ->
-                        Tab(
-                            selected = selectedTab == tab,
-                            onClick = { selectedTab = tab },
-                            text = { Text(text = stringResource(tab.title)) }
-                        )
-                    }
-                }
+                AppSegmentedControl(
+                    options = listOf(
+                        tabLabel(SiteDetailsTab.NOTES, state.notes.size),
+                        tabLabel(SiteDetailsTab.ARTIFACTS, state.artifacts.size)
+                    ),
+                    selectedIndex = selectedTab.ordinal,
+                    onSelect = { selectedTab = SiteDetailsTab.entries[it] },
+                    modifier = Modifier
+                        .padding(horizontal = spacing.screenHorizontal)
+                        .padding(top = spacing.large)
+                )
 
                 when (selectedTab) {
                     SiteDetailsTab.NOTES -> NoteTab(
@@ -287,5 +281,54 @@ fun SiteDetailsScreen(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun tabLabel(tab: SiteDetailsTab, count: Int): String {
+    val title = stringResource(tab.title)
+    return if (count > 0) "$title · $count" else title
+}
+
+@Composable
+private fun SiteBottomBar(
+    selectedTab: SiteDetailsTab,
+    enabled: Boolean,
+    onAddNote: () -> Unit,
+    onAddArtifact: () -> Unit
+) {
+    val spacing = AppTheme.spacing
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = spacing.screenHorizontal,
+                    end = spacing.screenHorizontal,
+                    top = spacing.medium,
+                    bottom = spacing.extraLarge
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            AppPrimaryButton(
+                text = stringResource(
+                    when (selectedTab) {
+                        SiteDetailsTab.NOTES -> Res.string.project_details_fab_add_note
+                        SiteDetailsTab.ARTIFACTS -> Res.string.project_details_fab_add_artifact
+                    }
+                ),
+                icon = Icons.Default.Add,
+                enabled = enabled,
+                onClick = when (selectedTab) {
+                    SiteDetailsTab.NOTES -> onAddNote
+                    SiteDetailsTab.ARTIFACTS -> onAddArtifact
+                },
+                modifier = Modifier
+                    .widthIn(max = 480.dp)
+                    .fillMaxWidth()
+            )
+        }
     }
 }

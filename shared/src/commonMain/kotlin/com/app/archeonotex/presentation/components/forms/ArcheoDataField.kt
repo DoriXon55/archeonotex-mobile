@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,12 +30,12 @@ import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.common_cancel
 import archeonotex.shared.generated.resources.common_clear_date
 import archeonotex.shared.generated.resources.common_ok
+import com.app.archeonotex.presentation.theme.tabularNumbers
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.stringResource
-
 
 @Composable
 fun ArcheoDateField(
@@ -59,6 +59,7 @@ fun ArcheoDateField(
             label = { Text(text = label) },
             isError = isError,
             singleLine = true,
+            textStyle = MaterialTheme.typography.bodyLarge.tabularNumbers,
             trailingIcon = {
                 if (value != null) {
                     IconButton(onClick = { onValueChange(null) }) {
@@ -68,7 +69,7 @@ fun ArcheoDateField(
                         )
                     }
                 } else {
-                    Icon(imageVector = Icons.Default.DateRange, contentDescription = null)
+                    Icon(imageVector = Icons.Outlined.CalendarToday, contentDescription = null)
                 }
             },
             modifier = Modifier
@@ -79,7 +80,8 @@ fun ArcheoDateField(
                 disabledTextColor = colors.onSurface,
                 disabledBorderColor = if (isError) colors.error else colors.outline,
                 disabledLabelColor = contentColor,
-                disabledTrailingIconColor = contentColor
+                disabledTrailingIconColor = contentColor,
+                disabledContainerColor = colors.surface
             )
         )
         if (isError && errorMessage != null) {
@@ -118,6 +120,7 @@ private fun ArcheoDatePickerDialog(
 
     DatePickerDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
         confirmButton = {
             TextButton(
                 onClick = { selectedMillis?.let { onConfirm(it.toLocalDate()) } },

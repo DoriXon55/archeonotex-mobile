@@ -19,8 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import com.app.archeonotex.presentation.ui.items.SiteOption
-
 
 @Composable
 fun SiteSelectField(
@@ -55,12 +55,21 @@ fun SiteSelectField(
                 disabledBorderColor = colors.outline,
                 disabledLabelColor = colors.onSurfaceVariant,
                 disabledTrailingIconColor = colors.onSurfaceVariant,
+                disabledContainerColor = colors.surface,
             )
         )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
+                val selected = option.id == selectedId
                 DropdownMenuItem(
-                    text = { Text(option.label) },
+                    text = {
+                        Text(
+                            text = option.label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = colors.onSurface
+                        )
+                    },
                     onClick = {
                         expanded = false
                         onSelect(option.id)

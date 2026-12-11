@@ -7,13 +7,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.common_back
 import archeonotex.shared.generated.resources.create_note_field_content
@@ -40,6 +42,7 @@ import archeonotex.shared.generated.resources.create_note_save
 import archeonotex.shared.generated.resources.create_note_title
 import archeonotex.shared.generated.resources.edit_note_title
 import archeonotex.shared.generated.resources.entry_field_site
+import com.app.archeonotex.presentation.components.AppPrimaryButton
 import com.app.archeonotex.presentation.components.DictationButton
 import com.app.archeonotex.presentation.components.forms.ArcheoDateField
 import com.app.archeonotex.presentation.components.forms.ArcheoTextField
@@ -51,7 +54,6 @@ import com.app.archeonotex.presentation.theme.AppTheme
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
-
 
 @Preview
 @Composable
@@ -69,7 +71,6 @@ private fun CreateNoteScreenPreview() {
         )
     }
 }
-
 
 @Composable
 fun CreateNoteScreen(
@@ -91,19 +92,51 @@ fun CreateNoteScreen(
                     Text(
                         text = stringResource(
                             if (state.isEditMode) Res.string.edit_note_title else Res.string.create_note_title
-                        )
+                        ),
+                        style = MaterialTheme.typography.titleLarge
                     )
                 },
-                navigationIcon = { IconButton(onClick = onBackClick){
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(Res.string.common_back)
-                    )
-                } },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(Res.string.common_back)
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
+                    containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.background
                 )
             )
+        },
+        bottomBar = {
+            if (!state.isLoading) {
+                Column(modifier = Modifier.fillMaxWidth().imePadding()) {
+                    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = spacing.screenHorizontal,
+                                end = spacing.screenHorizontal,
+                                top = spacing.medium,
+                                bottom = spacing.extraLarge
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AppPrimaryButton(
+                            text = stringResource(Res.string.create_note_save),
+                            onClick = { onAction(CreateNoteAction.OnSaveClick) },
+                            enabled = !state.isAddingPhoto,
+                            loading = state.isSaving,
+                            modifier = Modifier
+                                .widthIn(max = 480.dp)
+                                .fillMaxWidth()
+                        )
+                    }
+                }
+            }
         }
     ) { innerPadding ->
         if (state.isLoading) {
@@ -112,11 +145,11 @@ fun CreateNoteScreen(
                 contentAlignment = Alignment.Center,
             ) { CircularProgressIndicator() }
         } else Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
                 .padding(innerPadding)
-                .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = spacing.screenHorizontal, vertical = spacing.screenVertical),
+                .padding(horizontal = spacing.screenHorizontal, vertical = spacing.large),
             verticalArrangement = Arrangement.spacedBy(spacing.large)
         ) {
             SiteSelectField(
@@ -129,7 +162,7 @@ fun CreateNoteScreen(
 
             ArcheoTextField(
                 value = state.title,
-                onValueChange = {onAction(CreateNoteAction.OnTitleChange(it))},
+                onValueChange = { onAction(CreateNoteAction.OnTitleChange(it)) },
                 label = stringResource(Res.string.create_note_field_title),
                 isError = state.titleError != null,
                 errorMessage = state.titleError?.let { stringResource(it) },
@@ -160,7 +193,6 @@ fun CreateNoteScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-
             ArcheoDateField(
                 value = state.recordedAt.toLocalDateTime(tz).date,
                 onValueChange = { date -> if (date != null) onAction(CreateNoteAction.OnRecordedDateChange(date)) },
@@ -183,13 +215,6 @@ fun CreateNoteScreen(
                 onPhotoClick = { previewPhotoId = it },
                 enabled = !state.isSaving,
             )
-
-            Button(
-                onClick = { onAction(CreateNoteAction.OnSaveClick) },
-                enabled = !state.isSaving && !state.isAddingPhoto,
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(stringResource(Res.string.create_note_save)) }
-
         }
     }
 

@@ -32,7 +32,6 @@ internal fun planDeadlineReminder(existing: ExistingDeadlineReminder?, deadline:
     return when {
         existing == null -> DeadlinePlan.Create(remindAt)
         existing.remindAt == remindAt -> DeadlinePlan.Keep
-        // Nowy termin = nowe przypomnienie: jeśli stare było już odhaczone, wraca na listę.
         else -> DeadlinePlan.Move(existing.id, remindAt, reactivate = existing.isDismissed)
     }
 }

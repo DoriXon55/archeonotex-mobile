@@ -2,25 +2,24 @@ package com.app.archeonotex.presentation.ui.conflicts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -28,7 +27,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -51,7 +49,12 @@ import archeonotex.shared.generated.resources.conflicts_title
 import archeonotex.shared.generated.resources.create_note_field_content
 import archeonotex.shared.generated.resources.create_note_field_title
 import archeonotex.shared.generated.resources.settings_sync_conflicts_hint
+import com.app.archeonotex.presentation.components.AppCard
+import com.app.archeonotex.presentation.components.AppPrimaryButton
+import com.app.archeonotex.presentation.components.AppSecondaryButton
 import com.app.archeonotex.presentation.theme.AppTheme
+import com.app.archeonotex.presentation.theme.NeutralOnSurfaceSubtle
+import com.app.archeonotex.presentation.theme.tabularNumbers
 import com.app.archeonotex.presentation.ui.items.CONFLICT_FALSE
 import com.app.archeonotex.presentation.ui.items.CONFLICT_TRUE
 import com.app.archeonotex.presentation.ui.items.ConflictFieldUi
@@ -100,13 +103,21 @@ fun ConflictsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(Res.string.conflicts_title)) },
+                title = {
+                    Text(
+                        text = stringResource(Res.string.conflicts_title),
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.common_back))
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.background
+                ),
             )
         },
     ) { innerPadding ->
@@ -128,22 +139,32 @@ fun ConflictsScreen(
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentPadding = PaddingValues(
-                    horizontal = spacing.screenHorizontal, vertical = spacing.screenVertical,
+                    horizontal = spacing.screenHorizontal, vertical = spacing.large,
                 ),
                 verticalArrangement = Arrangement.spacedBy(spacing.large),
             ) {
                 item(key = "hint") {
-                    Column(verticalArrangement = Arrangement.spacedBy(spacing.extraSmall)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
                         Text(
                             text = stringResource(Res.string.settings_sync_conflicts_hint),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text(
-                            text = stringResource(Res.string.conflicts_hint_actions),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
+                            Icon(
+                                imageVector = Icons.Outlined.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .padding(top = 2.dp)
+                                    .size(spacing.iconSmall)
+                            )
+                            Text(
+                                text = stringResource(Res.string.conflicts_hint_actions),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
                 items(state.conflicts, key = { it.id }) { conflict ->
@@ -152,6 +173,7 @@ fun ConflictsScreen(
                         isBusy = conflict.id in state.busyIds,
                         onKeepServer = { onAction(ConflictsAction.OnKeepServerClick(conflict.id)) },
                         onRestoreMine = { onAction(ConflictsAction.OnRestoreMineClick(conflict.id)) },
+                        modifier = Modifier.animateItem()
                     )
                 }
             }
@@ -165,31 +187,33 @@ private fun ConflictCard(
     isBusy: Boolean,
     onKeepServer: () -> Unit,
     onRestoreMine: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val spacing = AppTheme.spacing
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-    ) {
+    AppCard(modifier = modifier) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(spacing.small),
+            modifier = Modifier.fillMaxWidth().padding(spacing.cardContentPadding),
+            verticalArrangement = Arrangement.spacedBy(spacing.medium),
         ) {
-            Text(
-                text = "${stringResource(conflict.type)} · ${conflict.createdAt}",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(text = conflict.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(
-                text = stringResource(conflict.reason),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.extraSmall)) {
+                Text(
+                    text = "${stringResource(conflict.type)} · ${conflict.createdAt}",
+                    style = MaterialTheme.typography.labelLarge.tabularNumbers,
+                    color = NeutralOnSurfaceSubtle,
+                )
+                Text(
+                    text = conflict.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = stringResource(conflict.reason),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
 
-            HorizontalDivider()
+            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
             if (conflict.fields.isEmpty()) {
                 Text(
                     text = stringResource(Res.string.conflict_no_differences),
@@ -199,20 +223,26 @@ private fun ConflictCard(
             } else {
                 conflict.fields.forEach { field -> FieldDiff(field, showServer = !conflict.onlyMine) }
             }
-            HorizontalDivider()
+            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
-                OutlinedButton(onClick = onKeepServer, enabled = !isBusy, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.conflict_keep_server), textAlign = TextAlign.Center)
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
                 if (conflict.canRestore) {
-                    Button(onClick = onRestoreMine, enabled = !isBusy, modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(if (conflict.restoreDeletes) Res.string.conflict_delete_anyway else Res.string.conflict_restore_mine),
-                            textAlign = TextAlign.Center,
-                        )
-                    }
+                    AppPrimaryButton(
+                        text = stringResource(
+                            if (conflict.restoreDeletes) Res.string.conflict_delete_anyway
+                            else Res.string.conflict_restore_mine
+                        ),
+                        onClick = onRestoreMine,
+                        enabled = !isBusy,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
+                AppSecondaryButton(
+                    text = stringResource(Res.string.conflict_keep_server),
+                    onClick = onKeepServer,
+                    enabled = !isBusy,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
@@ -220,10 +250,10 @@ private fun ConflictCard(
 
 @Composable
 private fun FieldDiff(field: ConflictFieldUi, showServer: Boolean) {
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.extraSmall)) {
         Text(
             text = stringResource(field.label),
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         ValueLine(prefix = stringResource(Res.string.conflict_mine), value = field.mine)
@@ -239,5 +269,18 @@ private fun ValueLine(prefix: String, value: String?) {
         CONFLICT_FALSE -> stringResource(Res.string.conflict_value_no)
         else -> value
     }
-    Text(text = "$prefix: $shown", style = MaterialTheme.typography.bodyMedium)
+    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium)) {
+        Text(
+            text = prefix,
+            style = MaterialTheme.typography.labelLarge,
+            color = NeutralOnSurfaceSubtle,
+            modifier = Modifier.width(64.dp)
+        )
+        Text(
+            text = shown,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f)
+        )
+    }
 }

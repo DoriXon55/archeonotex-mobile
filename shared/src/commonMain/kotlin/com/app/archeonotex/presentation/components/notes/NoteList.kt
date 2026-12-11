@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.app.archeonotex.presentation.theme.AppTheme
 import com.app.archeonotex.presentation.ui.items.NoteUiItem
 
 @Composable
@@ -19,13 +20,13 @@ fun NoteList(
     LazyColumn(
         modifier = modifier,
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
     ) {
-        items(notes, key = {it.id.toString()}){
-                note ->
+        items(notes, key = { it.id.toString() }) { note ->
             NoteCard(
                 noteUiItem = note,
-                onClick = { onNoteClick(note.id.toString())},
+                onClick = { onNoteClick(note.id.toString()) },
+                modifier = Modifier.animateItem()
             )
         }
     }

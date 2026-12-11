@@ -13,8 +13,27 @@
     <string name="onboarding_desc_3">Notes, finds and photos are saved per site, and GPS coordinates take one tap. From the collected data the app prepares a DOCX report skeleton.</string>
     <string name="onboarding_title_4">A few permissions to start</string>
     <string name="onboarding_perm_camera">Taking photos of findings and documenting the site directly from the app.</string>
-    <string name="onboarding_perm_location">Adding GPS coordinates to notes and finds.</string>    <string name="onboarding_perm_mic">Dictating notes by voice in the field, so you don't waste precious seconds typing in the trench.</string>
+    <string name="onboarding_perm_location">Adding GPS coordinates to notes and finds.</string>
+    <string name="onboarding_perm_mic">Dictating notes by voice in the field, so you don't waste precious seconds typing in the trench.</string>
     <string name="onboarding_perm_hint">We'll only ask when you use a feature. You can change this anytime in your system settings.</string>
+    <string name="onboarding_perm_camera_name">Camera</string>
+    <string name="onboarding_perm_location_name">Location</string>
+    <string name="onboarding_perm_mic_name">Microphone</string>
+    <string name="onboarding_preview_deadlines_label">Dashboard · Deadlines</string>
+    <string name="onboarding_preview_report_due">14.12.2026 · in 3 days</string>
+    <string name="onboarding_preview_permit_overdue">01.12.2026 · overdue</string>
+    <string name="onboarding_preview_no_signal">No signal</string>
+    <string name="onboarding_preview_note_saved">Note saved</string>
+    <string name="onboarding_preview_note_saved_where">Feature 7 · on this phone</string>
+    <string name="onboarding_preview_changes_waiting">4 changes waiting to be sent</string>
+    <string name="onboarding_preview_site_name">Biskupin – Sector 3</string>
+    <string name="onboarding_preview_note_title">Feature 7 – timber remains</string>
+    <string name="onboarding_preview_report_title">Report skeleton</string>
+    <string name="onboarding_preview_report_detail">DOCX · from project data</string>
+    <string name="onboarding_preview_no_account">No account needed</string>
+    <string name="onboarding_preview_no_account_detail">your data stays on this phone</string>
+    <string name="onboarding_preview_account_later">Account later</string>
+    <string name="onboarding_preview_account_later_detail">sync across devices</string>
 
     <string name="onboarding_title_5">Ready to work</string>
     <string name="onboarding_desc_5">Start right away, no sign-up needed. Create an account when you're back from the field to sync your data across devices.</string>
@@ -34,7 +53,13 @@
 
     <string name="dashboard_recent_projects">Recent projects</string>
     <string name="dashboard_new_project">New project</string>
-    <string name="dashboard_reminders">Today's reminders</string>
+    <string name="dashboard_quick_note">Note</string>
+    <string name="dashboard_quick_artifact">Artifact</string>
+    <plurals name="dashboard_pending_changes">
+        <item quantity="one">%1$d change to send</item>
+        <item quantity="other">%1$d changes to send</item>
+    </plurals>
+    <string name="dashboard_reminders">Reminders</string>
 
     <string name="dashboard_avatar_description">Profile picture</string>
     <string name="desc_user_avatar">User profile picture</string>
@@ -49,6 +74,9 @@
     <string name="reminder_type_report_deadline">Report due</string>
     <string name="reminder_type_custom">Reminder</string>
     <string name="reminder_overdue">overdue</string>
+    <string name="reminder_due_today">today</string>
+    <string name="reminder_due_tomorrow">tomorrow</string>
+    <string name="reminder_due_in_days">in %1$s days</string>
 
     <!-- ========================================== -->
     <!-- CREATE PROJECT                             -->
@@ -166,9 +194,9 @@
     <string name="project_details_empty_reminders">No reminders</string>
 
     <string name="project_details_empty_artifacts_title">No artifacts yet</string>
-    <string name="project_details_empty_artifacts_description">Add the first artifact with the + button.</string>
+    <string name="project_details_empty_artifacts_description">Add the first artifact with the Add artifact button.</string>
     <string name="project_details_empty_notes_title">No notes yet</string>
-    <string name="project_details_empty_notes_description">Record your field observations with the + button.</string>
+    <string name="project_details_empty_notes_description">Record your field observations with the Add note button.</string>
     <string name="project_details_empty_reports_title">No reports yet</string>
     <string name="project_details_empty_reports_description">Generated reports will appear here.</string>
 
@@ -214,7 +242,8 @@
     <!--  LIST OF PROJECTS               -->
     <!-- ========================================== -->
     <string name="project_filter_active">Active</string>
-    <string name="project_empty_active">No projects yet. Add the first one with the + button.</string>
+    <string name="project_empty_active">No projects yet</string>
+    <string name="project_empty_active_description">A project is one investigation with a permit. Add the first one with the New project button.</string>
     <string name="project_archived_message">Project moved to the archive.</string>
     <string name="project_unarchived_message">Project restored from the archive.</string>
 
@@ -222,7 +251,8 @@
     <string name="project_details_menu_archive">Archive project</string>
     <string name="project_details_menu_unarchive">Unarchive project</string>
     <string name="project_filter_archived">Archived</string>
-    <string name="project_empty_archived">No archived projects.</string>
+    <string name="project_empty_archived">No archived projects</string>
+    <string name="project_empty_archived_description">An archived project disappears from the dashboard, but its data stays in the app.</string>
     <!-- ========================================== -->
     <!-- SYNC ERRORS               -->
     <!-- ========================================== -->
@@ -396,6 +426,23 @@
     <string name="entry_field_site">Site</string>
     <string name="entry_site_label">Site: %1$s</string>
     <string name="dashboard_continue_title">Continue working</string>
+    <string name="dashboard_continue_no_entries">No entries yet</string>
+    <string name="dashboard_finish_project_title">Finish your project</string>
+    <string name="dashboard_finish_project_description">There is no site yet. Add one to record notes and artifacts.</string>
+    <string name="dashboard_start_label">Getting started</string>
+    <string name="dashboard_start_title">Start with a project</string>
+    <string name="dashboard_start_description">A project is one investigation with a permit. In it you add sites, and at each site notes and artifacts.</string>
+    <string name="dashboard_start_step_project_title">Project</string>
+    <string name="dashboard_start_step_project_description">Name, permit and deadlines</string>
+    <string name="dashboard_start_step_site_title">Site</string>
+    <string name="dashboard_start_step_site_description">Locality and AZP numbers, if known</string>
+    <string name="dashboard_start_step_entries_title">Notes and artifacts</string>
+    <string name="dashboard_start_step_entries_description">Recorded in the field, even without signal</string>
+    <string name="dashboard_all_clear_title">Nothing to do today</string>
+    <plurals name="dashboard_reminders_auto_hint">
+        <item quantity="one">Permit and report deadlines will appear here automatically, %1$d day before the date.</item>
+        <item quantity="other">Permit and report deadlines will appear here automatically, %1$d days before the date.</item>
+    </plurals>
     <string name="conflict_type_site">Site</string>
 
 

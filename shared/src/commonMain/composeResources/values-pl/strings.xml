@@ -10,11 +10,30 @@
     <string name="onboarding_title_2">Działa tam, gdzie nie ma zasięgu</string>
     <string name="onboarding_desc_2">Wszystkie dane zapisują się najpierw w telefonie, więc aplikacja działa bez zasięgu. Synchronizację z serwerem uruchamiasz sam, gdy wrócisz do sieci.</string>
     <string name="onboarding_title_3">Szybkie zbieranie danych</string>
-    <string name="onboarding_desc_3">Notatki, zabytki i zdjęcia zapisujesz przy stanowisku, a współrzędne GPS dodajesz jednym przyciskiem. Z zebranych danych aplikacja przygotuje szkielet sprawozdania DOCX.</string>
+    <string name="onboarding_desc_3">Notatki, artefakty i zdjęcia zapisujesz przy stanowisku, a współrzędne GPS dodajesz jednym przyciskiem. Z zebranych danych aplikacja przygotuje szkielet sprawozdania DOCX.</string>
     <string name="onboarding_title_4">Kilka uprawnień na start</string>
     <string name="onboarding_perm_camera">Robienie zdjęć znalezisk i dokumentacja stanowiska bezpośrednio z aplikacji.</string>
-    <string name="onboarding_perm_location">Dodawanie współrzędnych GPS do notatek i zabytków.</string>    <string name="onboarding_perm_mic">Dyktowanie notatek głosem w terenie, aby nie tracić w wykopie cennych sekund na pisanie.</string>
+    <string name="onboarding_perm_location">Dodawanie współrzędnych GPS do notatek i artefaktów.</string>
+    <string name="onboarding_perm_mic">Dyktowanie notatek głosem w terenie, aby nie tracić w wykopie cennych sekund na pisanie.</string>
     <string name="onboarding_perm_hint">Zapytamy dopiero wtedy, gdy skorzystasz z danej funkcji. Zmienisz to w każdej chwili w ustawieniach systemu.</string>
+    <string name="onboarding_perm_camera_name">Aparat</string>
+    <string name="onboarding_perm_location_name">Lokalizacja</string>
+    <string name="onboarding_perm_mic_name">Mikrofon</string>
+    <string name="onboarding_preview_deadlines_label">Pulpit · Terminy</string>
+    <string name="onboarding_preview_report_due">14.12.2026 · za 3 dni</string>
+    <string name="onboarding_preview_permit_overdue">01.12.2026 · po terminie</string>
+    <string name="onboarding_preview_no_signal">Brak zasięgu</string>
+    <string name="onboarding_preview_note_saved">Notatka zapisana</string>
+    <string name="onboarding_preview_note_saved_where">Obiekt 7 · na tym telefonie</string>
+    <string name="onboarding_preview_changes_waiting">4 zmiany czekają na wysłanie</string>
+    <string name="onboarding_preview_site_name">Biskupin – Sektor 3</string>
+    <string name="onboarding_preview_note_title">Obiekt 7 – relikty konstrukcji</string>
+    <string name="onboarding_preview_report_title">Szkielet sprawozdania</string>
+    <string name="onboarding_preview_report_detail">DOCX · z danych projektu</string>
+    <string name="onboarding_preview_no_account">Praca bez konta</string>
+    <string name="onboarding_preview_no_account_detail">dane zostają na tym telefonie</string>
+    <string name="onboarding_preview_account_later">Konto później</string>
+    <string name="onboarding_preview_account_later_detail">synchronizacja między urządzeniami</string>
 
     <string name="onboarding_title_5">Gotowy do pracy</string>
     <string name="onboarding_desc_5">Możesz zacząć od razu, bez rejestracji. Konto utworzysz po powrocie z terenu, aby zsynchronizować dane między urządzeniami.</string>
@@ -34,7 +53,15 @@
 
     <string name="dashboard_recent_projects">Ostatnie projekty</string>
     <string name="dashboard_new_project">Nowy projekt</string>
-    <string name="dashboard_reminders">Przypomnienia na dzisiaj</string>
+    <string name="dashboard_quick_note">Notatka</string>
+    <string name="dashboard_quick_artifact">Artefakt</string>
+    <plurals name="dashboard_pending_changes">
+        <item quantity="one">%1$d zmiana do wysłania</item>
+        <item quantity="few">%1$d zmiany do wysłania</item>
+        <item quantity="many">%1$d zmian do wysłania</item>
+        <item quantity="other">%1$d zmiany do wysłania</item>
+    </plurals>
+    <string name="dashboard_reminders">Przypomnienia</string>
 
     <string name="dashboard_avatar_description">Zdjęcie profilowe</string>
     <string name="desc_user_avatar">Zdjęcie profilowe użytkownika</string>
@@ -50,6 +77,9 @@
     <string name="reminder_type_report_deadline">Termin sprawozdania</string>
     <string name="reminder_type_custom">Przypomnienie</string>
     <string name="reminder_overdue">po terminie</string>
+    <string name="reminder_due_today">dziś</string>
+    <string name="reminder_due_tomorrow">jutro</string>
+    <string name="reminder_due_in_days">za %1$s dni</string>
     <!-- ========================================== -->
     <!-- CREATE PROJECT                             -->
     <!-- ========================================== -->
@@ -166,9 +196,9 @@
     <string name="project_details_empty_reminders">Brak przypomnień</string>
 
     <string name="project_details_empty_artifacts_title">Brak artefaktów</string>
-    <string name="project_details_empty_artifacts_description">Dodaj pierwszy artefakt przyciskiem +.</string>
+    <string name="project_details_empty_artifacts_description">Dodaj pierwszy artefakt przyciskiem „Dodaj artefakt”.</string>
     <string name="project_details_empty_notes_title">Brak notatek</string>
-    <string name="project_details_empty_notes_description">Zapisz obserwacje z wykopu przyciskiem +.</string>
+    <string name="project_details_empty_notes_description">Zapisz obserwacje z wykopu przyciskiem „Dodaj notatkę”.</string>
     <string name="project_details_empty_reports_title">Brak sprawozdań</string>
     <string name="project_details_empty_reports_description">Wygenerowane sprawozdania pojawią się tutaj.</string>
 
@@ -216,13 +246,15 @@
     <!--  LIST OF PROJECTS               -->
     <!-- ========================================== -->
     <string name="project_filter_active">Aktywne</string>
-    <string name="project_empty_active">Brak projektów. Dodaj pierwszy przyciskiem +.</string>
+    <string name="project_empty_active">Brak projektów</string>
+    <string name="project_empty_active_description">Projekt to jedno badanie z pozwoleniem. Dodaj pierwszy przyciskiem „Nowy projekt”.</string>
     <string name="project_archived_message">Projekt przeniesiono do archiwum.</string>
     <string name="project_unarchived_message">Projekt przywrócono z archiwum.</string>
     <string name="project_details_menu_archive">Archiwizuj projekt</string>
     <string name="project_details_menu_unarchive">Przywróć z archiwum</string>
     <string name="project_filter_archived">Archiwum</string>
-    <string name="project_empty_archived">Brak zarchiwizowanych projektów.</string>
+    <string name="project_empty_archived">Brak zarchiwizowanych projektów</string>
+    <string name="project_empty_archived_description">Zarchiwizowany projekt znika z pulpitu, ale jego dane zostają w aplikacji.</string>
 
     <!-- ========================================== -->
     <!-- SYNC ERRORS               -->
@@ -397,6 +429,25 @@
     <string name="entry_field_site">Stanowisko</string>
     <string name="entry_site_label">Stanowisko: %1$s</string>
     <string name="dashboard_continue_title">Kontynuuj pracę</string>
+    <string name="dashboard_continue_no_entries">Jeszcze bez wpisów</string>
+    <string name="dashboard_finish_project_title">Dokończ projekt</string>
+    <string name="dashboard_finish_project_description">Nie ma jeszcze stanowiska. Dodaj je, żeby zapisywać notatki i artefakty.</string>
+    <string name="dashboard_start_label">Pierwsze kroki</string>
+    <string name="dashboard_start_title">Zacznij od projektu</string>
+    <string name="dashboard_start_description">Projekt to jedno badanie z pozwoleniem. W nim dodasz stanowiska, a przy nich notatki i artefakty.</string>
+    <string name="dashboard_start_step_project_title">Projekt</string>
+    <string name="dashboard_start_step_project_description">Nazwa, pozwolenie i terminy</string>
+    <string name="dashboard_start_step_site_title">Stanowisko</string>
+    <string name="dashboard_start_step_site_description">Miejscowość, numery AZP, jeśli są</string>
+    <string name="dashboard_start_step_entries_title">Notatki i artefakty</string>
+    <string name="dashboard_start_step_entries_description">Zapisujesz w terenie, także bez zasięgu</string>
+    <string name="dashboard_all_clear_title">Na dziś nic do zrobienia</string>
+    <plurals name="dashboard_reminders_auto_hint">
+        <item quantity="one">Terminy z pozwolenia i sprawozdania pojawią się tutaj same, %1$d dzień przed datą.</item>
+        <item quantity="few">Terminy z pozwolenia i sprawozdania pojawią się tutaj same, %1$d dni przed datą.</item>
+        <item quantity="many">Terminy z pozwolenia i sprawozdania pojawią się tutaj same, %1$d dni przed datą.</item>
+        <item quantity="other">Terminy z pozwolenia i sprawozdania pojawią się tutaj same, %1$d dni przed datą.</item>
+    </plurals>
     <string name="conflict_type_site">Stanowisko</string>
 
 

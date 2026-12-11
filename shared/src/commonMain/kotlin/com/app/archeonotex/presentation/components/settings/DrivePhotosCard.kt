@@ -1,18 +1,12 @@
 package com.app.archeonotex.presentation.components.settings
 
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import archeonotex.shared.generated.resources.Res
 import archeonotex.shared.generated.resources.drive_all_uploaded
 import archeonotex.shared.generated.resources.drive_connect
@@ -27,8 +21,9 @@ import archeonotex.shared.generated.resources.drive_pending
 import archeonotex.shared.generated.resources.drive_reconnect
 import archeonotex.shared.generated.resources.drive_uploading
 import com.app.archeonotex.domain.photo.DriveProblem
+import com.app.archeonotex.presentation.components.AppPrimaryButton
+import com.app.archeonotex.presentation.components.AppSecondaryButton
 import com.app.archeonotex.presentation.components.photos.toUiText
-import com.app.archeonotex.presentation.theme.AppTheme
 import com.app.archeonotex.presentation.ui.settings.SettingsState
 import org.jetbrains.compose.resources.stringResource
 
@@ -39,7 +34,6 @@ fun DrivePhotosCard(
     onDisconnectClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val spacing = AppTheme.spacing
     val drive = state.drive
 
     SettingsCard(modifier = modifier) {
@@ -57,7 +51,11 @@ fun DrivePhotosCard(
 
         Secondary(stringResource(Res.string.drive_on_description))
         drive.accountEmail?.let {
-            Text(text = it, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
         Text(
             text = when {
@@ -66,6 +64,7 @@ fun DrivePhotosCard(
                 else -> stringResource(Res.string.drive_all_uploaded)
             },
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         val last = drive.lastResult
@@ -81,44 +80,32 @@ fun DrivePhotosCard(
             ConnectButton(isConnecting = state.isConnectingDrive, label = stringResource(Res.string.drive_reconnect), onClick = onConnectClick)
         }
 
-        OutlinedButton(
+        AppSecondaryButton(
+            text = stringResource(Res.string.drive_disconnect),
             onClick = onDisconnectClick,
             enabled = !drive.isRunning && !state.isConnectingDrive,
-            modifier = Modifier.fillMaxWidth().height(spacing.buttonHeight),
-        ) {
-            Text(stringResource(Res.string.drive_disconnect))
-        }
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
 @Composable
 private fun ConnectButton(isConnecting: Boolean, label: String, onClick: () -> Unit) {
-    val spacing = AppTheme.spacing
-    Button(
+    AppPrimaryButton(
+        text = if (isConnecting) stringResource(Res.string.drive_connecting) else label,
+        icon = Icons.Outlined.CloudUpload,
         onClick = onClick,
-        enabled = !isConnecting,
-        modifier = Modifier.fillMaxWidth().height(spacing.buttonHeight),
-    ) {
-        if (isConnecting) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(spacing.iconSmall),
-                strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.onPrimary,
-            )
-            Spacer(Modifier.width(spacing.small))
-            Text(stringResource(Res.string.drive_connecting))
-        } else {
-            Text(label)
-        }
-    }
+        loading = isConnecting,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
 private fun Secondary(text: String) {
-    Text(text = text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
 private fun ErrorText(text: String) {
-    Text(text = text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
 }

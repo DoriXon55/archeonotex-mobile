@@ -1,26 +1,21 @@
 package com.app.archeonotex.presentation.components.reminders
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.NotificationsNone
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,7 +28,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,8 +41,10 @@ import archeonotex.shared.generated.resources.reminder_type_custom
 import archeonotex.shared.generated.resources.reminder_type_permit_expiry
 import archeonotex.shared.generated.resources.reminder_type_report_deadline
 import com.app.archeonotex.domain.model.ReminderType
+import com.app.archeonotex.presentation.components.AppCard
+import com.app.archeonotex.presentation.components.AppIconTile
 import com.app.archeonotex.presentation.theme.AppTheme
-import com.app.archeonotex.presentation.theme.ArtifactGoldDark
+import com.app.archeonotex.presentation.theme.tabularNumbers
 import com.app.archeonotex.presentation.ui.items.ReminderUiItem
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -58,16 +54,12 @@ private const val DISMISS_DELAY_MS = 700L
 
 private const val RESET_AFTER_FAILURE_MS = 2_000L
 
-private val BadgeSize = 40.dp
-
-private const val BADGE_BACKGROUND_ALPHA = 0.12f
-
 @Composable
-fun ReminderCard(
+fun ReminderRow(
     reminderUiItem: ReminderUiItem,
     onDismiss: () -> Unit,
-    onClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
 ) {
     var isChecked by remember(reminderUiItem.id) { mutableStateOf(false) }
     val currentOnDismiss by rememberUpdatedState(onDismiss)
@@ -80,110 +72,102 @@ fun ReminderCard(
         isChecked = false
     }
 
+    val colors = MaterialTheme.colorScheme
+    val spacing = AppTheme.spacing
     val isOverdue = reminderUiItem.isOverdue && !isChecked
     val typeName = reminderUiItem.type.displayName()
 
-    val badgeColor by animateColorAsState(
-        targetValue = when {
-            isChecked -> MaterialTheme.colorScheme.onSurfaceVariant
-            isOverdue -> MaterialTheme.colorScheme.error
-            else -> reminderUiItem.type.badgeColor()
-        },
-        label = "reminderBadgeColor"
+    val badgeContainer by animateColorAsState(
+        targetValue = if (isOverdue) colors.errorContainer else colors.surfaceVariant,
+        label = "reminderBadgeContainer"
     )
-    val dateColor = if (isOverdue) {
-        MaterialTheme.colorScheme.error
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val badgeTint by animateColorAsState(
+        targetValue = if (isOverdue) colors.error else colors.onSurfaceVariant,
+        label = "reminderBadgeTint"
+    )
+    val dateColor = if (isOverdue) colors.error else colors.onSurfaceVariant
 
-    ElevatedCard(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(
+                start = spacing.large,
+                top = spacing.medium,
+                bottom = spacing.medium,
+                end = spacing.extraSmall
+            ),
+        horizontalArrangement = Arrangement.spacedBy(spacing.medium),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(
-                    start = AppTheme.spacing.medium,
-                    top = AppTheme.spacing.medium,
-                    bottom = AppTheme.spacing.medium,
-                    end = AppTheme.spacing.extraSmall
-                ),
-            verticalAlignment = Alignment.CenterVertically
+        AppIconTile(
+            icon = reminderUiItem.type.icon(),
+            contentDescription = typeName,
+            container = badgeContainer,
+            tint = badgeTint,
+            shape = CircleShape
+        )
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(BadgeSize)
-                    .background(badgeColor.copy(alpha = BADGE_BACKGROUND_ALPHA), CircleShape),
-                contentAlignment = Alignment.Center
+            Text(
+                text = reminderUiItem.title,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (isChecked) colors.onSurfaceVariant else colors.onSurface,
+                textDecoration = if (isChecked) TextDecoration.LineThrough else null,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(spacing.small),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = reminderUiItem.type.icon(),
-                    contentDescription = typeName,
-                    tint = badgeColor,
-                    modifier = Modifier.size(AppTheme.spacing.iconMedium)
+                    imageVector = if (isOverdue) Icons.Outlined.WarningAmber else Icons.Outlined.Event,
+                    contentDescription = null,
+                    tint = dateColor,
+                    modifier = Modifier.size(spacing.iconSmall)
                 )
-            }
-
-            Spacer(Modifier.width(AppTheme.spacing.medium))
-
-            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = reminderUiItem.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isChecked) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                    text = if (isOverdue) {
+                        "${reminderUiItem.dateText} · ${stringResource(Res.string.reminder_overdue)}"
                     } else {
-                        MaterialTheme.colorScheme.onSurface
+                        reminderUiItem.dateText
                     },
-                    textDecoration = if (isChecked) TextDecoration.LineThrough else null,
-                    maxLines = 2,
+                    style = MaterialTheme.typography.bodyMedium.tabularNumbers.copy(
+                        fontWeight = if (isOverdue) FontWeight.Medium else FontWeight.Normal
+                    ),
+                    color = dateColor,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = if (isOverdue) Icons.Outlined.EventBusy else Icons.Outlined.Event,
-                        contentDescription = null,
-                        tint = dateColor,
-                        modifier = Modifier.size(AppTheme.spacing.iconSmall)
-                    )
-                    Spacer(Modifier.width(AppTheme.spacing.extraSmall))
-                    Text(
-                        text = if (isOverdue) {
-                            "${reminderUiItem.dateText} · ${stringResource(Res.string.reminder_overdue)}"
-                        } else {
-                            reminderUiItem.dateText
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = dateColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
             }
-
-            Checkbox(
-                checked = isChecked,
-                onCheckedChange = { isChecked = it },
-                modifier = Modifier.semantics { contentDescription = reminderUiItem.title }
-            )
         }
+
+        Checkbox(
+            checked = isChecked,
+            onCheckedChange = { isChecked = it },
+            modifier = Modifier.semantics { contentDescription = reminderUiItem.title }
+        )
     }
 }
 
 @Composable
-private fun ReminderType.badgeColor(): Color = when (this) {
-    ReminderType.PERMIT_EXPIRY -> MaterialTheme.colorScheme.primary
-    ReminderType.REPORT_DEADLINE -> ArtifactGoldDark
-    ReminderType.CUSTOM -> MaterialTheme.colorScheme.secondary
+fun ReminderCard(
+    reminderUiItem: ReminderUiItem,
+    onDismiss: () -> Unit,
+    onClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    AppCard(modifier = modifier) {
+        ReminderRow(
+            reminderUiItem = reminderUiItem,
+            onDismiss = onDismiss,
+            onClick = onClick
+        )
+    }
 }
 
 private fun ReminderType.icon(): ImageVector = when (this) {

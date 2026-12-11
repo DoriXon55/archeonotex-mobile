@@ -10,6 +10,10 @@ fun DashboardRootScreen(
     onNavigateToProject: (String) -> Unit,
     onNavigateToSite: (String) -> Unit,
     onNavigateToCreateProject: () -> Unit,
+    onNavigateToCreateSite: (projectId: String) -> Unit,
+    onNavigateToCreateNote: (siteId: String) -> Unit,
+    onNavigateToCreateArtifact: (siteId: String) -> Unit,
+    onNavigateToSettings: () -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -20,6 +24,9 @@ fun DashboardRootScreen(
         onProjectClick = onNavigateToProject,
         onSiteClick = onNavigateToSite,
         onCreateProjectClick = onNavigateToCreateProject,
+        onAddSiteClick = onNavigateToCreateSite,
+        onAddNoteClick = onNavigateToCreateNote,
+        onAddArtifactClick = onNavigateToCreateArtifact,
+        onPendingChangesClick = onNavigateToSettings,
     )
-
 }

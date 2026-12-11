@@ -7,6 +7,7 @@ data class ContinueSiteUiItem(
     val siteId: String,
     val siteLabel: String,
     val projectName: String,
+    val lastEntry: String? = null,
 )
 
 data class DashboardState(
@@ -14,5 +15,6 @@ data class DashboardState(
     val isLoading: Boolean = true,
     val continueSite: ContinueSiteUiItem? = null,
     val recentProjects: List<ProjectUiItem> = emptyList(),
-    val activeReminders: List<ReminderUiItem> = emptyList()
+    val activeReminders: List<ReminderUiItem> = emptyList(),
+    val pendingCount: Int = 0,
 )

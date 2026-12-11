@@ -1,23 +1,13 @@
 package com.app.archeonotex.presentation.components.projects
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,9 +20,14 @@ import archeonotex.shared.generated.resources.project_details_permit_issued
 import archeonotex.shared.generated.resources.project_details_permit_title
 import archeonotex.shared.generated.resources.project_details_permit_valid_until
 import archeonotex.shared.generated.resources.project_details_report_deadline
+import com.app.archeonotex.presentation.components.AppCard
+import com.app.archeonotex.presentation.components.AppIconTile
 import com.app.archeonotex.presentation.theme.AppTheme
+import com.app.archeonotex.presentation.theme.NeutralOnSurfaceSubtle
+import com.app.archeonotex.presentation.theme.tabularNumbers
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+
 @Composable
 fun PermitCard(
     permitNumber: String?,
@@ -41,54 +36,39 @@ fun PermitCard(
     reportDeadline: String?,
     modifier: Modifier = Modifier
 ) {
-    val hasPermitRows = issuedAt != null || validUntil != null
+    val spacing = AppTheme.spacing
+    val hasRows = issuedAt != null || validUntil != null || reportDeadline != null
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
+    AppCard(modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(AppTheme.spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
+                .padding(spacing.cardContentPadding),
+            verticalArrangement = Arrangement.spacedBy(spacing.medium)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Description,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-                Spacer(Modifier.width(AppTheme.spacing.medium))
-                Column {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(spacing.medium),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AppIconTile(icon = Icons.Outlined.Description)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = stringResource(Res.string.project_details_permit_title),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.labelLarge,
+                        color = NeutralOnSurfaceSubtle
                     )
                     if (permitNumber != null) {
                         Text(
                             text = permitNumber,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleMedium.tabularNumbers,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
             }
 
-            if (hasPermitRows || reportDeadline != null) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            if (hasRows) {
+                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
             }
             if (issuedAt != null) PermitRow(Res.string.project_details_permit_issued, issuedAt)
             if (validUntil != null) PermitRow(Res.string.project_details_permit_valid_until, validUntil)
@@ -117,8 +97,9 @@ private fun PermitRow(
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Medium,
+            style = MaterialTheme.typography.bodyMedium.tabularNumbers.copy(
+                fontWeight = if (emphasized) FontWeight.SemiBold else FontWeight.Medium
+            ),
             color = MaterialTheme.colorScheme.onSurface
         )
     }

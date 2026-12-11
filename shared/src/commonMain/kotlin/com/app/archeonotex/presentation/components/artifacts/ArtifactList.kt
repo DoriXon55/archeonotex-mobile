@@ -7,8 +7,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.app.archeonotex.presentation.theme.AppTheme
 import com.app.archeonotex.presentation.ui.items.ArtifactUiItem
-
 
 @Composable
 fun ArtifactList(
@@ -20,13 +20,13 @@ fun ArtifactList(
     LazyColumn(
         modifier = modifier,
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
     ) {
-        items(artifacts, key = {it.id.toString()}){
-            artifact ->
+        items(artifacts, key = { it.id.toString() }) { artifact ->
             ArtifactCard(
                 artifactUiItem = artifact,
-                onClick = {onArtifactClick(artifact.id.toString())}
+                onClick = { onArtifactClick(artifact.id.toString()) },
+                modifier = Modifier.animateItem()
             )
         }
     }

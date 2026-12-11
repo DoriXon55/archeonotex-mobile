@@ -13,24 +13,34 @@ private val LightColorScheme = lightColorScheme(
     primary = TerracottaPrimary,
     onPrimary = Color.White,
     primaryContainer = TerracottaContainer,
-    onPrimaryContainer = TerracottaDarkest,
-
-    secondary = ForestGreenSecondary,
+    onPrimaryContainer = TerracottaDark,
+    inversePrimary = TerracottaLight,
+    secondary = NeutralOnSurfaceVar,
     onSecondary = Color.White,
-    secondaryContainer = ForestGreenContainer,
-    onSecondaryContainer = ForestGreenDarkest,
+    secondaryContainer = NeutralVariant,
+    onSecondaryContainer = NeutralOnSurface,
 
     tertiary = ArtifactGoldTertiary,
     onTertiary = ArtifactGoldText,
     tertiaryContainer = ArtifactGoldPale,
     onTertiaryContainer = ArtifactGoldText,
-
     background = NeutralBackground,
     onBackground = NeutralOnSurface,
     surface = NeutralSurface,
     onSurface = NeutralOnSurface,
     surfaceVariant = NeutralVariant,
     onSurfaceVariant = NeutralOnSurfaceVar,
+    surfaceTint = Color.Transparent,
+    surfaceBright = NeutralSurface,
+    surfaceDim = NeutralSurfaceDim,
+    surfaceContainerLowest = NeutralSurface,
+    surfaceContainerLow = NeutralSurface,
+    surfaceContainer = NeutralSurface,
+    surfaceContainerHigh = NeutralSurface,
+    surfaceContainerHighest = NeutralVariant,
+
+    inverseSurface = NeutralInverseSurface,
+    inverseOnSurface = NeutralInverseOnSurface,
 
     outline = NeutralOutline,
     outlineVariant = NeutralOutlineVar,
@@ -38,7 +48,9 @@ private val LightColorScheme = lightColorScheme(
     error = SemanticError,
     onError = Color.White,
     errorContainer = SemanticErrorLight,
-    onErrorContainer = SemanticError
+    onErrorContainer = SemanticError,
+
+    scrim = Color.Black
 )
 
 val AppShapes = Shapes(

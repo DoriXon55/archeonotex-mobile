@@ -46,6 +46,14 @@ fun AppNavigation() {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
+    val navigateToTab: (Route) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     val currentTab: Route? = when {
         currentDestination?.hasRoute<Route.DashboardScreen>() == true -> Route.DashboardScreen
         currentDestination?.hasRoute<Route.ProjectScreen>() == true -> Route.ProjectScreen
@@ -60,13 +68,7 @@ fun AppNavigation() {
             if (currentTab != null) {
                 NavBar(
                     currentRoute = currentTab,
-                    onNavigate = { route ->
-                        navController.navigate(route) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }
+                    onNavigate = navigateToTab
                 )
             }
         }
@@ -92,7 +94,11 @@ fun AppNavigation() {
                 DashboardRootScreen(
                     onNavigateToProject = { navController.navigate(Route.ProjectDetailsScreen(it)) },
                     onNavigateToSite = { navController.navigate(Route.SiteDetailsScreen(it)) },
-                    onNavigateToCreateProject = { navController.navigate(Route.CreateProjectScreen()) }
+                    onNavigateToCreateProject = { navController.navigate(Route.CreateProjectScreen()) },
+                    onNavigateToCreateSite = { projectId -> navController.navigate(Route.CreateSiteScreen(projectId = projectId)) },
+                    onNavigateToCreateNote = { siteId -> navController.navigate(Route.CreateNoteScreen(siteId = siteId)) },
+                    onNavigateToCreateArtifact = { siteId -> navController.navigate(Route.CreateArtifactScreen(siteId = siteId)) },
+                    onNavigateToSettings = { navigateToTab(Route.SettingsScreen) }
                 )
             }
 

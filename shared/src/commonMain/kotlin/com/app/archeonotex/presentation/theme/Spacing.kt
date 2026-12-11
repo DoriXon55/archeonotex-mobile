@@ -21,7 +21,9 @@ data class Spacing(
     val cardContentPadding: Dp = 16.dp,
     val buttonHeight: Dp = 52.dp,
     val inputHeight: Dp = 56.dp,
+    val touchTarget: Dp = 48.dp,
     val iconSmall: Dp = 16.dp,
+    val iconButton: Dp = 20.dp,
     val iconMedium: Dp = 24.dp,
     val iconLarge: Dp = 32.dp
 )
