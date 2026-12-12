@@ -29,7 +29,7 @@ koin-bom = "4.2.2"
 koin="4.2.2"
 ktor = "3.6.0"
 exifinterface = "1.4.2"
-playServicesAuth = "21.6.0"
+playServicesAuth = "22.0.0"
 
 
 
