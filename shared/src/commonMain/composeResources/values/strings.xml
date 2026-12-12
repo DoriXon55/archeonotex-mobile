@@ -330,6 +330,22 @@
     <string name="report_error_no_app">No app can open Word files. Install Word or Google Docs.</string>
     <string name="report_error_file_missing">The report file is missing. Generate the report again.</string>
 
+    <string name="report_project_data">Project data</string>
+    <string name="report_project_data_hint">Current project data stored on this phone.</string>
+    <plurals name="report_stat_sites">
+        <item quantity="one">site</item>
+        <item quantity="other">sites</item>
+    </plurals>
+    <plurals name="report_stat_notes">
+        <item quantity="one">note</item>
+        <item quantity="other">notes</item>
+    </plurals>
+    <plurals name="report_stat_artifacts">
+        <item quantity="one">artifact</item>
+        <item quantity="other">artifacts</item>
+    </plurals>
+
+
     <string name="photos_section_title">Photos</string>
     <string name="photos_take">Camera</string>
     <string name="photos_pick">Gallery</string>

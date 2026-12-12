@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import archeonotex.shared.generated.resources.Res
@@ -54,14 +55,23 @@ import archeonotex.shared.generated.resources.report_generating_message
 import archeonotex.shared.generated.resources.report_hint
 import archeonotex.shared.generated.resources.report_not_found
 import archeonotex.shared.generated.resources.report_open
+import archeonotex.shared.generated.resources.report_project_data
+import archeonotex.shared.generated.resources.report_project_data_hint
 import archeonotex.shared.generated.resources.report_share
+import archeonotex.shared.generated.resources.report_stat_artifacts
+import archeonotex.shared.generated.resources.report_stat_notes
+import archeonotex.shared.generated.resources.report_stat_sites
 import com.app.archeonotex.domain.model.Report
 import com.app.archeonotex.domain.model.ReportStatus
+import com.app.archeonotex.presentation.components.AppCard
 import com.app.archeonotex.presentation.components.AppPrimaryButton
 import com.app.archeonotex.presentation.components.AppSecondaryButton
+import com.app.archeonotex.presentation.components.ListSectionHeader
 import com.app.archeonotex.presentation.theme.AppTheme
 import com.app.archeonotex.presentation.theme.tabularNumbers
 import com.app.archeonotex.presentation.ui.items.toReportDateText
+import org.jetbrains.compose.resources.PluralStringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
@@ -85,6 +95,9 @@ private fun ReportScreenPreview() {
                     createdAt = now,
                     updatedAt = now,
                 ),
+                siteCount = 3,
+                noteCount = 21,
+                artifactCount = 11,
             ),
             onAction = {},
             onNavigateBack = {},
@@ -164,6 +177,12 @@ fun ReportScreen(
                         Res.string.report_generated_at,
                         (report.generatedAt ?: report.createdAt).toReportDateText()
                     ),
+                )
+
+                ReportStats(
+                    siteCount = state.siteCount,
+                    noteCount = state.noteCount,
+                    artifactCount = state.artifactCount,
                 )
 
                 when (report.status) {
@@ -280,5 +299,49 @@ private fun ReportNote(
             color = if (tint == MaterialTheme.colorScheme.error) tint else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
+    }
+}
+
+@Composable
+private fun ReportStats(siteCount: Int, noteCount: Int, artifactCount: Int) {
+    val spacing = AppTheme.spacing
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
+        ListSectionHeader(title = stringResource(Res.string.report_project_data))
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
+            ReportStatTile(count = siteCount, label = Res.plurals.report_stat_sites, modifier = Modifier.weight(1f))
+            ReportStatTile(count = noteCount, label = Res.plurals.report_stat_notes, modifier = Modifier.weight(1f))
+            ReportStatTile(count = artifactCount, label = Res.plurals.report_stat_artifacts, modifier = Modifier.weight(1f))
+        }
+        Text(
+            text = stringResource(Res.string.report_project_data_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun ReportStatTile(count: Int, label: PluralStringResource, modifier: Modifier = Modifier) {
+    val spacing = AppTheme.spacing
+    AppCard(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .semantics(mergeDescendants = true) { }
+                .padding(horizontal = spacing.medium, vertical = spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.titleLarge.tabularNumbers,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = pluralStringResource(label, count),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }

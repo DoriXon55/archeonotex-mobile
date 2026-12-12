@@ -333,6 +333,28 @@
     <string name="report_error_no_app">Brak aplikacji do otwierania plików Word. Zainstaluj Worda albo Dokumenty Google.</string>
     <string name="report_error_file_missing">Nie znaleziono pliku sprawozdania. Wygeneruj je ponownie.</string>
 
+    <string name="report_project_data">Dane projektu</string>
+    <string name="report_project_data_hint">Aktualne dane projektu zapisane na telefonie.</string>
+    <plurals name="report_stat_sites">
+        <item quantity="one">stanowisko</item>
+        <item quantity="few">stanowiska</item>
+        <item quantity="many">stanowisk</item>
+        <item quantity="other">stanowiska</item>
+    </plurals>
+    <plurals name="report_stat_notes">
+        <item quantity="one">notatka</item>
+        <item quantity="few">notatki</item>
+        <item quantity="many">notatek</item>
+        <item quantity="other">notatki</item>
+    </plurals>
+    <plurals name="report_stat_artifacts">
+        <item quantity="one">artefakt</item>
+        <item quantity="few">artefakty</item>
+        <item quantity="many">artefaktów</item>
+        <item quantity="other">artefaktu</item>
+    </plurals>
+
+
     <string name="photos_section_title">Zdjęcia</string>
     <string name="photos_take">Aparat</string>
     <string name="photos_pick">Galeria</string>
