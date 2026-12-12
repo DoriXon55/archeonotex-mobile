@@ -2,16 +2,13 @@
 
 [English](README.md) | **Polski**
 
-[![CI](https://github.com/YOUR_GITHUB_USER/archeonotex-mobile/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USER/archeonotex-mobile/actions/workflows/ci.yml)
+[![CI](https://github.com/DoriXon55/archeonotex-mobile/actions/workflows/ci.yml/badge.svg)](https://github.com/DoriXon55/archeonotex-mobile/actions/workflows/ci.yml)
 [![Licencja: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
 Aplikacja do dokumentacji terenowej dla archeologów, działająca w trybie offline first. ArcheoNoteX zastępuje papierowy dziennik na wykopaliskach i badaniach powierzchniowych: projekty, stanowiska, notatki, zabytki, zdjęcia i terminy są w telefonie, działają bez zasięgu i synchronizują się z serwerem, gdy pojawi się połączenie.
 
 To repozytorium zawiera aplikację mobilną (Kotlin Multiplatform, Android). Serwer jest w repozytorium [archeonotex-backend](https://github.com/YOUR_GITHUB_USER/archeonotex-backend).
 
-## Praca dyplomowa
-
-Projekt powstał w ramach pracy inżynierskiej *„[TYTUŁ PRACY]”* na [UCZELNIA], [ROK], pod kierunkiem [PROMOTOR].
 
 ## Funkcje
 
@@ -111,7 +108,7 @@ GitHub Actions uruchamia testy jednostkowe, lint Androida i budowanie wersji deb
 
 ## Licencja
 
-Copyright (C) 2026 [IMIĘ I NAZWISKO]
+Copyright (C) 2026 DoriXon55
 
 Kod jest udostępniony na licencji GNU General Public License w wersji 3 lub, według twojego wyboru, dowolnej późniejszej wersji. Wiążący jest angielski tekst licencji w pliku [LICENSE](LICENSE).
 
@@ -119,4 +116,4 @@ Licencja obejmuje kod źródłowy i nie daje prawa do używania nazwy ani logo A
 
 ## Autor
 
-[IMIĘ I NAZWISKO] · [ADRES E-MAIL KONTAKTOWY]
+DoriXon55 · archeonotex@gmail.com
