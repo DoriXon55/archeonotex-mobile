@@ -1,7 +1,9 @@
 package com.app.archeonotex.data.google
 
+import com.app.archeonotex.config.AppConfig
+
 object GoogleSignInConfig {
-    const val WEB_CLIENT_ID = "373093713992-ajpvmtlnou4m3jkb68drpi966kof0u96.apps.googleusercontent.com"
+    const val WEB_CLIENT_ID = AppConfig.GOOGLE_WEB_CLIENT_ID
     val isConfigured: Boolean get() = isGoogleWebClientId(WEB_CLIENT_ID)
 }
 

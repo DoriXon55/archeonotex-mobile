@@ -9,6 +9,69 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+abstract class GenerateAppConfig : DefaultTask() {
+    @get:Input
+    abstract val apiUrl: Property<String>
+
+    @get:Input
+    abstract val googleWebClientId: Property<String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val file = outputDir.file("com/app/archeonotex/config/AppConfig.kt").get().asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            |package com.app.archeonotex.config
+            |
+            |internal object AppConfig {
+            |    const val API_URL: String = "${apiUrl.get()}"
+            |    const val GOOGLE_WEB_CLIENT_ID: String = "${googleWebClientId.get()}"
+            |}
+            |""".trimMargin()
+        )
+    }
+}
+
+val localProperties = providers
+    .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+    .asText
+    .map { text ->
+        text.lines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") && "=" in it }
+            .associate { it.substringBefore("=").trim() to it.substringAfter("=").trim() }
+    }
+
+fun appConfigValue(key: String, env: String, default: String): Provider<String> =
+    localProperties.map { it[key].orEmpty() }
+        .filter { it.isNotEmpty() }
+        .orElse(providers.environmentVariable(env))
+        .orElse(default)
+
+val generateAppConfig = tasks.register<GenerateAppConfig>("generateAppConfig") {
+    apiUrl = appConfigValue("archeonotex.apiUrl", "ARCHEONOTEX_API_URL", "http://localhost:8080")
+    googleWebClientId = appConfigValue("archeonotex.googleWebClientId", "ARCHEONOTEX_GOOGLE_WEB_CLIENT_ID", "")
+    outputDir = layout.buildDirectory.dir("generated/appConfig/commonMain/kotlin")
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 kotlin {
     listOf(
         iosArm64(),
@@ -76,6 +139,11 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.androidx.exifinterface)
         }
+
+        commonMain {
+            generatedKotlin.srcDir(generateAppConfig)
+        }
+
 
         commonTest.dependencies {
             implementation(libs.kotlin.test)
