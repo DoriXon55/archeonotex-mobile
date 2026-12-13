@@ -7,7 +7,7 @@
 
 Offline-first field documentation app for archaeologists. ArcheoNoteX replaces the paper notebook on excavations and surveys: projects, sites, notes, finds, photos and deadlines live on the phone and work without coverage, and are synchronised with the server when a connection is available.
 
-This repository contains the mobile app (Kotlin Multiplatform, Android). The server lives in [archeonotex-backend](https://github.com/YOUR_GITHUB_USER/archeonotex-backend).
+This repository contains the mobile app (Kotlin Multiplatform, Android). The server lives in [archeonotex-backend](https://github.com/DoriXon55/archeonotex-backend).
 
 
 ## Features
