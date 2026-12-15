@@ -30,8 +30,7 @@ koin="4.2.2"
 ktor = "3.6.2"
 exifinterface = "1.4.2"
 playServicesAuth = "22.0.0"
-
-
+androidx-testRunner = "1.7.0"
 
 
 [libraries]
@@ -70,8 +69,8 @@ ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "kto
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifinterface" }
 play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playServicesAuth" }
-
-
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-testRunner" }
+androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidx-testExt" }
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
