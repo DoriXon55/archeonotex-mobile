@@ -25,8 +25,11 @@ dependencies {
 
 android {
     namespace = "com.app.archeonotex"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = 1
+        }
+    }
     defaultConfig {
         applicationId = "com.app.archeonotex"
         minSdk = libs.versions.android.minSdk.get().toInt()
