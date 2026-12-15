@@ -10,7 +10,7 @@
     <string name="onboarding_title_2">Działa tam, gdzie nie ma zasięgu</string>
     <string name="onboarding_desc_2">Wszystkie dane zapisują się najpierw w telefonie, więc aplikacja działa bez zasięgu. Synchronizację z serwerem uruchamiasz sam, gdy wrócisz do sieci.</string>
     <string name="onboarding_title_3">Szybkie zbieranie danych</string>
-    <string name="onboarding_desc_3">Notatki, artefakty i zdjęcia zapisujesz przy stanowisku, a współrzędne GPS dodajesz jednym przyciskiem. Z zebranych danych aplikacja przygotuje szkielet sprawozdania DOCX.</string>
+    <string name="onboarding_desc_3">Notatki, artefakty i zdjęcia zapisujesz przy stanowisku, a współrzędne GPS dodajesz jednym przyciskiem. Z zebranych danych aplikacja przygotuje pierwszą wersję sprawozdania DOCX.</string>
     <string name="onboarding_title_4">Kilka uprawnień na start</string>
     <string name="onboarding_perm_camera">Robienie zdjęć znalezisk i dokumentacja stanowiska bezpośrednio z aplikacji.</string>
     <string name="onboarding_perm_location">Dodawanie współrzędnych GPS do notatek i artefaktów.</string>
@@ -28,7 +28,7 @@
     <string name="onboarding_preview_changes_waiting">4 zmiany czekają na wysłanie</string>
     <string name="onboarding_preview_site_name">Biskupin – Sektor 3</string>
     <string name="onboarding_preview_note_title">Obiekt 7 – relikty konstrukcji</string>
-    <string name="onboarding_preview_report_title">Szkielet sprawozdania</string>
+    <string name="onboarding_preview_report_title">Pierwsza wersja sprawozdania</string>
     <string name="onboarding_preview_report_detail">DOCX · z danych projektu</string>
     <string name="onboarding_preview_no_account">Praca bez konta</string>
     <string name="onboarding_preview_no_account_detail">dane zostają na tym telefonie</string>
@@ -167,7 +167,7 @@
     <string name="error_speech_no_match">Nie rozpoznano mowy. Spróbuj ponownie.</string>
     <string name="error_speech_busy">Rozpoznawanie mowy jest zajęte. Spróbuj za chwilę.</string>
     <string name="error_speech_unknown">Rozpoznawanie mowy nie powiodło się.</string>
-    <string name="error_duplicate">Ten numer jest już użyty w tym projekcie.</string>
+    <string name="error_duplicate">Ten numer jest już użyty na tym stanowisku.</string>
 
 
     <!-- ========================================== -->

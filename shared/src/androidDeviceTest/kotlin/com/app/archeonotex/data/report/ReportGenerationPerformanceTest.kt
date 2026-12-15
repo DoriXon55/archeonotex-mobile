@@ -309,7 +309,7 @@ class ReportGenerationPerformanceTest {
         const val PHOTO_WIDTH = 2048
         const val PHOTO_HEIGHT = 1536
         const val MEASURED_RUNS = 5
-        const val LIMIT_MS = 60_000L
+        const val LIMIT_MS = 10_000L
 
         const val BLOCK = 16
         const val JPEG_QUALITY = 82

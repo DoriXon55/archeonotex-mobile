@@ -10,7 +10,7 @@
     <string name="onboarding_title_2">Works without network</string>
     <string name="onboarding_desc_2">Everything is saved on your phone first, so the app works without signal. You start the sync with the server yourself when you are back online.</string>
     <string name="onboarding_title_3">Fast data collection</string>
-    <string name="onboarding_desc_3">Notes, finds and photos are saved per site, and GPS coordinates take one tap. From the collected data the app prepares a DOCX report skeleton.</string>
+    <string name="onboarding_desc_3">Notes, finds and photos are saved per site, and GPS coordinates take one tap. From the collected data the app prepares a first draft of the DOCX report.</string>
     <string name="onboarding_title_4">A few permissions to start</string>
     <string name="onboarding_perm_camera">Taking photos of findings and documenting the site directly from the app.</string>
     <string name="onboarding_perm_location">Adding GPS coordinates to notes and finds.</string>
@@ -28,7 +28,7 @@
     <string name="onboarding_preview_changes_waiting">4 changes waiting to be sent</string>
     <string name="onboarding_preview_site_name">Biskupin – Sector 3</string>
     <string name="onboarding_preview_note_title">Feature 7 – timber remains</string>
-    <string name="onboarding_preview_report_title">Report skeleton</string>
+    <string name="onboarding_preview_report_title">First draft of the report</string>
     <string name="onboarding_preview_report_detail">DOCX · from project data</string>
     <string name="onboarding_preview_no_account">No account needed</string>
     <string name="onboarding_preview_no_account_detail">your data stays on this phone</string>
@@ -165,7 +165,7 @@
     <string name="error_speech_no_match">Didn't catch that. Please try again.</string>
     <string name="error_speech_busy">Speech recognition is busy. Try again in a moment.</string>
     <string name="error_speech_unknown">Speech recognition failed.</string>
-    <string name="error_duplicate">This number is already used in this project.</string>
+    <string name="error_duplicate">This number is already used at this site.</string>
 
 
     <!-- ========================================== -->
