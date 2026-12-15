@@ -8,6 +8,7 @@ import com.app.archeonotex.data.sync.OutboxRecorder
 import com.app.archeonotex.data.sync.SyncEntityType
 import com.app.archeonotex.data.sync.SyncOperation
 import com.app.archeonotex.data.util.applyArtifactPhotoChanges
+import com.app.archeonotex.data.util.duplicate
 import com.app.archeonotex.data.util.insertArtifactPhotos
 import com.app.archeonotex.data.util.newEntityId
 import com.app.archeonotex.data.util.notFound
@@ -72,6 +73,7 @@ class ArtifactRepositoryImpl(
             val id = newEntityId()
             val now = clock.now()
             db.sitesQueries.getSiteById(id = newArtifact.siteId, userId = userId).executeAsOneOrNull() ?: notFound()
+            ensureNumberIsFree(siteId = newArtifact.siteId, number = newArtifact.artifactNumber, userId = userId, excludeId = id)
             queries.insertArtifact(
                 id = id,
                 siteId = newArtifact.siteId,
@@ -99,6 +101,7 @@ class ArtifactRepositoryImpl(
             val now = clock.now()
             queries.getArtifactById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
             db.sitesQueries.getSiteById(id = artifact.siteId.toString(), userId = userId).executeAsOneOrNull() ?: notFound()
+            ensureNumberIsFree(siteId = artifact.siteId.toString(), number = artifact.artifactNumber, userId = userId, excludeId = id)
 
             queries.updateArtifact(
                 id = id,
@@ -126,4 +129,14 @@ class ArtifactRepositoryImpl(
             queries.getArtifactById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
             db.softDeleteArtifactWithPhotos(userId = userId, artifactId = id, now = clock.now(), outbox = outbox)
         }
+
+    private fun ensureNumberIsFree(siteId: String, number: String, userId: String, excludeId: String) {
+        val count = queries.countArtifactsWithNumber(
+            siteId = siteId,
+            userId = userId,
+            artifactNumber = number,
+            excludeId = excludeId,
+        ).executeAsOne()
+        if (count > 0) duplicate()
+    }
 }

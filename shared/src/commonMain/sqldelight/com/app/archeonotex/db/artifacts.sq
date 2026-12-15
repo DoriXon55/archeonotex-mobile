@@ -54,10 +54,7 @@ WHERE id = :id
 
 countArtifactsWithNumber:
 SELECT COUNT(*) FROM ArtifactsEntity
-WHERE site_id IN (
-      SELECT id FROM SiteEntity
-      WHERE project_id = :projectId AND user_id = :userId AND deleted_at IS NULL
-  )
+WHERE site_id = :siteId
   AND user_id = :userId
   AND artifact_number = :artifactNumber
   AND id != :excludeId

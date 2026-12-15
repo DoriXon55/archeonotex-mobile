@@ -9,6 +9,7 @@ import archeonotex.shared.generated.resources.create_artifact_depth_invalid
 import archeonotex.shared.generated.resources.create_artifact_name_required
 import archeonotex.shared.generated.resources.create_artifact_number_required
 import archeonotex.shared.generated.resources.create_artifact_weight_invalid
+import archeonotex.shared.generated.resources.error_duplicate
 import com.app.archeonotex.domain.error.DataError
 import com.app.archeonotex.domain.error.Result
 import com.app.archeonotex.domain.location.LocationProvider
@@ -189,7 +190,11 @@ class CreateArtifactViewModel(
                     photoDrafts.onSaved()
                     _events.send(CreateArtifactEvent.Saved)
                 }
-                is Result.Error -> snackbar.showError(result.error)
+                is Result.Error -> if (result.error == DataError.Local.DUPLICATE) {
+                    _state.update { it.copy(numberError = Res.string.error_duplicate) }
+                } else {
+                    snackbar.showError(result.error)
+                }
             }
         }
     }
