@@ -114,7 +114,6 @@ class ConflictRepositoryImpl(
                 val current = notes.getNoteById(id).first() ?: return Result.Error(ConflictError.DELETED_ON_SERVER)
                 notes.updateNote(
                     current.copy(
-                        siteId = l.uuid("siteId") ?: current.siteId,
                         title = l.string("title") ?: current.title,
                         content = l.string("content"),
                         latitude = l.double("latitude"),

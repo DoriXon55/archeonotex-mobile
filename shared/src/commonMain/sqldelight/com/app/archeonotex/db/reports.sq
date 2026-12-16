@@ -7,6 +7,9 @@ CREATE TABLE ReportsEntity (
     local_path TEXT,
     status TEXT NOT NULL DEFAULT 'DRAFT',
     generated_at INTEGER AS Instant,
+    site_count INTEGER,
+    note_count INTEGER,
+    artifact_count INTEGER,
     created_at INTEGER AS Instant NOT NULL,
     updated_at INTEGER AS Instant NOT NULL,
 
@@ -40,6 +43,9 @@ SET title = :title,
     local_path = :localPath,
     status = :status,
     generated_at = :generatedAt,
+    site_count = :siteCount,
+    note_count = :noteCount,
+    artifact_count = :artifactCount,
     updated_at = :updatedAt
 WHERE id = :id AND user_id = :userId;
 

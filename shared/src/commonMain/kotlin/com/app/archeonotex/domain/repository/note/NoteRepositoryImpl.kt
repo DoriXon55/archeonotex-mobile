@@ -93,11 +93,9 @@ class NoteRepositoryImpl(
             val id = note.id.toString()
             val now = clock.now()
             queries.getNoteById(id = id, userId = userId).executeAsOneOrNull() ?: notFound()
-            db.sitesQueries.getSiteById(id = note.siteId.toString(), userId = userId).executeAsOneOrNull() ?: notFound()
             queries.updateNote(
                 id = id,
                 userId = userId,
-                siteId = note.siteId.toString(),
                 title = note.title,
                 content = note.content,
                 latitude = note.latitude,

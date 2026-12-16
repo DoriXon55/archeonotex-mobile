@@ -330,8 +330,8 @@
     <string name="report_error_no_app">No app can open Word files. Install Word or Google Docs.</string>
     <string name="report_error_file_missing">The report file is missing. Generate the report again.</string>
 
-    <string name="report_project_data">Project data</string>
-    <string name="report_project_data_hint">Current project data stored on this phone.</string>
+    <string name="report_project_data">Report contents</string>
+    <string name="report_project_data_hint">Data as of generation. Later changes will only appear in a new report.</string>
     <plurals name="report_stat_sites">
         <item quantity="one">site</item>
         <item quantity="other">sites</item>

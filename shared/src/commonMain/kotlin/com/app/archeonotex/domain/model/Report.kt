@@ -13,7 +13,10 @@ data class Report (
     val status: ReportStatus,
     val generatedAt: Instant?,
     val createdAt: Instant,
-    val updatedAt: Instant
+    val updatedAt: Instant,
+    val siteCount: Int? = null,
+    val noteCount: Int? = null,
+    val artifactCount: Int? = null,
 )
 
 fun ReportsEntity.toDomain() : Report {
@@ -26,6 +29,9 @@ fun ReportsEntity.toDomain() : Report {
         status = ReportStatus.valueOf(this.status),
         generatedAt = this.generated_at,
         createdAt = this.created_at,
-        updatedAt = this.updated_at
+        updatedAt = this.updated_at,
+        siteCount = this.site_count?.toInt(),
+        noteCount = this.note_count?.toInt(),
+        artifactCount = this.artifact_count?.toInt(),
     )
 }
