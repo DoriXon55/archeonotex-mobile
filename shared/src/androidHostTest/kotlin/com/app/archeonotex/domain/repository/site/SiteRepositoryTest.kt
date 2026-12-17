@@ -23,7 +23,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.ExperimentalTime
-import kotlin.uuid.Uuid
 
 
 class SiteRepositoryTest {
@@ -81,16 +80,5 @@ class SiteRepositoryTest {
         assertEquals(listOf("DELETE"), ops["site"])
         assertEquals(listOf("DELETE"), ops["artifact"])
         assertEquals(listOf("DELETE", "CREATE"), ops["note"])
-    }
-
-    @Test
-    fun `a note can be moved to another site of the project`() = runBlocking<Unit> {
-        env.addSite(SITE2_ID, locality = "Kraków", localityNumber = "46", azpArea = "102-56", azpNumber = "46")
-        notes.createNote(newNote(SITE_ID, "Wykop 1"))
-        val note = env.db.notesQueries.getNotesForSite(siteId = SITE_ID, userId = USER_ID).executeAsOne().toDomain()
-
-        assertIs<Result.Success<Unit>>(notes.updateNote(note.copy(siteId = Uuid.parse(SITE2_ID))))
-
-        assertEquals(SITE2_ID, env.note(note.id.toString()).site_id)
     }
 }

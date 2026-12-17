@@ -157,7 +157,7 @@ fun CreateNoteScreen(
                 options = state.sites,
                 onSelect = { onAction(CreateNoteAction.OnSiteSelect(it)) },
                 label = stringResource(Res.string.entry_field_site),
-                enabled = !state.isSaving,
+                enabled = !state.isSaving && !state.isEditMode,
             )
 
             ArcheoTextField(

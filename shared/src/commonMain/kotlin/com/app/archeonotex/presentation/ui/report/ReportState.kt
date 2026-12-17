@@ -6,7 +6,7 @@ data class ReportState(
     val isLoading: Boolean = true,
     val report: Report? = null,
     val isDeleting: Boolean = false,
-    val siteCount: Int = 0,
-    val noteCount: Int = 0,
-    val artifactCount: Int = 0,
+    val siteCount: Int? = null,
+    val noteCount: Int? = null,
+    val artifactCount: Int? = null,
 )

@@ -179,11 +179,16 @@ fun ReportScreen(
                     ),
                 )
 
-                ReportStats(
-                    siteCount = state.siteCount,
-                    noteCount = state.noteCount,
-                    artifactCount = state.artifactCount,
-                )
+                val siteCount = state.siteCount
+                val noteCount = state.noteCount
+                val artifactCount = state.artifactCount
+                if (siteCount != null && noteCount != null && artifactCount != null) {
+                    ReportStats(
+                        siteCount = siteCount,
+                        noteCount = noteCount,
+                        artifactCount = artifactCount,
+                    )
+                }
 
                 when (report.status) {
                     ReportStatus.GENERATED -> {

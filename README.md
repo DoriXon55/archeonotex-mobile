@@ -82,29 +82,41 @@ The app works offline with a local account straight away. Synchronisation needs 
 ### Google Sign-In
 
 1. In Google Cloud Console, create two OAuth clients in the same project: a **Web** client and an **Android** client (package `com.app.archeonotex` and the SHA-1 of your signing key).
-2. Put the Web client ID in `GoogleSignInConfig.WEB_CLIENT_ID` (`shared/src/commonMain/kotlin/com/app/archeonotex/data/google/GoogleSignInConfig.kt`).
+2. Put the Web client ID in `local.properties` as `archeonotex.googleWebClientId` (see below).
 3. Use the same Web client ID as `GOOGLE_CLIENT_ID` in the backend.
+
+### Configuration (`local.properties`)
+
+The server address and the Web client ID are read at build time from `local.properties` in the project root. Android Studio creates this file, and it is listed in `.gitignore`.
+
+```properties
+archeonotex.apiUrl=http://localhost:8080
+archeonotex.googleWebClientId=YOUR_WEB_CLIENT_ID.apps.googleusercontent.com
+```
+
+Instead of the file you can set the environment variables `ARCHEONOTEX_API_URL` and `ARCHEONOTEX_GOOGLE_WEB_CLIENT_ID`. Without them the app uses `http://localhost:8080` and an empty client ID, so Google Sign-In does not work. The values are compiled into the generated `AppConfig` class, so rebuild the app after changing them.
 
 ### Connecting to a local backend
 
 1. Start the backend as described in its README.
-2. Check the server address in `shared/src/commonMain/kotlin/com/app/archeonotex/data/remote/ServerConfig.kt`.
-3. Forward the port so the phone can reach your computer:
+2. Set `archeonotex.apiUrl`: `http://localhost:8080` (the default) for a phone connected by USB, or `http://10.0.2.2:8080` for the emulator.
+3. On a phone, forward the port so it can reach your computer:
 
    ```bash
    adb reverse tcp:8080 tcp:8080
    ```
 
-Plain HTTP is allowed only for local addresses in `network_security_config.xml`. Release builds talk to the server over HTTPS.
+Plain HTTP is allowed only for `localhost` and `10.0.2.2` in `network_security_config.xml`. Any other server address has to use HTTPS.
 
 ## Tests and CI
 
 ```bash
 ./gradlew :shared:testAndroidHostTest
 ./gradlew :androidApp:lintDebug
+./gradlew :shared:connectedAndroidDeviceTest
 ```
 
-GitHub Actions runs unit tests, Android lint and a debug build on every push to `main` and on every pull request. The debug APK is attached to each successful run. Dependabot opens weekly pull requests with dependency updates.
+The last command runs the report generation performance test and needs a phone connected by USB. GitHub Actions runs unit tests, Android lint and a debug build on every push to `master` and on every pull request. The debug APK is attached to each successful run. Dependabot opens weekly pull requests with dependency updates.
 
 ## License
 

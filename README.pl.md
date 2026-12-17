@@ -82,29 +82,41 @@ Aplikacja od razu działa offline z kontem lokalnym. Synchronizacja wymaga logow
 ### Logowanie przez Google
 
 1. W Google Cloud Console utwórz w jednym projekcie dwa klienty OAuth: **Web** oraz **Android** (pakiet `com.app.archeonotex` i SHA-1 klucza, którym podpisujesz aplikację).
-2. Identyfikator klienta Web wpisz w `GoogleSignInConfig.WEB_CLIENT_ID` (`shared/src/commonMain/kotlin/com/app/archeonotex/data/google/GoogleSignInConfig.kt`).
+2. Identyfikator klienta Web wpisz w `local.properties` jako `archeonotex.googleWebClientId` (opis niżej).
 3. Ten sam identyfikator ustaw w backendzie jako `GOOGLE_CLIENT_ID`.
+
+### Konfiguracja (`local.properties`)
+
+Adres serwera i identyfikator klienta Web są odczytywane podczas budowania z pliku `local.properties` w katalogu głównym projektu. Android Studio tworzy ten plik, a jest on wpisany do `.gitignore`.
+
+```properties
+archeonotex.apiUrl=http://localhost:8080
+archeonotex.googleWebClientId=TWOJ_WEB_CLIENT_ID.apps.googleusercontent.com
+```
+
+Zamiast pliku można ustawić zmienne środowiskowe `ARCHEONOTEX_API_URL` i `ARCHEONOTEX_GOOGLE_WEB_CLIENT_ID`. Bez nich aplikacja używa adresu `http://localhost:8080` i pustego identyfikatora klienta, więc logowanie przez Google nie działa. Wartości trafiają do generowanej klasy `AppConfig`, dlatego po ich zmianie trzeba zbudować aplikację ponownie.
 
 ### Połączenie z lokalnym backendem
 
 1. Uruchom backend zgodnie z jego README.
-2. Sprawdź adres serwera w `shared/src/commonMain/kotlin/com/app/archeonotex/data/remote/ServerConfig.kt`.
-3. Przekieruj port, żeby telefon widział twój komputer:
+2. Ustaw `archeonotex.apiUrl`: `http://localhost:8080` (wartość domyślna) dla telefonu podłączonego kablem USB albo `http://10.0.2.2:8080` dla emulatora.
+3. Na telefonie przekieruj port, żeby widział twój komputer:
 
    ```bash
    adb reverse tcp:8080 tcp:8080
    ```
 
-Zwykłe HTTP jest dozwolone tylko dla adresów lokalnych w `network_security_config.xml`. Wersja release łączy się z serwerem przez HTTPS.
+Zwykłe HTTP jest dozwolone tylko dla `localhost` i `10.0.2.2` w `network_security_config.xml`. Każdy inny adres serwera musi używać HTTPS.
 
 ## Testy i CI
 
 ```bash
 ./gradlew :shared:testAndroidHostTest
 ./gradlew :androidApp:lintDebug
+./gradlew :shared:connectedAndroidDeviceTest
 ```
 
-GitHub Actions uruchamia testy jednostkowe, lint Androida i budowanie wersji debug przy każdym pushu na `main` i przy każdym pull requeście. Plik APK w wersji debug jest dołączany do każdego udanego przebiegu. Dependabot co tydzień otwiera pull requesty z aktualizacjami zależności.
+Ostatnie polecenie uruchamia test wydajności generowania sprawozdania i wymaga telefonu podłączonego kablem USB. GitHub Actions uruchamia testy jednostkowe, lint Androida i budowanie wersji debug przy każdym pushu na `master` i przy każdym pull requeście. Plik APK w wersji debug jest dołączany do każdego udanego przebiegu. Dependabot co tydzień otwiera pull requesty z aktualizacjami zależności.
 
 ## Licencja
 

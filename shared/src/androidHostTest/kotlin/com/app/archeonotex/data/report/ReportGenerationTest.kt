@@ -81,6 +81,9 @@ class ReportGenerationTest {
         assertIs<Result.Success<*>>(result)
         val report = (result as Result.Success).data
         assertEquals("GENERATED", report.status.name)
+        assertEquals(2, report.siteCount)
+        assertEquals(2, report.noteCount)
+        assertEquals(0, report.artifactCount)
         val xml = documentXml(assertNotNull(report.localPath))
         assertTrue("Kraków, ul. Długa 5" in xml)
         assertTrue("WKZ.5161.123.2026" in xml)

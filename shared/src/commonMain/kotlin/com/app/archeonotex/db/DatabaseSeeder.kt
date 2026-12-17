@@ -20,7 +20,7 @@ import kotlin.uuid.Uuid
 
 
 
-private const val SEED_DEMO_DATA = true
+private const val SEED_DEMO_DATA = false
 
 private val DEMO_DEADLINE_TITLES = DeadlineTitles(
     permitExpiry = "Wygaśnięcie pozwolenia",
